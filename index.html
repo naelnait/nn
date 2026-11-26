@@ -625,7 +625,7 @@ function genEnergieCinetique() {
   const { options } = buildOptions(correct, distractors);
   return {
     cat: 'meca', title: 'Énergie cinétique', calc: false,
-    statement: [`Un objet de masse ${m} kg se déplace à ${v} m/s.`, `Quelle est son énergie cinétique ? (Ec = ½ × m × v²)`],
+    statement: [`Un objet de masse ${m} kg se déplace à ${v} m/s.`, `Quelle est son énergie cinétique ?`],
     correct, options,
     explanation: `Ec = ½ × m × v² = 0,5 × ${m} × ${v}² = 0,5 × ${m} × ${v * v} = ${Ec} J.`
   };
@@ -644,7 +644,7 @@ function genEnergieCinetiqueAvion() {
   const { options } = buildOptions(correct, [d1, d2, d3]);
   return {
     cat: 'meca', title: 'Énergie cinétique (avion)', calc: true,
-    statement: [`Un avion vole à ${vKmh} km/h et pèse ${fmtThousands(m)} kg.`, `Quelle est son énergie cinétique ? (Ec = ½ × m × v², vitesse en m/s)`],
+    statement: [`Un avion vole à ${vKmh} km/h et pèse ${fmtThousands(m)} kg.`, `Quelle est son énergie cinétique ?`],
     correct, options,
     explanation: `On convertit d'abord la vitesse en m/s : v = ${vKmh} / 3,6 ≈ ${fmt(vMs, 2)} m/s. Puis Ec = ½ × m × v² = 0,5 × ${fmtThousands(m)} × ${fmt(vMs, 2)}² ≈ ${fmtThousands(EcJ)} J = ${fmtThousands(EcKJ)} kJ. Attention : la vitesse doit être convertie en m/s (÷ 3,6) avant le calcul, sinon le résultat est faux.`
   };
@@ -659,7 +659,7 @@ function genEnergiePotentielle() {
   const { options } = buildOptions(correct, distractors);
   return {
     cat: 'meca', title: 'Énergie potentielle', calc: false,
-    statement: [`Un objet de masse ${m} kg se trouve à une hauteur de ${h} m.`, `Quelle est son énergie potentielle ? (Ep = m × g × h, avec g ≈ 10 N/kg)`],
+    statement: [`Un objet de masse ${m} kg se trouve à une hauteur de ${h} m.`, `Quelle est son énergie potentielle ? (g ≈ 10 N/kg)`],
     correct, options,
     explanation: `Ep = m × g × h = ${m} × 10 × ${h} = ${Ep} J.`
   };
@@ -674,7 +674,7 @@ function genPuissanceMeca() {
   const { options } = buildOptions(correct, distractors);
   return {
     cat: 'meca', title: 'Puissance mécanique', calc: false,
-    statement: [`Une force de ${F} N déplace un objet à une vitesse constante de ${v} m/s.`, `Quelle est la puissance développée ? (P = F × v)`],
+    statement: [`Une force de ${F} N déplace un objet à une vitesse constante de ${v} m/s.`, `Quelle est la puissance développée ?`],
     correct, options,
     explanation: `P = F × v = ${F} × ${v} = ${P} W.`
   };
@@ -712,13 +712,13 @@ function genOhm() {
   let correct, statement;
   if (ask === 'U') {
     correct = `${U} V`;
-    statement = [`Une résistance de ${R} Ω est parcourue par un courant de ${I} A.`, `Quelle est la tension à ses bornes ? (U = R × I)`];
+    statement = [`Une résistance de ${R} Ω est parcourue par un courant de ${I} A.`, `Quelle est la tension à ses bornes ?`];
   } else if (ask === 'R') {
     correct = `${R} Ω`;
-    statement = [`Une résistance est soumise à une tension de ${U} V et parcourue par un courant de ${I} A.`, `Quelle est la valeur de cette résistance ? (R = U / I)`];
+    statement = [`Une résistance est soumise à une tension de ${U} V et parcourue par un courant de ${I} A.`, `Quelle est la valeur de cette résistance ?`];
   } else {
     correct = `${I} A`;
-    statement = [`Une résistance de ${R} Ω est soumise à une tension de ${U} V.`, `Quelle est l'intensité du courant qui la traverse ? (I = U / R)`];
+    statement = [`Une résistance de ${R} Ω est soumise à une tension de ${U} V.`, `Quelle est l'intensité du courant qui la traverse ?`];
   }
   const baseVal = parseFloat(correct);
   const unit = correct.split(' ')[1];
@@ -740,7 +740,7 @@ function genPuissanceElec() {
   const { options } = buildOptions(correct, distractors);
   return {
     cat: 'elec', title: 'Puissance électrique', calc: false,
-    statement: [`Un appareil est alimenté sous une tension de ${U} V et parcouru par un courant de ${I} A.`, `Quelle est la puissance électrique consommée ? (P = U × I)`],
+    statement: [`Un appareil est alimenté sous une tension de ${U} V et parcouru par un courant de ${I} A.`, `Quelle est la puissance électrique consommée ?`],
     correct, options,
     explanation: `P = U × I = ${U} × ${I} = ${P} W.`
   };
@@ -756,7 +756,7 @@ function genFrequence() {
   const { options } = buildOptions(correct, distractors);
   return {
     cat: 'elec', title: 'Période et fréquence', calc: false,
-    statement: toF ? [`Un signal alternatif a une période T = ${fmtTrim(T, 2)} s.`, `Quelle est sa fréquence ? (f = 1/T)`] : [`Un signal alternatif a une fréquence f = ${fmtTrim(f, 2)} Hz.`, `Quelle est sa période ? (T = 1/f)`],
+    statement: toF ? [`Un signal alternatif a une période T = ${fmtTrim(T, 2)} s.`, `Quelle est sa fréquence ?`] : [`Un signal alternatif a une fréquence f = ${fmtTrim(f, 2)} Hz.`, `Quelle est sa période ?`],
     correct, options,
     explanation: `f = 1/T et T = 1/f. Ici T = ${fmtTrim(T, 2)} s et f = ${fmtTrim(f, 2)} Hz.`
   };
@@ -800,10 +800,10 @@ function genMasseVolumique() {
   let correct, statement;
   if (askRho) {
     correct = `${rho} kg/m³`;
-    statement = [`Un objet de masse ${m} kg occupe un volume de ${V} m³.`, `Quelle est sa masse volumique ? (ρ = m / V)`];
+    statement = [`Un objet de masse ${m} kg occupe un volume de ${V} m³.`, `Quelle est sa masse volumique ?`];
   } else {
     correct = `${m} kg`;
-    statement = [`Un objet a une masse volumique de ${rho} kg/m³ et occupe un volume de ${V} m³.`, `Quelle est sa masse ? (m = ρ × V)`];
+    statement = [`Un objet a une masse volumique de ${rho} kg/m³ et occupe un volume de ${V} m³.`, `Quelle est sa masse ?`];
   }
   const val = parseFloat(correct);
   const unit = correct.includes('kg/m') ? 'kg/m³' : 'kg';
@@ -840,7 +840,7 @@ function genPressionGaz() {
   const { options } = buildOptions(correct, distractors);
   return {
     cat: 'fluid', title: "Pression d'un gaz (loi de Boyle-Mariotte)", calc: true,
-    statement: [`Un gaz occupe un volume de ${V1} L sous une pression de ${P1} bar.`, `On le comprime à volume constant de ${V2} L, à température constante. Quelle est la nouvelle pression ? (P1×V1 = P2×V2)`],
+    statement: [`Un gaz occupe un volume de ${V1} L sous une pression de ${P1} bar.`, `On le comprime à volume constant de ${V2} L, à température constante. Quelle est la nouvelle pression ?`],
     correct, options,
     explanation: `P1×V1 = P2×V2, donc P2 = P1×V1/V2 = ${P1}×${V1}/${V2} = ${fmtTrim(P2, 2)} bar.`
   };
@@ -921,7 +921,7 @@ function genLift() {
   return {
     cat: 'aero', title: 'Portance', calc: true,
     statement: [
-      `On considère la formule de la portance : P = ½ × ρ × S × v² × Cz.`,
+      `On considère la portance d'un avion, à configuration et incidence constantes.`,
       `Si la masse volumique ${phraseMap[m]}, par quel facteur doit-on multiplier la vitesse pour maintenir la portance constante ?`
     ],
     correct, options,
