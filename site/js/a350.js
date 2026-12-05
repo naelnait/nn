@@ -316,7 +316,7 @@ function buildWing(reg, side) {
     const pivot = hinged(m, A, B);
     const sign = downSign(A, pivot.userData.axis, sectionPoint(st0, 0, 1));
     g.add(pivot);
-    reg.add(`${id}-${tag}`, `${label} ${sideName}`, pivot, { group: "commandes" });
+    reg.add(`${id}-${tag}`, `${label} · aile ${sideName}`, pivot, { group: "commandes" });
     return { pivot, sign };
   };
   surfaces.droop = leDevice("droop-nose", "Droop nose (bec basculant intérieur)", L.droopNose[0], L.droopNose[1], "droop");
@@ -334,7 +334,7 @@ function buildWing(reg, side) {
     const sign = downSign(A, pivot.userData.axis, sectionPoint(st0, 1, 1));
     g.add(pivot);
     // carénages de rails de volet (« canoës »)
-    reg.add(`${id}-${tag}`, `${label} ${sideName}`, pivot, { group: "commandes" });
+    reg.add(`${id}-${tag}`, `${label} · aile ${sideName}`, pivot, { group: "commandes" });
     return { pivot, sign };
   };
   surfaces.flapIn = flap("flap-in", "Volet intérieur", L.flapIn[0], L.flapIn[1]);
@@ -353,7 +353,7 @@ function buildWing(reg, side) {
     fairings.add(f);
   }
   g.add(fairings);
-  reg.add(`flap-track-${tag}`, `Carénages de rails de volets ${sideName}`, fairings);
+  reg.add(`flap-track-${tag}`, `Carénages de rails de volets · aile ${sideName}`, fairings);
 
   // ---- ailerons
   const aileron = (id, label, s0, s1) => {
@@ -365,7 +365,7 @@ function buildWing(reg, side) {
     const pivot = hinged(m, A, B);
     const sign = downSign(A, pivot.userData.axis, sectionPoint(st0, 1, 1));
     g.add(pivot);
-    reg.add(`${id}-${tag}`, `${label} ${sideName}`, pivot, { group: "commandes" });
+    reg.add(`${id}-${tag}`, `${label} · aile ${sideName}`, pivot, { group: "commandes" });
     return { pivot, sign };
   };
   surfaces.ailIn = aileron("aileron-in", "Aileron intérieur", L.ailIn[0], L.ailIn[1]);
@@ -384,7 +384,7 @@ function buildWing(reg, side) {
     const pivot = hinged(m, A, B);
     const sign = -downSign(A, pivot.userData.axis, sectionPoint(st0, SPOILER_F[1], 1));
     g.add(pivot);
-    reg.add(`spoiler-${i + 1}-${tag}`, `Spoiler n°${i + 1} ${sideName}`, pivot, { group: "commandes" });
+    reg.add(`spoiler-${i + 1}-${tag}`, `Spoiler n°${i + 1} · aile ${sideName}`, pivot, { group: "commandes" });
     surfaces.spoilers.push({ pivot, sign });
   }
   return { group: g, surfaces };

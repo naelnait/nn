@@ -85,7 +85,7 @@ ${f("D = ½·ρ·V²·S·CD")}
           title: "Traînée induite et tourbillons marginaux",
           parts: ["wing-*"],
           overlays: ["vortex"],
-          view: "tail",
+          view: "wake",
           keywords: "tourbillon marginal allongement winglet downwash turbulence de sillage effet de sol",
           html: `<p>L'air contourne l'extrémité d'aile de l'intrados (surpression) vers l'extrados (dépression) : il se forme des <strong>tourbillons marginaux</strong> et une déflexion vers le bas (<strong>downwash</strong>) qui incline la portance locale vers l'arrière. La composante arrière est la traînée induite.</p>
 ${f("CDi = CL² / (π·A·e)")}

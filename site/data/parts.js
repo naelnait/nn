@@ -1,1 +1,28 @@
-export const PART_INFO = {};
+// Descriptions courtes des pièces de structure et des gouvernes (clé exacte ou préfixe suivi de *).
+const p = (t) => `<p>${t}</p>`;
+export const PART_INFO = {
+  "fuselage": p("Structure semi-monocoque pressurisée, en grande partie en composite carbone : cadres, lisses et revêtement travaillant. Longueur 66,8 m, largeur ≈ 5,96 m."),
+  "belly-fairing": p("Carénage aile-fuselage (karman) : réduit la traînée d'interférence ; il abrite les groupes de conditionnement d'air et une partie des équipements hydrauliques."),
+  "cockpit": p("Poste de pilotage à deux pilotes, mini-manches latéraux et six écrans ; pare-brise chauffés électriquement."),
+  "cabin-windows": p("Hublots arrondis (pas d'angles vifs, qui concentreraient les contraintes de pressurisation)."),
+  "doors": p("Portes bouchon de type A : la pression cabine les plaque sur leur cadre. Toboggans armés en vol."),
+  "cargo-doors": p("Portes de soute avant et arrière, à ouverture vers l'extérieur, verrouillées par crochets surveillés."),
+  "wing-*": p("Caisson de voilure en composite (longerons avant et arrière, nervures, panneaux raidis) servant de réservoir intégral ; envergure 64,75 m avec extrémités recourbées."),
+  "droop-nose-*": p("Bord d'attaque basculant intérieur, sans fente : augmente la courbure près du fuselage en configuration hypersustentée."),
+  "slat-*": p("Bec de bord d'attaque : il avance et s'abaisse en ouvrant une fente, ce qui retarde le décollement et augmente l'incidence de décrochage."),
+  "flap-*": p("Volet à charnière abaissée (ADHF) : il recule et s'abaisse en tournant autour d'une charnière située sous l'intrados ; augmente CL max."),
+  "flap-track-*": p("Carénages des mécanismes de volets (« canoës ») : ils logent charnières et actionneurs."),
+  "aileron-*": p("Gouverne de gauchissement (2 par aile). Les ailerons s'abaissent aussi avec les volets et participent à la cambrure variable en croisière."),
+  "spoiler-*": p("Spoiler (7 par aile) : roulis (n° 3 à 7), aérofreins en vol, déporteurs sol à l'atterrissage."),
+  "ths-*": p("Plan horizontal réglable : compensation en tangage par vérin à vis."),
+  "elevator-*": p("Gouverne de profondeur : commande en tangage."),
+  "fin": p("Dérive : stabilité de route ; dimensionnée par le contrôle en panne moteur à basse vitesse."),
+  "rudder": p("Gouverne de direction : lacet, coordination, panne moteur, vent de travers. Débattement limité avec la vitesse."),
+  "engine-*": p("Rolls-Royce Trent XWB-84 : turbofan triple corps, 84 000 lbf, taux de dilution ≈ 9,3."),
+  "fan-*": p("Soufflante de ≈ 3 m de diamètre, 22 aubes : elle produit l'essentiel de la poussée (flux secondaire)."),
+  "reverser-*": p("Inverseur à capot coulissant et grilles : renvoie le flux secondaire vers l'avant au sol."),
+  "pylon-*": p("Mât réacteur : fixe le moteur à l'aile ; il contient prérefroidisseur, gaines d'air, carburant, hydraulique, câblage et extincteurs."),
+  "main-gear-*": p("Train principal à bogie de 4 roues, freins carbone, amortisseur oléopneumatique."),
+  "nose-gear": p("Train avant à 2 roues, orientable par actionneur hydraulique."),
+  "apu": p("Groupe auxiliaire de puissance en cône arrière : air et électricité au sol et en secours."),
+};

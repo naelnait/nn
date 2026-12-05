@@ -276,7 +276,7 @@ const groupCache = new Map();
 function groupLabel(id) {
   const key = id.replace(/-(l|r)$/, "");
   if (!groupCache.has(key)) {
-    const label = viewer.partLabel(id).replace(/ (droite?|gauche)$/, "").replace(/ (droite?|gauche) /, " ");
+    const label = viewer.partLabel(id).replace(/ · aile (droite|gauche)$/, "").replace(/ (droite?|gauche)$/, "").replace(/ (droite?|gauche) /, " ");
     groupCache.set(key, [id, label]);
   }
   return groupCache.get(key);

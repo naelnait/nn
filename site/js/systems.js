@@ -330,12 +330,19 @@ export function buildOverlays(viewer) {
   forces.add(arrow([0, 1, 0], [-30.0, 2.5, 0], 13, 0x4cc2ff, "Portance"));
   forces.add(arrow([0, -1, 0], [cg[0] - 1, -3.2, 0], 12, 0xff6b6b, "Poids"));
   forces.add(arrow([1, 0, 0], [-24, -2.95, 12.5], 10, 0x5fd38d, "Poussée"));
-  forces.add(arrow([-1, 0, 0], [-40, 0.6, 7], 9, 0xffb648, "Traînée"));
+  forces.add(arrow([-1, 0, 0], [-67.5, 0.9, 0], 9, 0xffb648, "Traînée"));
   forces.add(arrow([0, -1, 0], [-62, 6.0, 0], 4, 0xc084fc, "Déportance"));
+  forces.traverse((o) => {
+    if (o.material) {
+      o.material.depthTest = false;
+      o.material.transparent = true;
+    }
+    o.renderOrder = 12;
+  });
   viewer.addLayer("forces", forces);
 
   const vortex = new THREE.Group();
-  const mat = new THREE.MeshBasicMaterial({ color: 0x8fd8ff, transparent: true, opacity: 0.75 });
+  const mat = new THREE.MeshBasicMaterial({ color: 0x8fd8ff, transparent: true, opacity: 0.85 });
   for (const s of [1, -1]) {
     const tip = wingPoint(31.5, 0.9, 0);
     const pts = [];
@@ -345,7 +352,7 @@ export function buildOverlays(viewer) {
       const r = 0.35 + 1.4 * Math.min(1, k * 3);
       pts.push(new THREE.Vector3(tip.x - k * 70, tip.y + 0.2 + r * Math.sin(a) - k * 4, s * tip.z - s * 0.8 * k + r * Math.cos(a)));
     }
-    vortex.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 600, 0.05, 6, false), mat));
+    vortex.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 600, 0.14, 6, false), mat));
   }
   // déflexion vers le bas derrière l'aile (downwash)
   for (let z = -24; z <= 24; z += 6) {

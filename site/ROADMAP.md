@@ -14,9 +14,9 @@ Servir le dossier `site/` avec un serveur HTTP (`npx serve site` ou `python3 -m 
 
 ## Phases
 - [x] 1. Socle + modèle de base (fuselage, voilure, empennages, moteurs, train, gouvernes articulées)
-- [ ] 2. Systèmes en surimpression + catalogue d'équipements par ATA (data/components.js, js/components3d.js) + AGK (021) complet
-- [ ] 3. POF (081) + Instrumentation (022)
-- [ ] 4. Autres matières (010, 031, 032, 033, 040, 050, 061, 062, 070, 090)
+- [x] 2. Systèmes en surimpression + catalogue d'équipements par ATA (data/components.js, js/components3d.js) + AGK (021) complet
+- [x] 3. POF (081) + Instrumentation (022)
+- [x] 4. Autres matières (010, 031, 032, 033, 040, 050, 061, 062, 070, 090)
 - [ ] 5. Vérification, finitions, publication
 
 ## Reprise
@@ -24,3 +24,4 @@ Si la session s'arrête (limite d'usage), reprendre à la première case non coc
 
 ## Journal
 - 2026-12-05 : phase 1 faite (modèle, viewer, UI, routage, recherche). Demande utilisateur : maximum de détail (chaque type de vanne, systèmes électriques, moteur, navigation) + mobile + recherche par pièce → catalogue ATA de ~120 types d'équipements modélisés (vannes papillon, clapets, pompes, calculateurs, sondes…), pages `#/composant/<id>` et `#/catalogue/<ata>` avec animation du principe. Reste en phase 2 : contenu AGK (data/agk.js), puis phases 3-5.
+- 2026-12-06 : phases 2 à 4 faites : 13 matières, 103 sujets, ~120 types d'équipements ATA, surimpressions forces/tourbillons, fiches pièces. Vérifié desktop + iPhone (recherche, menu, fiches). Phase 5 : publication en artefact.
