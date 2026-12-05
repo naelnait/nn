@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A350-900 · ATPL 3D</title>
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <button class="icon-btn" id="toggle-nav" aria-label="Matières" aria-expanded="false">☰</button>
+    <a class="brand" href="#/">A350-900 <span>· ATPL 3D</span></a>
+    <div class="search"><input id="search" type="search" placeholder="Rechercher un sujet, une pièce…" autocomplete="off"><ul id="search-results" class="search-results" hidden></ul></div>
+  </header>
+  <nav class="nav" id="nav" aria-label="Matières et chapitres"></nav>
+  <main class="stage">
+    <canvas id="view"></canvas>
+    <div class="tip" id="tip" hidden></div>
+    <div class="toolbar" id="toolbar"></div>
+    <div class="layers" id="layers"></div>
+    <div class="controls" id="controls"></div>
+    <div class="loading" id="loading">Construction du modèle…</div>
+  </main>
+  <aside class="panel" id="panel"><div class="panel-inner" id="panel-inner"></div></aside>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
