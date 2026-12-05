@@ -1,0 +1,203 @@
+<article class="agk" lang="fr">
+<h1>Systèmes hydrauliques — AGK</h1>
+<p class="agk-lead">Aircraft General Knowledge · Cellule et systèmes. Cours complet : principe physique, fluides, composants un par un, architectures réelles (A320, B737), secours, pannes et points d'examen.</p>
+
+<ol class="toc">
+<li>Principe physique</li>
+<li>Avantages et limites</li>
+<li>Fluides hydrauliques</li>
+<li>Architecture d'un circuit</li>
+<li>Réservoir</li>
+<li>Pompes</li>
+<li>Filtres</li>
+<li>Clapets et valves</li>
+<li>Accumulateur</li>
+<li>Récepteurs : vérins et moteurs</li>
+<li>Architectures avion</li>
+<li>Secours</li>
+<li>Indications et pannes</li>
+<li>À retenir pour l'examen</li>
+</ol>
+
+<h2><span class="n">01</span>Principe physique</h2>
+<p><strong>Théorème de Pascal</strong> : une pression appliquée à un fluide confiné se transmet intégralement et dans toutes les directions. Comme le liquide est pratiquement <strong>incompressible</strong>, il transmet une force à distance sans perte de course, par de simples tuyauteries.</p>
+<div class="box"><span class="t">Formules</span>
+<ul>
+<li><span class="f">P = F / S</span> → <span class="f">F = P × S</span> : la force d'un vérin est la pression multipliée par la surface du piston.</li>
+<li><span class="f">V = S × course</span> : le volume de fluide consommé.</li>
+<li><span class="f">Q = S × v</span> : le débit fixe la <strong>vitesse</strong>, la pression fixe la <strong>force</strong>.</li>
+<li>Puissance hydraulique : <span class="f">W = P × Q</span>.</li>
+</ul></div>
+<p><strong>Multiplication de force</strong> : avec un petit piston de 1 cm² et un grand de 10 cm², 10 daN sur le petit donnent 100 daN sur le grand. Il n'y a pas de gain d'énergie : le grand piston se déplace 10 fois moins (travail = F × d conservé, aux pertes près).</p>
+<p>Unités : 1 bar = 10⁵ Pa ≈ 14,5 psi. <strong>3 000 psi ≈ 207 bar</strong> (pression standard des avions de ligne) ; <strong>5 000 psi ≈ 345 bar</strong> (A380, B787), ce qui réduit les sections et donc la masse des tuyauteries et des vérins.</p>
+<p><strong>Vérin différentiel</strong> (double effet à tige simple) : à pression égale, la force de sortie (surface pleine S) est supérieure à la force de rentrée (surface annulaire S − s, la tige occupe s). À débit égal, la rentrée est plus rapide. C'est ce que montre la figure : 0,25 L pour sortir, 0,15 L pour rentrer.</p>
+
+<h2><span class="n">02</span>Avantages et limites</h2>
+<div class="tw"><table>
+<tr><th>Avantages</th><th>Inconvénients</th></tr>
+<tr><td>Rapport puissance / masse très élevé ; forces importantes avec des actionneurs compacts</td><td>Risque de fuite et de feu (sauf fluides difficilement inflammables), contamination</td></tr>
+<tr><td>Réponse rapide et précise, réglage fin de la vitesse (débit) et de la force (pression)</td><td>Masse des tuyauteries, du fluide et des réservoirs ; entretien</td></tr>
+<tr><td>Fluide incompressible : commande rigide, peu d'élasticité</td><td>Sensibilité à la température (viscosité) et à l'air (commandes « spongieuses »)</td></tr>
+<tr><td>Le fluide lubrifie et refroidit les composants</td><td>Pertes de charge dans les longues lignes</td></tr>
+</table></div>
+
+<h2><span class="n">03</span>Fluides hydrauliques</h2>
+<p>Qualités recherchées : incompressibilité, viscosité stable sur une large plage de température, point d'éclair élevé, bon pouvoir lubrifiant, stabilité chimique, compatibilité avec les joints, faible formation de mousse.</p>
+<div class="tw"><table>
+<tr><th>Type</th><th>Couleur</th><th>Joints compatibles</th><th>Remarques</th></tr>
+<tr><td><strong>Végétal</strong> (huile de ricin + alcool)</td><td>Bleu (anciennement)</td><td>Caoutchouc naturel</td><td>Obsolète. Inflammable.</td></tr>
+<tr><td><strong>Minéral</strong> (DTD 585 / MIL-H-5606)</td><td>Rouge</td><td>Néoprène, nitrile (Buna-N)</td><td>Inflammable ; avions légers, hélicoptères, certains systèmes secondaires.</td></tr>
+<tr><td><strong>Ester phosphaté</strong> (Skydrol, Hyjet)</td><td>Violet / pourpre (parfois vert ou ambre)</td><td>Butyl, EPR (éthylène-propylène), Téflon</td><td>Avions de transport. Résistant au feu (auto-extinguible, non ininflammable). Attaque les peintures, les plastiques et le caoutchouc naturel. Irritant pour les yeux et la peau : lunettes et gants.</td></tr>
+</table></div>
+<div class="box"><span class="t">Règle absolue</span><p>Les fluides <strong>ne se mélangent jamais</strong> : le mauvais fluide détruit les joints. Un circuit contaminé par le mauvais fluide doit être entièrement vidangé et rincé, et ses joints remplacés. Utiliser uniquement le fluide et les joints prescrits par le constructeur.</p></div>
+
+<h2><span class="n">04</span>Architecture d'un circuit</h2>
+<p>Chaîne de base, de l'amont vers l'aval : <strong>réservoir → pompe → filtre → clapet anti-retour → (accumulateur, soupape de sécurité, manomètre) → distributeur → récepteur (vérin) → retour au réservoir</strong>. La figure suit exactement cet ordre.</p>
+<h3>Circuit à centre ouvert (open centre)</h3>
+<p>Quand aucun récepteur n'est sélectionné, les distributeurs sont en série et le fluide de la pompe circule librement vers le réservoir, à basse pression. La pression ne monte que lorsqu'un sélecteur est actionné. Simple et léger, mais un seul service à la fois et une réponse plus lente. Pompe à débit constant. Avions légers et anciens.</p>
+<h3>Circuit à centre fermé / pression constante (closed centre)</h3>
+<p>Les distributeurs sont en parallèle et tout le circuit est maintenu à la pression nominale (3 000 psi). La pression est immédiatement disponible pour plusieurs services simultanés. Il faut alors soit une <strong>pompe à cylindrée variable</strong> (qui réduit son débit à presque zéro à la pression nominale), soit une pompe à débit constant avec un <strong>conjoncteur-disjoncteur (ACOV, automatic cut-out valve)</strong> qui renvoie la pompe au réservoir quand l'accumulateur est chargé. C'est l'architecture de tous les avions de transport modernes, et celle de la figure.</p>
+<h3>Circuit passif / actif</h3>
+<p>Passif : la pression est générée seulement à la demande (pompe à main, centre ouvert). Actif : le circuit est maintenu sous pression en permanence.</p>
+
+<h2><span class="n">05</span>Réservoir</h2>
+<p>Rôles : stocker le fluide, compenser la <strong>dilatation thermique</strong> et les variations de volume dues aux vérins à tige (le volume de tige sorti n'est plus dans le réservoir), <strong>désaérer</strong> le fluide de retour (chicanes, déflecteurs), permettre une réserve de secours.</p>
+<ul>
+<li><strong>Pressurisation</strong> : pour éviter la <strong>cavitation</strong> à l'aspiration de la pompe en altitude et limiter la formation de mousse. Par air prélevé (bleed) détendu, par gaz, ou par la pression du circuit lui-même (<strong>réservoir « bootstrap »</strong> : un petit piston à haute pression pousse un grand piston sur le fluide).</li>
+<li><strong>Tube plongeur (stand-pipe)</strong> : la pompe principale aspire au-dessus d'un tube plongeur, la pompe de secours aspire au fond. En cas de fuite dans le circuit de la pompe principale, il reste une réserve exploitable par la pompe de secours.</li>
+<li><strong>Équipements</strong> : voyant ou jauge de niveau (avec repères selon l'état du circuit), bouchon de remplissage avec filtre, soupape de surpression et de dépression, vidange, capteurs de niveau bas et de température.</li>
+<li><strong>Contrôle du niveau</strong> : le niveau varie avec l'état de charge des accumulateurs et la position des actionneurs (train, volets, inverseurs). On le lit dans les conditions prescrites (souvent circuit pressurisé, accumulateurs chargés, gouvernes au neutre). Sur la figure, le niveau du voyant baisse quand l'accumulateur se charge et quand la tige sort.</li>
+</ul>
+
+<h2><span class="n">06</span>Pompes</h2>
+<p>Une pompe ne crée pas de pression : elle crée un <strong>débit</strong>. La pression naît de la résistance que rencontre ce débit (charge, restriction, accumulateur qui se remplit).</p>
+<h3>Pompe à main</h3>
+<p>Le plus souvent à <strong>double effet</strong> (elle refoule à l'aller et au retour du levier). Elle sert au secours, au sol (portes cargo, remise en pression des freins, essais) et au remplissage du réservoir.</p>
+<h3>Pompes entraînées par le moteur (EDP, Engine Driven Pump)</h3>
+<ul>
+<li><strong>Débit constant</strong> (pompe à engrenages, à palettes ou à pistons à angle fixe) : le débit est proportionnel au régime. Elle exige un ACOV ou un régulateur, et une soupape de sécurité en dernier recours.</li>
+<li><strong>Cylindrée variable</strong> (pompe à <strong>pistons axiaux et plateau inclinable</strong>) : le compensateur sent la pression de sortie et réduit l'angle du plateau quand la pression approche de la valeur nominale. Le débit tombe presque à zéro à 3 000 psi et la pompe ne chauffe plus le fluide inutilement. Il reste un petit débit de fuite interne qui lubrifie et refroidit la pompe, renvoyé au réservoir par la <strong>ligne de drain carter</strong> (case drain). Un filtre est souvent monté sur cette ligne, et sa température sert à surveiller l'usure de la pompe. La figure montre cette ligne.</li>
+<li><strong>Dépressurisation / désaccouplement</strong> : une électrovanne de dépressurisation (EDP OFF) met la pompe en débit nul ; en cas de grippage, un arbre fusible ou un accouplement de découplage (déclenché depuis le poste sur certains avions) protège le boîtier d'accessoires du moteur.</li>
+</ul>
+<h3>Autres sources</h3>
+<ul>
+<li><strong>Pompe électrique</strong> (EMP / ACMP, AC Motor Pump) : secours, complément au décollage et à l'atterrissage, utilisation au sol.</li>
+<li><strong>RAT</strong> (Ram Air Turbine) : éolienne déployée dans le vent relatif en cas de perte des moteurs ou des génératrices ; elle entraîne une pompe hydraulique et/ou une génératrice.</li>
+<li><strong>PTU</strong> (Power Transfer Unit) : moteur hydraulique couplé mécaniquement à une pompe. Il transfère de la <strong>puissance</strong> d'un circuit à l'autre <strong>sans échange de fluide</strong>. Sur A320, il fonctionne automatiquement entre les circuits vert et jaune quand leur différence de pression dépasse 500 psi, dans les deux sens.</li>
+<li><strong>Pompe entraînée par air</strong> (ADP, air driven pump) : turbine à air prélevé (B747, B767).</li>
+<li><strong>Prise de parc</strong> : raccords rapides auto-obturants pour brancher un groupe hydraulique de servitude au sol (montrés à droite du bloc sur la figure).</li>
+</ul>
+
+<h2><span class="n">07</span>Filtres</h2>
+<ul>
+<li>Emplacements : <strong>haute pression</strong> (en sortie de pompe, protège les servocommandes), <strong>retour</strong> (avant le réservoir), <strong>drain carter</strong>, et crépine à l'aspiration.</li>
+<li>Finesse exprimée en microns (µm), de 3 à 15 µm sur les filtres HP modernes ; éléments en papier (jetables) ou en toile métallique (nettoyables).</li>
+<li><strong>Indicateur de colmatage (ΔP)</strong> : un bouton (souvent rouge) sort quand la différence de pression entre l'entrée et la sortie de l'élément dépasse un seuil. Il est souvent verrouillé par un dispositif thermique pour ne pas réagir à froid, quand le fluide est visqueux. Il se réarme manuellement après remplacement de l'élément.</li>
+<li><strong>Clapet de dérivation (by-pass)</strong> : si l'élément est colmaté, le fluide le contourne et le débit est préservé, mais le fluide n'est plus filtré. Les filtres HP n'en ont généralement pas, pour protéger les composants en aval.</li>
+</ul>
+
+<h2><span class="n">08</span>Clapets et valves</h2>
+<div class="tw"><table>
+<tr><th>Composant</th><th>Fonction</th></tr>
+<tr><td><strong>Clapet anti-retour (NRV, check valve)</strong></td><td>Laisse passer dans un seul sens. Isole une pompe à l'arrêt et empêche l'accumulateur de se vider vers elle.</td></tr>
+<tr><td><strong>Soupape de sécurité (relief valve)</strong></td><td>Protège le circuit contre la surpression en renvoyant le fluide au réservoir. Tarée au-dessus de la pression normale (environ 3 400 à 3 500 psi pour un circuit de 3 000). Elle n'intervient qu'en cas de panne de la régulation.</td></tr>
+<tr><td><strong>Soupape d'expansion thermique</strong></td><td>Évacue la surpression due à la dilatation du fluide emprisonné dans une ligne isolée (au soleil, par exemple).</td></tr>
+<tr><td><strong>Réducteur de pression (PRV)</strong></td><td>Fournit une pression réduite à un sous-circuit (freins, par exemple).</td></tr>
+<tr><td><strong>Valve de priorité</strong></td><td>Coupe les utilisateurs non essentiels quand la pression baisse, pour réserver le fluide aux commandes de vol.</td></tr>
+<tr><td><strong>Distributeur / sélecteur</strong></td><td>Dirige le fluide vers un côté du vérin et relie l'autre côté au retour. Rotatif, à tiroir ou à clapets ; centre ouvert ou fermé au neutre. Commandé à la main, par électrovanne ou par servovalve.</td></tr>
+<tr><td><strong>Restricteur / limiteur de débit</strong></td><td>Limite la vitesse d'un actionneur. Le <strong>restricteur unidirectionnel</strong> freine un seul sens (ex. : sortie du train sous son propre poids, rentrée des volets sous la charge aérodynamique).</td></tr>
+<tr><td><strong>Fusible hydraulique</strong></td><td>Se ferme quand un débit anormal (ou un volume excessif) le traverse, ce qui traduit une rupture en aval. Il évite de vider tout le circuit.</td></tr>
+<tr><td><strong>Valve navette (shuttle valve)</strong></td><td>Sélectionne automatiquement la source qui a la plus haute pression (normale ou secours) pour alimenter un récepteur, par exemple les freins.</td></tr>
+<tr><td><strong>Valve de séquence</strong></td><td>Impose un ordre : les trappes de train s'ouvrent avant que la jambe ne sorte, puis se referment.</td></tr>
+<tr><td><strong>Conjoncteur-disjoncteur (ACOV)</strong></td><td>Avec une pompe à débit constant : met la pompe en circulation libre vers le réservoir quand l'accumulateur est chargé, puis la reconnecte quand la pression a baissé.</td></tr>
+</table></div>
+
+<h2><span class="n">09</span>Accumulateur</h2>
+<p>Réservoir de fluide sous pression : un côté contient du fluide, l'autre de l'<strong>azote</strong> (gaz sec et inerte : pas d'humidité, pas de risque d'inflammation avec l'huile) séparé par un <strong>piston</strong>, une <strong>membrane</strong> ou une <strong>vessie</strong>.</p>
+<ul>
+<li><strong>Rôles</strong> : amortir les à-coups de pression et les pulsations de la pompe, compléter le débit de la pompe lors des fortes demandes, fournir une réserve d'énergie de secours (freins de parking et freinage d'urgence, par exemple), compenser les petites fuites et les dilatations.</li>
+<li><strong>Précharge</strong> : l'accumulateur est gonflé à l'azote circuit dépressurisé, typiquement autour de 1 000 psi. Le fluide n'entre que lorsque la pression du circuit dépasse la précharge.</li>
+<li><strong>Loi de Boyle-Mariotte</strong> (<span class="f">P × V = constante</span>, à température constante) : avec 1 L à 1 000 psi, à 3 000 psi le gaz n'occupe plus que 0,33 L et l'accumulateur contient <strong>0,67 L</strong> de fluide utilisable. Quand on consomme ce fluide, la pression chute jusqu'à la précharge, puis s'effondre.</li>
+<li><strong>Lecture du manomètre d'azote</strong> : circuit pressurisé, il lit la pression du circuit (gaz et fluide sont à la même pression). <strong>Circuit dépressurisé, accumulateur vidé de son fluide, il lit la précharge.</strong> C'est la seule condition dans laquelle on contrôle et corrige la précharge.</li>
+<li><strong>Précharge trop basse</strong> : la pression chute vite et le système « pompe » (cycles fréquents de l'ACOV). <strong>Précharge trop haute</strong> : peu de fluide stocké. <strong>Membrane rompue</strong> : l'azote passe dans le circuit, on observe des variations rapides de pression et de l'air dans le fluide.</li>
+</ul>
+
+<h2><span class="n">10</span>Récepteurs : vérins et moteurs</h2>
+<ul>
+<li><strong>Vérin simple effet</strong> : pression d'un seul côté, retour par ressort ou par la charge.</li>
+<li><strong>Vérin double effet</strong> : pression de chaque côté selon le sens. Le plus courant est à tige simple (différentiel) ; à tige traversante (équilibré), la force et la vitesse sont égales dans les deux sens (servocommandes).</li>
+<li><strong>Vérin à verrouillage</strong> : des griffes ou des billes verrouillent la tige en fin de course (train rentré ou sorti) ; la pression de déverrouillage est appliquée avant le mouvement.</li>
+<li><strong>Amortissement de fin de course</strong> (cushioning) : une restriction freine le piston dans les derniers millimètres.</li>
+<li><strong>Verrouillage hydraulique</strong> : distributeur au neutre, les deux chambres sont isolées et le fluide incompressible immobilise le piston.</li>
+<li><strong>Moteur hydraulique</strong> : transforme le débit en rotation (volets à vis sans fin, PTU, treuils).</li>
+<li><strong>Servocommande (PFCU)</strong> : un distributeur à tiroir suit l'ordre du pilote ou de l'ordinateur et le vérin le recopie. La boucle de recopie rend l'effort du pilote indépendant de l'effort aérodynamique (sensation artificielle nécessaire).</li>
+</ul>
+<p><strong>Utilisateurs typiques</strong> : train d'atterrissage (sortie, rentrée, orientation de la roue avant), freins et antidérapage, commandes de vol primaires et secondaires (volets, becs, spoilers), inverseurs de poussée, portes cargo, essuie-glaces (anciens avions).</p>
+
+<h2><span class="n">11</span>Architectures avion</h2>
+<p>Principe : <strong>redondance</strong>. Plusieurs circuits indépendants (pas d'échange de fluide), chaque commande de vol primaire étant alimentée par au moins deux circuits.</p>
+<h3>Airbus A320 : trois circuits de 3 000 psi</h3>
+<div class="tw"><table>
+<tr><th>Circuit</th><th>Sources</th></tr>
+<tr><td><strong>Vert</strong> (Green)</td><td>EDP du moteur 1 ; PTU (depuis le jaune)</td></tr>
+<tr><td><strong>Bleu</strong> (Blue)</td><td>Pompe électrique ; RAT en secours</td></tr>
+<tr><td><strong>Jaune</strong> (Yellow)</td><td>EDP du moteur 2 ; pompe électrique ; pompe à main (portes cargo) ; PTU (depuis le vert)</td></tr>
+</table></div>
+<p>Le PTU est bidirectionnel entre le vert et le jaune et démarre automatiquement au-delà de 500 psi d'écart. La RAT se déploie automatiquement en cas de perte de l'alimentation électrique AC principale (AC BUS 1 et 2) et pressurise le circuit bleu. Les freins alternés disposent d'un accumulateur (circuit jaune) qui garantit plusieurs applications pleines.</p>
+<h3>Boeing 737 : circuits A, B et secours (standby)</h3>
+<ul>
+<li><strong>A</strong> : EDP du moteur 1 + pompe électrique (ACMP).</li>
+<li><strong>B</strong> : EDP du moteur 2 + pompe électrique.</li>
+<li><strong>Standby</strong> : une pompe électrique ; alimente la gouverne de direction, les becs en secours et les inverseurs ; armé automatiquement ou par sélection.</li>
+<li>Un PTU (alimenté par le circuit A) fournit le débit nécessaire aux becs et dispositifs de bord d'attaque en cas de perte de l'EDP du circuit B.</li>
+</ul>
+<p>Gros-porteurs récents : A380 et B787 à 5 000 psi ; l'A380 n'a que deux circuits hydrauliques complétés par des actionneurs électro-hydrostatiques (EHA), selon le concept « 2H + 2E ».</p>
+
+<h2><span class="n">12</span>Secours</h2>
+<ul>
+<li><strong>Circuit de secours</strong> ou PTU, RAT, pompe électrique.</li>
+<li><strong>Accumulateur de frein</strong> : freinage d'urgence et frein de parking sans aucune pompe.</li>
+<li><strong>Sortie du train par gravité</strong> (free fall) : manivelle ou poignée qui déverrouille mécaniquement les trappes et les jambes ; le train descend sous son poids et la charge aérodynamique aide au verrouillage.</li>
+<li><strong>Bouteille d'azote / air de secours</strong> sur certains avions pour sortir le train ou freiner.</li>
+<li><strong>Pompe à main</strong>.</li>
+</ul>
+
+<h2><span class="n">13</span>Indications et pannes</h2>
+<div class="tw"><table>
+<tr><th>Indication / symptôme</th><th>Cause probable</th></tr>
+<tr><td>LO PRESS d'une pompe</td><td>Pompe défaillante, pompe coupée, niveau réservoir bas, cavitation</td></tr>
+<tr><td>Niveau réservoir bas (LO LEVEL)</td><td>Fuite externe ; fusible fermé ; le niveau baisse aussi normalement quand l'accumulateur se charge</td></tr>
+<tr><td>OVHT (surchauffe)</td><td>Fluide trop chaud, souvent mesuré dans le drain carter de la pompe : usure interne, débit de fuite excessif ; couper la pompe</td></tr>
+<tr><td>Fluctuations de pression, bruit de pompe</td><td>Cavitation (pressurisation du réservoir insuffisante, aspiration obstruée), air dans le fluide</td></tr>
+<tr><td>Commandes spongieuses, mouvements saccadés</td><td>Air dans le circuit : purger</td></tr>
+<tr><td>Cycles rapides de l'ACOV, chute rapide de pression</td><td>Précharge de l'accumulateur trop basse ou membrane rompue</td></tr>
+<tr><td>Bouton rouge du filtre sorti</td><td>Élément colmaté : remplacer l'élément et chercher la source de pollution</td></tr>
+<tr><td>Fluide noirci, particules</td><td>Usure ou dégradation thermique ; analyse du fluide</td></tr>
+</table></div>
+<p><strong>Contamination</strong> : particules solides (usure), eau (hydrolyse de l'ester phosphaté et formation d'acides corrosifs), air, mauvais fluide. Le Skydrol est <strong>hygroscopique</strong> : il absorbe l'humidité ; les bidons sont refermés immédiatement.</p>
+
+<h2><span class="n">14</span>À retenir pour l'examen</h2>
+<ul>
+<li>F = P × S ; la pression est la même partout dans un fluide au repos (Pascal) ; le débit fixe la vitesse.</li>
+<li>Minéral : rouge, joints néoprène/nitrile. Ester phosphaté (Skydrol) : violet, joints butyl/EPR, résistant au feu, corrosif pour les peintures. Jamais de mélange.</li>
+<li>Réservoir pressurisé : contre la cavitation et la mousse. Tube plongeur : réserve pour la pompe de secours.</li>
+<li>Pompe à cylindrée variable : débit presque nul à pression nominale, pas besoin d'ACOV. Pompe à débit constant : ACOV ou régulateur obligatoire.</li>
+<li>La soupape de sécurité protège contre une panne de régulation ; elle ne régule pas la pression en fonctionnement normal.</li>
+<li>Clapet anti-retour en sortie de pompe : isole la pompe et protège l'accumulateur.</li>
+<li>Accumulateur : azote, précharge contrôlée circuit dépressurisé ; manomètre circuit vide = précharge ; P × V = constante.</li>
+<li>Vérin différentiel : force de sortie supérieure, vitesse de rentrée supérieure.</li>
+<li>PTU : transfert de puissance sans transfert de fluide.</li>
+<li>Fusible hydraulique : se ferme sur débit ou volume excessif (rupture en aval).</li>
+<li>Valve navette : choisit automatiquement la source qui a la plus haute pression.</li>
+<li>A320 : vert (EDP 1), bleu (électrique + RAT), jaune (EDP 2 + électrique + main) ; PTU vert ↔ jaune à 500 psi d'écart.</li>
+<li>B737 : A, B, standby ; 3 000 psi.</li>
+</ul>
+
+<h3>Questions de contrôle</h3>
+<details><summary>Pourquoi le niveau du réservoir baisse-t-il quand on met la pompe en marche ?</summary><p>Le fluide remplit l'accumulateur (0,67 L dans l'exemple de la figure) et les actionneurs à tige sortie retiennent le volume de leur tige. Ce fluide n'est plus dans le réservoir.</p></details>
+<details><summary>Le manomètre d'azote lit 1 000 psi circuit dépressurisé, 3 000 psi pompe en marche. Que conclure ?</summary><p>Fonctionnement normal : 1 000 psi est la précharge, et sous pression le gaz est comprimé à la pression du circuit.</p></details>
+<details><summary>Un vérin a un piston de 20 cm² et une tige de 8 cm². Forces à 207 bar ?</summary><p>207 bar = 2 070 N/cm². Sortie : 2 070 × 20 = 41 400 N (≈ 4 140 daN). Rentrée : 2 070 × (20 − 8) = 24 840 N (≈ 2 480 daN).</p></details>
+<details><summary>Pompe coupée, combien de fluide l'accumulateur peut-il fournir entre 3 000 psi et 1 500 psi (1 L, précharge 1 000 psi) ?</summary><p>Volume de gaz : 1 000/3 000 = 0,333 L à 3 000 psi, 1 000/1 500 = 0,667 L à 1 500 psi. Fluide restitué : 0,333 L.</p></details>
+<details><summary>Que se passe-t-il si un filtre HP sans by-pass se colmate ?</summary><p>L'indicateur ΔP sort. Si le colmatage s'aggrave, le débit diminue et les actionneurs ralentissent : sans by-pass, le circuit privilégie la propreté du fluide.</p></details>
+<details><summary>Pourquoi utiliser de l'azote et non de l'air dans un accumulateur ?</summary><p>L'azote est sec et inerte : pas de corrosion par l'humidité et pas de risque de combustion (effet diesel) au contact du fluide sous forte compression.</p></details>
+</article>
