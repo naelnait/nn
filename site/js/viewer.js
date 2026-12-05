@@ -119,7 +119,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   const frameBox = (box, { dir, dist: wanted } = {}) => {
     const centre = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const d = wanted ?? Math.max(6, size * 1.25);
+    const d = (wanted ?? Math.max(6, size * 1.25)) * Math.max(1, 1.45 / camera.aspect);
     const from = dir ? dir.clone().normalize() : camera.position.clone().sub(controls.target).normalize();
     flyTo(centre, centre.clone().add(from.multiplyScalar(d)));
   };
@@ -279,9 +279,18 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
       for (const [id, o] of layers) o.visible = ids.includes(id);
     },
     frameParts(ids, opts) {
+      scene.updateMatrixWorld(true);
       const box = new THREE.Box3();
       for (const m of meshesOf(ids)) box.expandByObject(m);
       if (!box.isEmpty()) frameBox(box, opts);
+    },
+    frameObjects(objects, { min = 6 } = {}) {
+      scene.updateMatrixWorld(true);
+      const box = new THREE.Box3();
+      for (const o of objects) box.expandByObject(o);
+      if (box.isEmpty()) return;
+      const size = box.getSize(new THREE.Vector3()).length();
+      frameBox(box, { dist: Math.max(min, size * 1.3) });
     },
     partIds: () => [...model.registry.parts.keys()],
     partLabel: (id) => model.registry.parts.get(id)?.label ?? id,

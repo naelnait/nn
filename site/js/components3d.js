@@ -1,0 +1,412 @@
+// Modèles 3D génériques par type d'équipement. Chaque constructeur renvoie { group, anim(k) } ; k ∈ [0,1] (fermé → ouvert, arrêt → marche).
+import * as THREE from "three";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const cache = new Map();
+export function compMat(color, variant = "body") {
+  const key = color + variant;
+  if (!cache.has(key)) {
+    const c = new THREE.Color(color);
+    const base = { body: c.clone().lerp(new THREE.Color(0x9aa1aa), 0.35), dark: c.clone().multiplyScalar(0.45), lit: c.clone(), metal: new THREE.Color(0xb7bec7) }[variant];
+    cache.set(key, new THREE.MeshStandardMaterial({ color: base, emissive: base.clone().multiplyScalar(variant === "lit" ? 0.7 : 0.25), roughness: 0.38, metalness: variant === "metal" ? 0.8 : 0.35, side: THREE.DoubleSide }));
+  }
+  return cache.get(key);
+}
+const cyl = (r1, r2, h, m, open = false, seg = 24) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg, 1, open), m);
+const boxm = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+const along = (o, axis = "x") => {
+  if (axis === "x") o.rotation.z = Math.PI / 2;
+  if (axis === "z") o.rotation.x = Math.PI / 2;
+  return o;
+};
+const flange = (x, r, m) => {
+  const f = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.22, 8, 24), m);
+  f.rotation.y = Math.PI / 2;
+  f.position.x = x;
+  return f;
+};
+
+const KINDS = {
+  // vanne papillon motorisée ou pneumatique (régulation / coupure de débit d'air ou de carburant)
+  butterfly(c) {
+    const g = new THREE.Group();
+    const body = along(cyl(0.16, 0.16, 0.36, compMat(c, "body"), true));
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.025, 24), compMat(c, "lit"));
+    disc.rotation.z = Math.PI / 2;
+    const shaft = cyl(0.02, 0.02, 0.42, compMat(c, "metal"));
+    const act = boxm(0.22, 0.2, 0.2, compMat(c, "dark"));
+    act.position.y = 0.3;
+    const stem = cyl(0.035, 0.035, 0.12, compMat(c, "metal"));
+    stem.position.y = 0.17;
+    g.add(body, disc, shaft, act, stem, flange(0.18, 0.17, compMat(c, "metal")), flange(-0.18, 0.17, compMat(c, "metal")));
+    return { group: g, anim: (k) => (disc.rotation.y = (k * Math.PI) / 2) };
+  },
+  // clapet anti-retour à battant
+  check(c) {
+    const g = new THREE.Group();
+    g.add(along(cyl(0.13, 0.13, 0.34, compMat(c, "body"), true)), flange(0.17, 0.14, compMat(c, "metal")), flange(-0.17, 0.14, compMat(c, "metal")));
+    const hinge = new THREE.Group();
+    hinge.position.set(0, 0.12, 0);
+    const flap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 24), compMat(c, "lit"));
+    flap.rotation.z = Math.PI / 2;
+    flap.position.y = -0.12;
+    hinge.add(flap);
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 12), compMat(c, "dark"));
+    arrow.rotation.z = -Math.PI / 2;
+    arrow.position.set(0, 0.17, 0);
+    g.add(hinge, arrow);
+    return { group: g, anim: (k) => (hinge.rotation.z = -k * 1.2) };
+  },
+  // clapet de surpression / régulateur à ressort (soupape)
+  relief(c) {
+    const g = new THREE.Group();
+    g.add(along(cyl(0.1, 0.1, 0.3, compMat(c, "body"))));
+    const bonnet = cyl(0.07, 0.09, 0.26, compMat(c, "body"), true);
+    bonnet.position.y = 0.2;
+    const spring = new THREE.Mesh(new THREE.TorusKnotGeometry(0.045, 0.01, 64, 6, 1, 8), compMat(c, "metal"));
+    spring.scale.set(1, 3, 1);
+    spring.position.y = 0.22;
+    const poppet = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.07, 16), compMat(c, "lit"));
+    poppet.rotation.x = Math.PI;
+    poppet.position.y = 0.09;
+    const cap = cyl(0.08, 0.08, 0.03, compMat(c, "dark"));
+    cap.position.y = 0.34;
+    g.add(bonnet, spring, poppet, cap);
+    return {
+      group: g,
+      anim: (k) => {
+        poppet.position.y = 0.09 + k * 0.05;
+        spring.scale.y = 3 - k * 0.8;
+      },
+    };
+  },
+  // vanne à boisseau sphérique motorisée (coupure : carburant, hydraulique)
+  ball(c) {
+    const g = new THREE.Group();
+    g.add(along(cyl(0.07, 0.07, 0.42, compMat(c, "metal"))));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), compMat(c, "body")));
+    const motor = cyl(0.08, 0.08, 0.2, compMat(c, "dark"));
+    motor.position.y = 0.22;
+    const ind = boxm(0.14, 0.03, 0.04, compMat(c, "lit"));
+    ind.position.y = 0.34;
+    g.add(motor, ind);
+    return { group: g, anim: (k) => (ind.rotation.y = (k * Math.PI) / 2) };
+  },
+  // pompe (pistons axiaux, centrifuge immergée…)
+  pump(c) {
+    const g = new THREE.Group();
+    const body = along(cyl(0.16, 0.16, 0.36, compMat(c, "body")));
+    const motor = along(cyl(0.13, 0.13, 0.26, compMat(c, "dark")));
+    motor.position.x = -0.31;
+    const rotor = new THREE.Group();
+    for (let i = 0; i < 6; i++) {
+      const v = boxm(0.02, 0.13, 0.03, compMat(c, "lit"));
+      v.position.y = 0.065;
+      const arm = new THREE.Group();
+      arm.rotation.x = (i / 6) * Math.PI * 2;
+      arm.add(v);
+      rotor.add(arm);
+    }
+    rotor.position.x = 0.19;
+    const port = cyl(0.04, 0.04, 0.12, compMat(c, "metal"));
+    port.position.set(0.05, 0.2, 0);
+    g.add(body, motor, rotor, port);
+    return { group: g, anim: (k, t) => (rotor.rotation.x = t * 14 * k) };
+  },
+  // ventilateur / turbomachine (machine à cycle à air, ventilateur de recirculation)
+  fan(c) {
+    const g = new THREE.Group();
+    g.add(along(cyl(0.24, 0.24, 0.3, compMat(c, "body"), true)));
+    const rotor = new THREE.Group();
+    for (let i = 0; i < 9; i++) {
+      const b = boxm(0.02, 0.2, 0.07, compMat(c, "lit"));
+      b.position.y = 0.11;
+      b.rotation.y = 0.5;
+      const a = new THREE.Group();
+      a.rotation.x = (i / 9) * Math.PI * 2;
+      a.add(b);
+      rotor.add(a);
+    }
+    rotor.add(along(cyl(0.05, 0.05, 0.12, compMat(c, "metal"))));
+    g.add(rotor);
+    return { group: g, anim: (k, t) => (rotor.rotation.x = t * 10 * k) };
+  },
+  // échangeur thermique à ailettes
+  hx(c) {
+    const g = new THREE.Group();
+    g.add(boxm(0.5, 0.36, 0.08, compMat(c, "dark")));
+    for (let i = -5; i <= 5; i++) {
+      const f = boxm(0.012, 0.34, 0.3, compMat(c, "body"));
+      f.position.x = i * 0.042;
+      g.add(f);
+    }
+    const flow = boxm(0.5, 0.04, 0.04, compMat(c, "lit"));
+    flow.position.y = 0.2;
+    g.add(flow);
+    return { group: g, anim: (k, t) => (flow.material = compMat(c, k > 0.5 && Math.sin(t * 6) > 0 ? "lit" : "body")) };
+  },
+  // filtre à cartouche avec indicateur de colmatage
+  filter(c) {
+    const g = new THREE.Group();
+    const head = boxm(0.26, 0.1, 0.18, compMat(c, "dark"));
+    head.position.y = 0.12;
+    const bowl = cyl(0.09, 0.08, 0.26, compMat(c, "body"));
+    bowl.position.y = -0.06;
+    const pin = cyl(0.025, 0.025, 0.05, compMat(c, "lit"));
+    pin.position.set(0.07, 0.18, 0);
+    g.add(head, bowl, pin);
+    return { group: g, anim: (k) => (pin.position.y = 0.18 + k * 0.04) };
+  },
+  // bouteille (extincteur, oxygène, accumulateur, réservoir)
+  bottle(c) {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), compMat(c, "body"));
+    const neck = cyl(0.05, 0.05, 0.12, compMat(c, "metal"));
+    neck.position.y = 0.22;
+    const head = boxm(0.14, 0.07, 0.1, compMat(c, "dark"));
+    head.position.y = 0.3;
+    const gauge = cyl(0.04, 0.04, 0.02, compMat(c, "lit"));
+    gauge.rotation.x = Math.PI / 2;
+    gauge.position.set(0, 0.3, 0.06);
+    g.add(b, neck, head, gauge);
+    return { group: g, anim: (k) => b.scale.setScalar(1 - 0.05 * k) };
+  },
+  accumulator(c) {
+    const g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.3, 6, 16), compMat(c, "body"));
+    const piston = cyl(0.125, 0.125, 0.03, compMat(c, "lit"));
+    const gauge = cyl(0.045, 0.045, 0.025, compMat(c, "dark"));
+    gauge.position.y = 0.3;
+    g.add(b, piston, gauge);
+    return { group: g, anim: (k) => (piston.position.y = -0.1 + 0.2 * k) };
+  },
+  // calculateur en baie (LRU / module IMA)
+  computer(c) {
+    const g = new THREE.Group();
+    const rack = boxm(0.42, 0.26, 0.36, compMat(c, "dark"));
+    g.add(rack);
+    const leds = [];
+    for (let i = 0; i < 4; i++) {
+      const l = boxm(0.06, 0.025, 0.01, compMat(c, "lit"));
+      l.position.set(-0.13 + i * 0.085, 0.07, 0.185);
+      leds.push(l);
+      g.add(l);
+      const s = boxm(0.38, 0.008, 0.01, compMat(c, "body"));
+      s.position.set(0, -0.06 + i * 0.035, 0.185);
+      g.add(s);
+    }
+    return { group: g, anim: (k, t) => leds.forEach((l, i) => (l.visible = k < 0.1 || Math.sin(t * 7 + i * 1.7) > -0.3)) };
+  },
+  // capteur / détecteur (pression, température, fumée, proximité)
+  sensor(c) {
+    const g = new THREE.Group();
+    const body = cyl(0.05, 0.05, 0.16, compMat(c, "body"));
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), compMat(c, "lit"));
+    tip.position.y = -0.1;
+    const conn = cyl(0.035, 0.035, 0.08, compMat(c, "dark"));
+    conn.position.y = 0.12;
+    g.add(body, tip, conn);
+    return { group: g, anim: (k, t) => tip.scale.setScalar(1 + 0.3 * k * (0.5 + 0.5 * Math.sin(t * 5))) };
+  },
+  // boucle de détection (feu, surchauffe)
+  loop(c) {
+    const g = new THREE.Group();
+    const a = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.02, 6, 48), compMat(c, "lit"));
+    const b = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 6, 48), compMat(c, "body"));
+    a.rotation.y = b.rotation.y = Math.PI / 2;
+    g.add(a, b);
+    return { group: g, anim: (k, t) => (a.material = compMat(c, k > 0.5 && Math.sin(t * 8) > 0 ? "lit" : "body")) };
+  },
+  // vérin / servocommande
+  actuator(c) {
+    const g = new THREE.Group();
+    const barrel = along(cyl(0.08, 0.08, 0.5, compMat(c, "body")));
+    const rod = along(cyl(0.035, 0.035, 0.45, compMat(c, "metal")));
+    rod.position.x = 0.3;
+    const eye = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.015, 8, 16), compMat(c, "lit"));
+    eye.position.x = 0.52;
+    const valve = boxm(0.16, 0.1, 0.12, compMat(c, "dark"));
+    valve.position.set(-0.05, 0.11, 0);
+    g.add(barrel, rod, eye, valve);
+    return {
+      group: g,
+      anim: (k) => {
+        rod.position.x = 0.15 + k * 0.25;
+        eye.position.x = 0.37 + k * 0.25;
+      },
+    };
+  },
+  // vérin à vis (THS, volets)
+  screwjack(c) {
+    const g = new THREE.Group();
+    const gb = boxm(0.3, 0.3, 0.3, compMat(c, "dark"));
+    const screw = cyl(0.05, 0.05, 1.0, compMat(c, "metal"));
+    screw.position.y = 0.6;
+    const nut = cyl(0.1, 0.1, 0.1, compMat(c, "lit"));
+    nut.position.y = 0.5;
+    const m1 = along(cyl(0.08, 0.08, 0.2, compMat(c, "body")));
+    m1.position.set(0.25, 0, 0.08);
+    const m2 = m1.clone();
+    m2.position.z = -0.08;
+    g.add(gb, screw, nut, m1, m2);
+    return {
+      group: g,
+      anim: (k, t) => {
+        nut.position.y = 0.3 + 0.55 * k;
+        screw.rotation.y = t * 6;
+      },
+    };
+  },
+  // générateur / démarreur
+  generator(c) {
+    const g = new THREE.Group();
+    g.add(along(cyl(0.18, 0.18, 0.34, compMat(c, "body"))));
+    for (let i = -3; i <= 3; i++) {
+      const f = along(cyl(0.2, 0.2, 0.012, compMat(c, "dark")));
+      f.position.x = i * 0.045;
+      g.add(f);
+    }
+    const shaft = new THREE.Group();
+    const s = along(cyl(0.04, 0.04, 0.1, compMat(c, "metal")));
+    const key = boxm(0.02, 0.06, 0.02, compMat(c, "lit"));
+    key.position.y = 0.04;
+    shaft.add(s, key);
+    shaft.position.x = 0.22;
+    g.add(shaft);
+    return { group: g, anim: (k, t) => (shaft.rotation.x = t * 15 * k) };
+  },
+  // sonde aérodynamique coudée (Pitot, TAT)
+  probe(c) {
+    const g = new THREE.Group();
+    const strut = cyl(0.03, 0.05, 0.22, compMat(c, "body"));
+    strut.position.y = 0.11;
+    const head = along(cyl(0.02, 0.025, 0.22, compMat(c, "lit")));
+    head.position.set(0.07, 0.22, 0);
+    const base = cyl(0.08, 0.08, 0.02, compMat(c, "dark"));
+    g.add(strut, head, base);
+    return { group: g, anim: (k) => (head.material = compMat(c, k > 0.5 ? "lit" : "body")) };
+  },
+  // girouette d'incidence
+  vane(c) {
+    const g = new THREE.Group();
+    const base = cyl(0.08, 0.08, 0.02, compMat(c, "dark"));
+    const hub = new THREE.Group();
+    const blade = boxm(0.18, 0.12, 0.015, compMat(c, "lit"));
+    blade.position.set(-0.08, 0.08, 0);
+    hub.add(blade);
+    g.add(base, hub);
+    return { group: g, anim: (k, t) => (hub.rotation.z = 0.25 * Math.sin(t * 1.5) * k) };
+  },
+  antenna(c) {
+    const g = new THREE.Group();
+    const blade = boxm(0.4, 0.35, 0.04, compMat(c, "body"));
+    blade.position.y = 0.17;
+    blade.rotation.z = 0.25;
+    const base = boxm(0.48, 0.03, 0.14, compMat(c, "dark"));
+    const wave = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.008, 6, 32, Math.PI), compMat(c, "lit"));
+    wave.position.y = 0.2;
+    g.add(blade, base, wave);
+    return {
+      group: g,
+      anim: (k, t) => {
+        const p = (t * 0.8) % 1;
+        wave.scale.setScalar(0.5 + p * 1.5 * k);
+        wave.visible = k > 0.05;
+      },
+    };
+  },
+  patch(c) {
+    const g = new THREE.Group();
+    g.add(boxm(0.5, 0.05, 0.32, compMat(c, "body")));
+    const dot = boxm(0.12, 0.03, 0.12, compMat(c, "lit"));
+    dot.position.y = 0.03;
+    g.add(dot);
+    return { group: g, anim: (k, t) => (dot.visible = k < 0.1 || Math.sin(t * 6) > 0) };
+  },
+  light(c) {
+    const g = new THREE.Group();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), compMat(c, "lit"));
+    const base = cyl(0.12, 0.12, 0.03, compMat(c, "dark"));
+    g.add(dome, base);
+    return { group: g, anim: (k, t) => (dome.visible = k < 0.1 || Math.sin(t * 8) > -0.2) };
+  },
+  // moteur électrique / unité de commande (PCU des volets et becs)
+  motor(c) {
+    const g = new THREE.Group();
+    g.add(boxm(0.4, 0.3, 0.3, compMat(c, "dark")));
+    const shafts = [];
+    for (const s of [1, -1]) {
+      const sh = along(cyl(0.035, 0.035, 0.5, compMat(c, "metal")), "z");
+      sh.position.z = s * 0.4;
+      const mark = boxm(0.02, 0.07, 0.02, compMat(c, "lit"));
+      mark.position.y = 0.04;
+      const holder = new THREE.Group();
+      holder.position.z = s * 0.55;
+      holder.add(mark);
+      shafts.push(holder);
+      g.add(sh, holder);
+    }
+    const m1 = along(cyl(0.11, 0.11, 0.22, compMat(c, "body")));
+    m1.position.set(0, 0.2, 0);
+    g.add(m1);
+    return { group: g, anim: (k, t) => shafts.forEach((h) => (h.rotation.z = t * 8 * k)) };
+  },
+  // allumeur / bougie
+  igniter(c) {
+    const g = new THREE.Group();
+    const body = cyl(0.03, 0.03, 0.2, compMat(c, "metal"));
+    const spark = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), compMat(c, "lit"));
+    spark.position.y = -0.12;
+    const box = boxm(0.16, 0.1, 0.1, compMat(c, "dark"));
+    box.position.y = 0.16;
+    g.add(body, spark, box);
+    return { group: g, anim: (k, t) => (spark.visible = k > 0.1 && Math.sin(t * 20) > 0.3) };
+  },
+  // masque / équipement cabine
+  mask(c) {
+    const g = new THREE.Group();
+    const box = boxm(0.4, 0.08, 0.2, compMat(c, "dark"));
+    const cup = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), compMat(c, "lit"));
+    cup.rotation.x = Math.PI;
+    const hose = cyl(0.008, 0.008, 0.3, compMat(c, "body"));
+    g.add(box, cup, hose);
+    return {
+      group: g,
+      anim: (k) => {
+        cup.position.y = -0.05 - 0.35 * k;
+        hose.position.y = -0.03 - 0.17 * k;
+        hose.scale.y = 0.2 + k;
+      },
+    };
+  },
+};
+
+export function buildComponent(kind, color) {
+  return (KINDS[kind] ?? KINDS.sensor)(color);
+}
+export const KIND_LABELS = {
+  butterfly: "Vanne papillon",
+  check: "Clapet anti-retour",
+  relief: "Clapet / soupape à ressort",
+  ball: "Vanne de coupure motorisée",
+  pump: "Pompe",
+  fan: "Turbomachine / ventilateur",
+  hx: "Échangeur thermique",
+  filter: "Filtre",
+  bottle: "Bouteille sous pression",
+  accumulator: "Accumulateur",
+  computer: "Calculateur",
+  sensor: "Capteur / détecteur",
+  loop: "Boucle de détection",
+  actuator: "Vérin / servocommande",
+  screwjack: "Vérin à vis",
+  generator: "Machine électrique tournante",
+  probe: "Sonde aérodynamique",
+  vane: "Girouette",
+  antenna: "Antenne",
+  patch: "Antenne plate",
+  light: "Feu",
+  motor: "Unité motrice",
+  igniter: "Allumeur",
+  mask: "Équipement d'oxygène",
+};

@@ -1,6 +1,8 @@
 // Application : navigation matière → chapitre → sujet, panneau de cours, liens pièce ↔ sujets.
 import { createViewer } from "./viewer.js";
-import { buildSystems, LAYERS } from "./systems.js";
+import { buildSystems, LAYERS, COMP_OBJECTS, focusComponent } from "./systems.js";
+import { COMPONENTS, ATA } from "../data/components.js";
+import { KIND_LABELS } from "./components3d.js";
 import { SUBJECTS } from "../data/index.js";
 import { PART_INFO } from "../data/parts.js";
 
@@ -24,6 +26,7 @@ const viewer = createViewer(canvas, {
   onPick: (hit) => {
     if (!hit) return;
     if (hit.part) location.hash = `#/piece/${hit.part}`;
+    else if (hit.sys?.startsWith("comp:")) location.hash = `#/composant/${hit.sys.slice(5)}`;
     else if (hit.sys) location.hash = `#/systeme/${hit.sys}`;
   },
   onHover: (hit, at) => {
@@ -32,7 +35,7 @@ const viewer = createViewer(canvas, {
       return;
     }
     const r = canvas.getBoundingClientRect();
-    tip.textContent = hit.part ? viewer.partLabel(hit.part) : LAYERS[hit.sys.split(":")[0]]?.items?.[hit.sys]?.label ?? hit.sys;
+    tip.textContent = hit.part ? viewer.partLabel(hit.part) : hit.sys.startsWith("comp:") ? COMP_OBJECTS.get(hit.sys.slice(5))?.data.name ?? hit.sys : LAYERS[hit.sys.split(":")[0]]?.items?.[hit.sys]?.label ?? hit.sys;
     tip.style.left = `${at.x - r.left}px`;
     tip.style.top = `${at.y - r.top}px`;
     tip.hidden = false;
@@ -66,7 +69,7 @@ const partInfo = (id) => {
 
 // ------------------------------------------------------------ navigation latérale
 const nav = $("#nav");
-nav.innerHTML = SUBJECTS.map(
+nav.innerHTML = `<a class="nav-cat" href="#/catalogue"><b>ATA</b>Équipements par système</a>` + SUBJECTS.map(
   (s) => `<div class="subj" data-s="${s.id}">
   <button type="button"><span class="code">${s.code}</span><span class="name">${s.name}</span><span class="count">${s.chapters.reduce((n, c) => n + c.topics.length, 0)}</span></button>
   <div class="chapters">${s.chapters
@@ -207,6 +210,7 @@ const relatedHtml = (list, exclude) => {
 const reset = () => {
   viewer.setLoop(null);
   viewer.select([]);
+  focusComponent(null);
 };
 
 const showHome = () => {
@@ -309,6 +313,69 @@ const showSystem = (sysId) => {
   markNav(null);
 };
 
+const byComp = new Map();
+for (const t of topics) for (const id of t.components ?? []) (byComp.get(id) ?? byComp.set(id, []).get(id)).push(t);
+const topicLinks = (list) => {
+  const groups = new Map();
+  for (const t of list) (groups.get(t.subject) ?? groups.set(t.subject, []).get(t.subject)).push(t);
+  return [...groups].map(([s, ts]) => `<div class="grp"><b>${s.code} · ${s.name}</b>${ts.map((t) => `<a href="${t.href}">${t.chapter.title} — ${t.title}</a>`).join("")}</div>`).join("");
+};
+const showComponent = (id) => {
+  const entry = COMP_OBJECTS.get(id);
+  if (!entry) return showHome();
+  reset();
+  const c = entry.data;
+  if (!activeLayers.includes(c.layer)) setLayers([c.layer]);
+  setGhost(true);
+  renderControls([]);
+  focusComponent(id);
+  viewer.frameObjects(entry.instances.map((i) => i.group), { min: entry.instances.length > 2 ? 10 : 5 });
+  const siblings = COMPONENTS.filter((x) => x.ata === c.ata && x.id !== c.id);
+  const topicsFor = [...new Set([...(byComp.get(id) ?? []), ...(byLayer.get(c.layer) ?? [])])];
+  panel.innerHTML = `${crumbs(["#/catalogue", "Équipements"], ["#/catalogue/" + c.ata, `ATA ${c.ata} · ${ATA[c.ata]}`])}
+  <h1>${c.name}</h1>
+  <p style="color:var(--muted);margin-top:-8px"><span class="f">${c.en}</span></p>
+  <div class="tw"><table><tbody>
+  <tr><th>Chapitre ATA</th><td>${c.ata} — ${ATA[c.ata]}</td></tr>
+  <tr><th>Type</th><td>${KIND_LABELS[c.kind] ?? c.kind}</td></tr>
+  <tr><th>Système</th><td><a href="#" data-layer-link="${c.layer}">${LAYERS[c.layer].name}</a></td></tr>
+  <tr><th>Représentés</th><td>${c.positions.length} sur le modèle</td></tr></tbody></table></div>
+  <h2>Rôle</h2><p>${c.role}</p>
+  <h2>Fonctionnement</h2><p>${c.how}</p>
+  <p style="color:var(--muted);font-size:12.5px">L'animation montre le principe (ouverture, rotation, course). Position : zone d'implantation, approximative quand elle n'est pas publiée.</p>
+  ${topicsFor.length ? `<div class="related"><h2>Cours liés</h2>${topicLinks(topicsFor)}</div>` : ""}
+  ${siblings.length ? `<div class="related"><h2>Même chapitre ATA</h2>${siblings.map((x) => `<a href="#/composant/${x.id}">${x.name}</a>`).join("")}</div>` : ""}`;
+  panel.parentElement.scrollTop = 0;
+  markNav(null);
+  document.title = `${c.name} · A350-900 ATPL 3D`;
+};
+const showCatalogue = (ata) => {
+  reset();
+  renderControls([]);
+  const list = ata ? COMPONENTS.filter((c) => String(c.ata) === ata) : COMPONENTS;
+  const layersUsed = [...new Set(list.map((c) => c.layer))];
+  setLayers(layersUsed);
+  setGhost(true);
+  if (!ata) viewer.setView("overview");
+  else viewer.frameObjects(list.flatMap((c) => COMP_OBJECTS.get(c.id).instances.map((i) => i.group)), { min: 10 });
+  const byAta = new Map();
+  for (const c of list) (byAta.get(c.ata) ?? byAta.set(c.ata, []).get(c.ata)).push(c);
+  panel.innerHTML = `${crumbs(["#/", "Accueil"], ["#/catalogue", "Équipements"])}
+  <h1>${ata ? `ATA ${ata} · ${ATA[ata]}` : "Équipements par chapitre ATA"}</h1>
+  <p>${list.length} types d'équipements, ${list.reduce((n, c) => n + c.positions.length, 0)} unités placées sur le modèle. Chaque fiche décrit le rôle et le fonctionnement, avec une animation du principe.</p>
+  ${[...byAta].sort((a, b) => a[0] - b[0]).map(([k, cs]) => `<h2><a href="#/catalogue/${k}">ATA ${k}</a> · ${ATA[k]}</h2>${cs.map((c) => `<a style="display:block;padding:3px 0" href="#/composant/${c.id}">${c.name} <small style="color:var(--muted)">· ${KIND_LABELS[c.kind] ?? ""}</small></a>`).join("")}`).join("")}`;
+  panel.parentElement.scrollTop = 0;
+  markNav(null);
+};
+panel.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-layer-link]");
+  if (!a) return;
+  e.preventDefault();
+  setLayers([a.dataset.layerLink]);
+  setGhost(true);
+  viewer.setView("overview");
+});
+
 const markNav = (t) => {
   for (const a of nav.querySelectorAll("a.on")) a.classList.remove("on");
   if (!t) return;
@@ -325,6 +392,8 @@ const route = () => {
   const [a, b, c] = h.split("/");
   if (a === "piece" && b) return showPart(b);
   if (a === "systeme" && b) return showSystem(b);
+  if (a === "composant" && b) return showComponent(b);
+  if (a === "catalogue") return showCatalogue(b);
   const s = SUBJECTS.find((x) => x.id === a);
   if (s) {
     const ch = s.chapters.find((x) => x.id === b) ?? s.chapters[0];
@@ -340,6 +409,8 @@ route();
 const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const searchIndex = [
   ...topics.map((t) => ({ href: t.href, title: t.title, sub: `${t.subject.code} ${t.subject.name} · ${t.chapter.title}`, text: norm(`${t.title} ${t.chapter.title} ${t.keywords ?? ""} ${t.html.replace(/<[^>]+>/g, " ")}`), head: norm(t.title) })),
+  ...COMPONENTS.map((c) => ({ href: `#/composant/${c.id}`, title: c.name, sub: `ATA ${c.ata} · ${ATA[c.ata]} · ${KIND_LABELS[c.kind] ?? ""}`, text: norm(`${c.name} ${c.en} ${c.role} ${c.how} ${KIND_LABELS[c.kind] ?? ""} ata ${c.ata} ${ATA[c.ata]}`), head: norm(`${c.name} ${c.en}`) })),
+  ...Object.entries(ATA).map(([k, v]) => ({ href: `#/catalogue/${k}`, title: `ATA ${k} · ${v}`, sub: "Chapitre d'équipements", text: norm(`ata ${k} ${v}`), head: norm(`ata ${k} ${v}`) })),
   ...[...new Map(allParts.map((id) => [id.replace(/-(l|r)$/, ""), id])).values()].map((id) => ({ href: `#/piece/${id}`, title: groupLabel(id)[1], sub: "Pièce de l'avion", text: norm(viewer.partLabel(id)), head: norm(viewer.partLabel(id)) })),
 ];
 const input = $("#search");
@@ -371,4 +442,10 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".search")) results.hidden = true;
 });
 
-window.__app = { viewer, topics, byPart, SUBJECTS };
+window.__app = { viewer, topics, byPart, SUBJECTS, COMPONENTS };
+const lt = $("#layers-toggle");
+lt.addEventListener("click", () => {
+  const on = !layersEl.classList.contains("open");
+  layersEl.classList.toggle("open", on);
+  lt.setAttribute("aria-expanded", String(on));
+});

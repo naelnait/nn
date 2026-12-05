@@ -1,3 +1,299 @@
-// Couches de systèmes (remplies en phase 2).
-export const LAYERS = {};
-export function buildSystems() {}
+// Couches de systèmes affichées en surimpression (modèle « fantôme »).
+// Implantation schématique : les tracés montrent le principe et les grandes zones, pas le routage réel des tuyauteries.
+import * as THREE from "three";
+import { wingPoint, wingVolume, fuselagePoint, DIM } from "./a350.js";
+import { buildComponent } from "./components3d.js";
+import { COMPONENTS } from "../data/components.js";
+
+export const LAYERS = {
+  hydraulique: { name: "Hydraulique", color: "#3ccf6e", items: {} },
+  carburant: { name: "Carburant", color: "#e0a03a", items: {} },
+  electrique: { name: "Électrique", color: "#7aa8ff", items: {} },
+  pneumatique: { name: "Pneumatique", color: "#c084fc", items: {} },
+  antigivrage: { name: "Antigivrage", color: "#5ee1e6", items: {} },
+  incendie: { name: "Incendie", color: "#ff5a5a", items: {} },
+  commandes: { name: "Commandes de vol", color: "#38bdf8", items: {} },
+  train: { name: "Train", color: "#a3e635", items: {} },
+  moteur: { name: "Moteur", color: "#fb923c", items: {} },
+  oxygene: { name: "Oxygène / évacuation", color: "#99f6e4", items: {} },
+  feux: { name: "Feux", color: "#ffd166", items: {} },
+  sondes: { name: "Navigation / com", color: "#ff8fab", items: {} },
+};
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const mirror = (p) => V(p.x, p.y, -p.z);
+const matCache = new Map();
+function mat(color, { opacity = 1, glow = 0.55 } = {}) {
+  const key = `${color}-${opacity}-${glow}`;
+  if (!matCache.has(key)) {
+    const c = new THREE.Color(color);
+    matCache.set(
+      key,
+      new THREE.MeshStandardMaterial({ color: c, emissive: c.clone().multiplyScalar(glow), roughness: 0.4, metalness: 0.1, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide }),
+    );
+  }
+  return matCache.get(key);
+}
+
+export function buildSystems(viewer) {
+  const { anchors } = viewer.model;
+  const E1 = anchors.engineL; // moteur n°1 (gauche)
+  const E2 = anchors.engineR; // moteur n°2 (droit)
+
+  const groups = {};
+  for (const id of Object.keys(LAYERS)) {
+    groups[id] = new THREE.Group();
+    viewer.addLayer(id, groups[id]);
+  }
+  // déclare un élément cliquable
+  const item = (layer, key, label, html, objects) => {
+    const id = `${layer}:${key}`;
+    LAYERS[layer].items[id] = { label, html };
+    for (const o of [objects].flat()) {
+      o.traverse((m) => (m.userData.sys = id));
+      groups[layer].add(o);
+    }
+    return id;
+  };
+  const pipe = (pts, r, material) => {
+    const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+    return new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24, pts.length * 14), r, 8, false), material);
+  };
+  const box = (c, size, material) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+    m.position.copy(c);
+    return m;
+  };
+  const ball = (c, r, material) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), material);
+    m.position.copy(c);
+    return m;
+  };
+  const both = (fn) => [fn(1), fn(-1)];
+  const side = (p, s) => (s > 0 ? p : mirror(p));
+  // repères moteur (coordonnées du modèle) : avant de l'entrée d'air
+  const gearbox = (E) => V(E.x - 2.3, E.y - 1.55, E.z);
+  const hpBleed = (E) => V(E.x - 4.6, E.y - 0.2, E.z);
+  const pylonTop = (E) => V(E.x - 5.2, E.y + 2.0, E.z);
+
+  // =========================================================== HYDRAULIQUE
+  {
+    const G = mat("#3ccf6e");
+    const Y = mat("#f2c230");
+    const rearSpar = (s, h, sgn) => side(wingPoint(s, 0.66, h), sgn);
+    const net = (m, E, sgn, h, zOff) => {
+      const parts = [];
+      const root = rearSpar(3.0, h, sgn);
+      // pompes moteur → mât → longeron arrière
+      parts.push(pipe([gearbox(E), V(gearbox(E).x - 1.5, E.y - 0.5, E.z), V(pylonTop(E).x - 1.5, pylonTop(E).y - 0.4, E.z), rearSpar(9.9, h, sgn)], 0.07, m));
+      // longerons arrière des deux ailes (chaque circuit alimente les deux ailes)
+      for (const s of [1, -1]) {
+        const pts = [];
+        for (let k = 3.0; k <= 29.5; k += 2.65) pts.push(rearSpar(k, h, s));
+        parts.push(pipe(pts, 0.055, m));
+      }
+      parts.push(pipe([rearSpar(3.0, h, 1), V(root.x, root.y, 0), rearSpar(3.0, h, -1)], 0.06, m));
+      // vers l'empennage
+      const tailPts = [V(root.x, root.y, zOff), V(root.x - 4, -2.0, zOff), V(-50, -1.4, zOff), V(-56.5, 0.4, zOff), V(-58.5, 0.85, zOff * 0.6)];
+      parts.push(pipe(tailPts, 0.055, m));
+      parts.push(pipe([V(-56.5, 0.4, zOff), V(-57.5, 2.0, zOff * 0.4), V(-60.5, 5.5, 0)], 0.045, m));
+      parts.push(pipe([V(-58.5, 0.85, zOff * 0.6), V(-59.5, 1.0, 5.0), V(-62.5, 1.6, 8.0)], 0.04, m));
+      parts.push(pipe([V(-58.5, 0.85, zOff * 0.6), V(-59.5, 1.0, -5.0), V(-62.5, 1.6, -8.0)], 0.04, m));
+      return parts;
+    };
+    const green = net(G, E1, -1, -0.15, -0.6);
+    const yellow = net(Y, E2, 1, 0.3, 0.6);
+    // train : vert → trains principaux, jaune → train avant (schéma)
+    green.push(pipe([V(-32.9, -1.8, -0.6), V(-34.6, -2.0, -2.5), V(-34.6, -2.0, -5.2)], 0.05, G));
+    green.push(pipe([V(-32.9, -1.8, -0.6), V(-34.6, -2.0, 2.5), V(-34.6, -2.0, 5.2)], 0.05, G));
+    yellow.push(pipe([V(-32.9, -1.8, 0.6), V(-25, -2.6, 0.6), V(-12, -2.6, 0.6), V(-5.8, -2.4, 0.3)], 0.05, Y));
+    item(
+      "hydraulique",
+      "green",
+      "Circuit hydraulique vert (Green)",
+      `<p>Circuit principal alimenté par les <strong>deux pompes entraînées par le moteur n°1</strong> (EDP) et, en appoint ou au sol, par une pompe électrique. Pression nominale <strong>5000 psi</strong> (≈ 345 bar), choisie pour réduire la taille des actionneurs et des tuyauteries.</p><p>Le réservoir vert est situé dans la partie arrière du carénage ventral.</p>`,
+      green,
+    );
+    item(
+      "hydraulique",
+      "yellow",
+      "Circuit hydraulique jaune (Yellow)",
+      `<p>Circuit alimenté par les <strong>deux EDP du moteur n°2</strong> et par une pompe électrique. Même pression (5000 psi). Le réservoir jaune est implanté dans la case de train principal.</p><p>Les deux circuits alimentent des actionneurs répartis sur les deux ailes et l'empennage : la perte d'un circuit n'entraîne la perte d'aucun axe de pilotage.</p>`,
+      yellow,
+    );
+  }
+
+  // =========================================================== CARBURANT
+  {
+    const T = mat("#e0a03a", { opacity: 0.42, glow: 0.35 });
+    const L = mat("#e0a03a");
+    const wingTank = new THREE.Mesh(wingVolume(3.3, 26.8, 0.16, 0.64, 0.8, 10), T);
+    const wingTankL = new THREE.Mesh(wingVolume(3.3, 26.8, 0.16, 0.64, 0.8, 10), T);
+    wingTankL.scale.z = -1;
+    item("carburant", "wing", "Réservoirs de voilure (gauche et droit)", `<p>Le caisson de voilure, entre longerons avant et arrière, sert de réservoir intégral (« wet wing »). Chaque aile alimente en priorité son moteur ; une intercommunication (crossfeed) permet d'alimenter un moteur depuis l'autre côté.</p><p>Capacité totale de l'A350-900 : environ <strong>141 000 L</strong>. Pas de réservoir de trim dans l'empennage.</p>`, [wingTank, wingTankL]);
+    const centre = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.2, 4.6), T);
+    centre.position.set(-28.6, -1.85, 0);
+    item("carburant", "center", "Réservoir central", `<p>Réservoir dans le caisson central de voilure, sous le plancher. Il est consommé en premier (ses pompes ont priorité) afin de garder le carburant des ailes, qui soulage la flexion de voilure en vol.</p>`, centre);
+    const vent = new THREE.Mesh(wingVolume(27.4, 29.6, 0.2, 0.6, 0.75, 3), T);
+    const ventL = new THREE.Mesh(wingVolume(27.4, 29.6, 0.2, 0.6, 0.75, 3), T);
+    ventL.scale.z = -1;
+    item("carburant", "vent", "Réservoirs de mise à l'air libre (vent / surge)", `<p>En bout d'aile, ils recueillent le carburant qui déborderait lors des dilatations et mettent les réservoirs à la pression ambiante via une prise NACA, sans dépression ni surpression excessive.</p>`, [vent, ventL]);
+    const feed = (E, s) => pipe([side(wingPoint(9.9, 0.3, -0.3), s), V(pylonTop(E).x + 1, pylonTop(E).y - 0.5, E.z), V(E.x - 3.2, E.y + 1.1, E.z), V(E.x - 3.2, E.y + 0.6, E.z)], 0.06, L);
+    const xfeed = pipe([wingPoint(5, 0.3, -0.3), V(-26.5, -1.6, 0), mirror(wingPoint(5, 0.3, -0.3))], 0.05, L);
+    item("carburant", "feed", "Alimentation moteurs et intercommunication", `<p>Pompes de gavage immergées (booster pumps) → vanne basse pression (LP valve, coupe-feu) → pompe moteur (HP) → régulateur. La ligne d'intercommunication relie les deux circuits d'alimentation.</p>`, [feed(E1, -1), feed(E2, 1), xfeed]);
+    item("carburant", "apu", "Ligne d'alimentation APU", `<p>Ligne dédiée qui court sous le plancher arrière jusqu'à l'APU, en cône de queue.</p>`, pipe([V(-30, -2.0, 0.4), V(-45, -1.8, 0.4), V(-58, 0.3, 0.3), V(-65.5, 0.8, 0)], 0.04, L));
+    const coupling = ball(wingPoint(13.5, 0.25, -1.0), 0.22, L);
+    item("carburant", "refuel", "Ravitaillement sous pression", `<p>Le ravitaillement se fait sous pression par un raccord unique, piloté depuis un panneau de ravitaillement (quantité présélectionnée, arrêt automatique). Position du raccord simplifiée sur le modèle.</p>`, coupling);
+  }
+
+  // =========================================================== ÉLECTRIQUE
+  {
+    const B = mat("#7aa8ff");
+    const feeders = [E1, E2].map((E) => pipe([V(gearbox(E).x + 0.3, gearbox(E).y + 0.3, E.z), V(pylonTop(E).x + 0.8, pylonTop(E).y - 0.6, E.z), V(wingPoint(9.9, 0.17, 0).x, wingPoint(9.9, 0.17, 0).y, E.z), side(wingPoint(3, 0.17, 0), Math.sign(E.z)), V(-24.8, -1.1, 0.4 * Math.sign(E.z)), V(-12, -1.3, 0.4 * Math.sign(E.z)), V(-8.5, -1.6, 0.3 * Math.sign(E.z))], 0.05, B));
+    feeders.push(pipe([V(-64.5, 0.6, 0.3), V(-56, 0.0, 0.5), V(-40, -1.2, 0.5), V(-24.8, -1.1, 0.4)], 0.04, B));
+    item("electrique", "feeders", "Feeders et distribution", `<p>Les câbles de puissance (feeders) relient les sources aux centres de distribution primaire. Un réseau 230 V AC alimente les gros consommateurs ; des convertisseurs (ATRU, TRU) produisent le <strong>540 V DC</strong> (±270 V) des actionneurs électriques et le <strong>28 V DC</strong> de l'avionique.</p>`, feeders);
+    const bay = box(V(-8.0, -1.9, 0), [3.2, 1.0, 2.8], mat("#7aa8ff", { opacity: 0.45, glow: 0.3 }));
+    item("electrique", "avionics", "Soute avionique principale", `<p>Sous le poste de pilotage : calculateurs de commandes de vol, centres de distribution électrique, batteries, modules d'avionique modulaire intégrée (IMA).</p>`, bay);
+    const rat = new THREE.Group();
+    const ratPos = V(-27.0, -3.1, 1.6);
+    rat.add(box(ratPos, [0.15, 0.9, 0.15], B));
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.3, 0.12), B);
+    blade.position.set(ratPos.x + 0.15, ratPos.y - 0.5, ratPos.z);
+    rat.add(blade);
+    const blade2 = blade.clone();
+    blade2.rotation.x = Math.PI / 2;
+    rat.add(blade2);
+    viewer.tickers.push((dt) => {
+      blade.rotation.x += dt * 9;
+      blade2.rotation.x += dt * 9;
+    });
+    item("electrique", "rat", "Éolienne de secours (RAT)", `<p>Se déploie automatiquement en cas de perte des sources électriques principales ; entraînée par le vent relatif, elle fournit l'énergie de secours aux commandes de vol et aux équipements essentiels. Sur l'A350, l'énergie de secours est électrique (architecture 2H+2E). Position simplifiée sur le modèle.</p>`, rat);
+  }
+
+  // =========================================================== PNEUMATIQUE
+  {
+    const P = mat("#c084fc");
+    const bleed = (E, s) =>
+      pipe([hpBleed(E), V(hpBleed(E).x - 0.6, E.y + 0.8, E.z), V(pylonTop(E).x + 0.4, pylonTop(E).y - 0.2, E.z), side(wingPoint(9.9, 0.1, 0), s), side(wingPoint(5.5, 0.1, 0), s), side(wingPoint(3.0, 0.1, 0), s), V(-25.5, -2.0, 1.4 * s), V(-27.5, -2.5, 1.2 * s)], 0.08, P);
+    item("pneumatique", "bleed", "Prélèvement d'air moteur (bleed)", `<p>Air prélevé sur le compresseur haute pression (étage intermédiaire, ou étage HP au ralenti), régulé en pression et refroidi par un prérefroidisseur (precooler) dans le mât avant d'alimenter les groupes de conditionnement, l'antigivrage voilure et la pressurisation des réservoirs hydrauliques.</p><p>L'A350 conserve un système pneumatique classique, contrairement au 787 dont le conditionnement est électrique.</p>`, [bleed(E1, -1), bleed(E2, 1)]);
+    item("pneumatique", "apu", "Prélèvement APU", `<p>Au sol ou en secours, l'APU fournit l'air de démarrage des moteurs et l'air des packs.</p>`, pipe([V(-64.2, 0.4, 0), V(-56, -0.2, -0.5), V(-42, -2.0, -0.5), V(-31, -2.4, 0)], 0.06, P));
+    const dist = [];
+    dist.push(pipe([V(-27.5, -2.3, 0), V(-26.8, -1.4, 0), V(-26.5, 2.2, 1.6)], 0.07, P));
+    for (const s of [1, -1]) dist.push(pipe([V(-6, 2.3, 1.6 * s), V(-20, 2.4, 1.6 * s), V(-35, 2.4, 1.6 * s), V(-52, 2.2, 1.4 * s)], 0.06, P));
+    dist.push(pipe([V(-26.5, 2.2, 1.6), V(-26.5, 2.3, -1.6)], 0.06, P));
+    item("pneumatique", "distribution", "Distribution cabine et pressurisation", `<p>L'air conditionné est soufflé par des gaines de plafond. La pression cabine est réglée en modulant l'ouverture des vannes de sortie (outflow valves) ; des soupapes de sécurité limitent la pression différentielle. L'A350 offre une altitude cabine d'environ 6 000 ft en croisière.</p>`, dist);
+  }
+
+  // =========================================================== ANTIGIVRAGE
+  {
+    const I = mat("#5ee1e6");
+    const leDuct = (s) => {
+      const pts = [];
+      for (let k = 11.8; k <= 27.6; k += 1.6) pts.push(side(wingPoint(k, 0.06, 0), s));
+      return pipe(pts, 0.07, I);
+    };
+    item("antigivrage", "wing", "Antigivrage voilure (air chaud)", `<p>Air chaud prélevé sur les moteurs, distribué dans les becs extérieurs par des tubes perforés (« piccolo ») qui chauffent le bord d'attaque de l'intérieur. Les becs intérieurs, protégés par le souffle des moteurs, ne sont pas traités.</p>`, [leDuct(1), leDuct(-1)]);
+    const lip = (E, s) => {
+      const t = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.09, 8, 48), I);
+      t.rotation.y = Math.PI / 2;
+      t.position.set(E.x - 0.08, E.y, E.z);
+      return t;
+    };
+    item("antigivrage", "nacelle", "Antigivrage entrée d'air moteur", `<p>Air chaud prélevé sur le compresseur HP de chaque moteur et soufflé dans la lèvre de l'entrée d'air ; il évite la formation de glace qui, en se détachant, endommagerait la soufflante.</p>`, [lip(E1, -1), lip(E2, 1)]);
+    const ws = new THREE.Group();
+    for (const s of [1, -1]) {
+      const p = fuselagePoint(2.6, Math.PI / 2 - 0.22 * s, 0.07);
+      ws.add(box(p, [0.6, 0.06, 0.7], I));
+    }
+    item("antigivrage", "windshield", "Pare-brise chauffés", `<p>Chauffage électrique par film conducteur noyé dans le verre : antigivrage et désembuage, et meilleure résistance aux impacts d'oiseaux (le verre chaud est moins cassant).</p>`, ws);
+  }
+
+  // =========================================================== FEUX
+  {
+    const lamp = (c, color, r = 0.16) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color }));
+      m.position.copy(c);
+      return m;
+    };
+    const tipR = wingPoint(30.2, 0.6, 0);
+    const tipL = mirror(tipR);
+    const tail = V(-DIM.length + 0.3, fuselagePoint(DIM.length - 0.3, 0).y, 0);
+    item("feux", "nav", "Feux de navigation", `<p>Rouge à gauche, vert à droite, blanc à l'arrière (secteurs de 110°, 110° et 140°). Allumés de jour comme de nuit dès que l'avion est sous tension et en mouvement. Ils permettent à un autre pilote de déduire le sens de déplacement.</p>`, [lamp(tipL, 0xff3b3b), lamp(tipR, 0x3bff7a), lamp(tail, 0xffffff)]);
+    const strobes = [lamp(V(tipL.x - 0.3, tipL.y, tipL.z), 0xffffff, 0.13), lamp(V(tipR.x - 0.3, tipR.y, tipR.z), 0xffffff, 0.13), lamp(V(tail.x - 0.2, tail.y, 0), 0xffffff, 0.12)];
+    item("feux", "strobe", "Feux à éclats (strobes)", `<p>Éclats blancs à forte intensité en bout d'aile et à l'arrière ; allumés sur piste, au décollage et en vol (règle « strobes ON » à l'alignement).</p>`, strobes);
+    const beacons = [lamp(fuselagePoint(30, Math.PI / 2, 0.15), 0xff2020, 0.2), lamp(fuselagePoint(26, -Math.PI / 2, 0.15), 0xff2020, 0.2)];
+    item("feux", "beacon", "Feux anticollision (beacon)", `<p>Feux rouges à éclats, dessus et dessous du fuselage. Allumés avant la mise en route des moteurs : signal « moteurs en fonctionnement / danger » pour le personnel au sol.</p>`, beacons);
+    const land = both((s) => lamp(V(-24.6, -2.1, 3.1 * s), 0xfff3c4, 0.18));
+    item("feux", "landing", "Phares d'atterrissage", `<p>Phares puissants orientés vers l'avant et légèrement vers le bas. Allumés au décollage et en dessous du FL100 (visibilité anticollision). Position simplifiée sur le modèle.</p>`, land);
+    item("feux", "taxi", "Phares de roulage et de décollage", `<p>Sur la jambe de train avant ; feux de virage (runway turn-off) latéraux pour éclairer les bretelles.</p>`, [lamp(V(-5.6, -3.2, 0.25), 0xfff3c4, 0.13), lamp(V(-5.6, -3.2, -0.25), 0xfff3c4, 0.13)]);
+    item("feux", "logo", "Feux de logo", `<p>Sur le plan horizontal, ils éclairent la dérive (identification de la compagnie au sol et en approche).</p>`, both((s) => lamp(V(-59.2, 1.3, 3.2 * s), 0xfff3c4, 0.12)));
+    item("feux", "wing-scan", "Feux d'inspection de voilure et moteurs", `<p>Sur le fuselage devant l'aile : ils éclairent le bord d'attaque et l'entrée d'air pour contrôler visuellement le givrage de nuit.</p>`, both((s) => lamp(fuselagePoint(19.5, s > 0 ? 0.05 : Math.PI - 0.05, 0.05), 0xfff3c4, 0.12)));
+    let t = 0;
+    viewer.tickers.push((dt) => {
+      t += dt;
+      const strobeOn = t % 1.2 < 0.06 || (t % 1.2 > 0.14 && t % 1.2 < 0.2);
+      strobes.forEach((m) => (m.visible = strobeOn));
+      const b = t % 1.0 < 0.15;
+      beacons[0].visible = b;
+      beacons[1].visible = (t + 0.5) % 1.0 < 0.15;
+    });
+  }
+
+
+  // =========================================================== ÉQUIPEMENTS (catalogue ATA)
+  const ring = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const x = c.getContext("2d");
+    x.strokeStyle = "#ffffff";
+    x.lineWidth = 9;
+    x.beginPath();
+    x.arc(64, 64, 52, 0, Math.PI * 2);
+    x.stroke();
+    return new THREE.CanvasTexture(c);
+  })();
+  for (const c of COMPONENTS) {
+    const color = LAYERS[c.layer].color;
+    const instances = c.positions.map((p) => {
+      const built = buildComponent(c.kind, color);
+      built.group.position.set(...p);
+      if (c.rot) built.group.rotation.set(...c.rot);
+      if (c.size) built.group.scale.setScalar(c.size);
+      if (p[2] < 0 && Math.abs(p[2]) > 0.05 && !c.noMirror) built.group.scale.z *= -1;
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ring, color: 0xffffff, depthTest: false, transparent: true, sizeAttenuation: false }));
+      halo.scale.setScalar(0.05);
+      halo.visible = false;
+      halo.renderOrder = 10;
+      built.group.add(halo);
+      built.halo = halo;
+      built.group.traverse((m) => (m.userData.sys = `comp:${c.id}`));
+      halo.userData.sys = undefined;
+      groups[c.layer].add(built.group);
+      built.anim(c.kind === "butterfly" || c.kind === "ball" ? 1 : 0, 0);
+      return built;
+    });
+    COMP_OBJECTS.set(c.id, { data: c, instances });
+  }
+  let focused = null;
+  viewer.tickers.push((dt, t) => {
+    if (!focused) return;
+    const k = ["pump", "fan", "generator", "computer", "motor", "antenna", "igniter", "light", "patch", "hx", "loop", "sensor", "vane"].includes(focused.data.kind) ? 1 : 0.5 - 0.5 * Math.cos(t * 1.3);
+    for (const inst of focused.instances) {
+      inst.anim(k, t);
+      inst.halo.material.opacity = 0.55 + 0.45 * Math.sin(t * 4);
+    }
+  });
+  focusApi.set = (id) => {
+    if (focused) for (const inst of focused.instances) {
+      inst.halo.visible = false;
+      inst.anim(focused.data.kind === "butterfly" || focused.data.kind === "ball" ? 1 : 0, 0);
+    }
+    focused = id ? COMP_OBJECTS.get(id) ?? null : null;
+    if (focused) for (const inst of focused.instances) inst.halo.visible = true;
+    return focused;
+  };
+}
+
+export const COMP_OBJECTS = new Map();
+const focusApi = { set: () => null };
+export const focusComponent = (id) => focusApi.set(id);
