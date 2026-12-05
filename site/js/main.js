@@ -1,6 +1,6 @@
 // Application : navigation matière → chapitre → sujet, panneau de cours, liens pièce ↔ sujets.
 import { createViewer } from "./viewer.js";
-import { buildSystems, LAYERS, COMP_OBJECTS, focusComponent } from "./systems.js";
+import { buildSystems, buildOverlays, LAYERS, COMP_OBJECTS, focusComponent } from "./systems.js";
 import { COMPONENTS, ATA } from "../data/components.js";
 import { KIND_LABELS } from "./components3d.js";
 import { SUBJECTS } from "../data/index.js";
@@ -42,6 +42,7 @@ const viewer = createViewer(canvas, {
   },
 });
 buildSystems(viewer);
+buildOverlays(viewer);
 $("#loading").classList.add("done");
 
 const allParts = viewer.partIds();
@@ -238,7 +239,7 @@ const showTopic = (t) => {
   reset();
   const compLayers = (t.components ?? []).map((id) => COMP_OBJECTS.get(id)?.data.layer).filter(Boolean);
   const tl = [...(t.layers ?? []).map((l) => l.split(":")[0]), ...compLayers].filter((v, i, a) => a.indexOf(v) === i);
-  setLayers(tl);
+  setLayers([...tl, ...(t.overlays ?? [])]);
   setGhost(!!t.ghost || tl.length > 0);
   focusComponent(t.components ?? []);
   viewer.select(t.partIds);

@@ -1,2 +1,14 @@
+import droit from "./droit.js";
 import agk from "./agk.js";
-export const SUBJECTS = [agk];
+import instruments from "./instruments.js";
+import masse from "./masse.js";
+import perf from "./perf.js";
+import prep from "./prep.js";
+import fh from "./fh.js";
+import meteo from "./meteo.js";
+import navgen from "./navgen.js";
+import radionav from "./radionav.js";
+import ops from "./ops.js";
+import pof from "./pof.js";
+import com from "./com.js";
+export const SUBJECTS = [droit, agk, instruments, masse, perf, prep, fh, meteo, navgen, radionav, ops, pof, com];

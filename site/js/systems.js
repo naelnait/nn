@@ -301,3 +301,62 @@ export function buildSystems(viewer) {
 export const COMP_OBJECTS = new Map();
 const focusApi = { set: () => null };
 export const focusComponent = (id) => focusApi.set(id);
+
+// Surimpressions pédagogiques (pas de puce de couche) : forces et tourbillons marginaux.
+export function buildOverlays(viewer) {
+  const forces = new THREE.Group();
+  const arrow = (dir, origin, len, color, label) => {
+    const a = new THREE.ArrowHelper(new THREE.Vector3(...dir).normalize(), new THREE.Vector3(...origin), len, color, len * 0.18, len * 0.09);
+    a.line.material.linewidth = 2;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, len * 0.82, 10), new THREE.MeshBasicMaterial({ color }));
+    shaft.position.y = (len * 0.82) / 2;
+    a.add(shaft);
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 64;
+    const x = c.getContext("2d");
+    x.font = "600 34px system-ui, sans-serif";
+    x.fillStyle = "#" + new THREE.Color(color).getHexString();
+    x.textAlign = "center";
+    x.fillText(label, 128, 44);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
+    sp.scale.set(8, 2, 1);
+    sp.position.y = len + 1.6;
+    sp.renderOrder = 11;
+    a.add(sp);
+    return a;
+  };
+  const cg = [-30.5, -0.4, 0];
+  forces.add(arrow([0, 1, 0], [-30.0, 2.5, 0], 13, 0x4cc2ff, "Portance"));
+  forces.add(arrow([0, -1, 0], [cg[0] - 1, -3.2, 0], 12, 0xff6b6b, "Poids"));
+  forces.add(arrow([1, 0, 0], [-24, -2.95, 12.5], 10, 0x5fd38d, "Poussée"));
+  forces.add(arrow([-1, 0, 0], [-40, 0.6, 7], 9, 0xffb648, "Traînée"));
+  forces.add(arrow([0, -1, 0], [-62, 6.0, 0], 4, 0xc084fc, "Déportance"));
+  viewer.addLayer("forces", forces);
+
+  const vortex = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color: 0x8fd8ff, transparent: true, opacity: 0.75 });
+  for (const s of [1, -1]) {
+    const tip = wingPoint(31.5, 0.9, 0);
+    const pts = [];
+    for (let i = 0; i <= 260; i++) {
+      const k = i / 260;
+      const a = k * Math.PI * 2 * 9 * s;
+      const r = 0.35 + 1.4 * Math.min(1, k * 3);
+      pts.push(new THREE.Vector3(tip.x - k * 70, tip.y + 0.2 + r * Math.sin(a) - k * 4, s * tip.z - s * 0.8 * k + r * Math.cos(a)));
+    }
+    vortex.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 600, 0.05, 6, false), mat));
+  }
+  // déflexion vers le bas derrière l'aile (downwash)
+  for (let z = -24; z <= 24; z += 6) {
+    if (Math.abs(z) < 4) continue;
+    const p0 = new THREE.Vector3(-26 - Math.abs(z) * 0.62, 1.5, z);
+    vortex.add(new THREE.ArrowHelper(new THREE.Vector3(-1, -0.35, 0).normalize(), p0, 9, 0x8fd8ff, 1.2, 0.6));
+  }
+  viewer.addLayer("vortex", vortex);
+  let t = 0;
+  viewer.tickers.push((dt) => {
+    t += dt;
+    mat.opacity = 0.55 + 0.25 * Math.sin(t * 3);
+  });
+}
