@@ -236,8 +236,11 @@ const showHome = () => {
 
 const showTopic = (t) => {
   reset();
-  setLayers(t.layers ? t.layers.map((l) => l.split(":")[0]).filter((v, i, a) => a.indexOf(v) === i) : []);
-  setGhost(!!t.ghost || !!(t.layers && t.layers.length));
+  const compLayers = (t.components ?? []).map((id) => COMP_OBJECTS.get(id)?.data.layer).filter(Boolean);
+  const tl = [...(t.layers ?? []).map((l) => l.split(":")[0]), ...compLayers].filter((v, i, a) => a.indexOf(v) === i);
+  setLayers(tl);
+  setGhost(!!t.ghost || tl.length > 0);
+  focusComponent(t.components ?? []);
   viewer.select(t.partIds);
   renderControls(t.controls ?? []);
   const base = { slats: 0, flaps: 0, gear: 1, speedbrake: 0, spoilers: 0, aileron: 0, elevator: 0, rudder: 0, ths: 0, reverser: 0, fan: 0.35 };
@@ -254,9 +257,11 @@ const showTopic = (t) => {
   const shared = new Set();
   for (const id of t.partIds) for (const o of byPart.get(id) ?? []) if (o.subject !== t.subject) shared.add(o);
   for (const l of t.layers ?? []) for (const o of byLayer.get(l) ?? []) if (o.subject !== t.subject) shared.add(o);
+  for (const id of t.components ?? []) for (const o of byComp.get(id) ?? []) if (o.subject !== t.subject) shared.add(o);
   panel.innerHTML = `${crumbs([null, `${t.subject.code} ${t.subject.name}`], [null, t.chapter.title])}
   <h1>${t.title}</h1>
   ${t.partIds.length ? `<div class="tags">${[...new Set(t.partIds.map((id) => groupLabel(id)))].map(([id, label]) => `<a class="tag" href="#/piece/${id}">${label}</a>`).join("")}</div>` : ""}
+  ${(t.components ?? []).length ? `<div class="tags">${t.components.map((id) => COMP_OBJECTS.get(id)).filter(Boolean).map((c) => `<a class="tag comp" href="#/composant/${c.data.id}">${c.data.name}</a>`).join("")}</div>` : ""}
   ${t.html}
   ${relatedHtml([...shared], t)}
   <div class="nextprev">${prev ? `<a href="${prev.href}"><small>‹ Précédent</small>${prev.title}</a>` : "<span></span>"}${next ? `<a class="n" href="${next.href}"><small>Suivant ›</small>${next.title}</a>` : ""}</div>`;

@@ -274,22 +274,26 @@ export function buildSystems(viewer) {
     });
     COMP_OBJECTS.set(c.id, { data: c, instances });
   }
-  let focused = null;
+  let focused = [];
+  const idle = (f) => (f.data.kind === "butterfly" || f.data.kind === "ball" ? 1 : 0);
+  const RUN = ["pump", "fan", "generator", "computer", "motor", "antenna", "igniter", "light", "patch", "hx", "loop", "sensor", "vane"];
   viewer.tickers.push((dt, t) => {
-    if (!focused) return;
-    const k = ["pump", "fan", "generator", "computer", "motor", "antenna", "igniter", "light", "patch", "hx", "loop", "sensor", "vane"].includes(focused.data.kind) ? 1 : 0.5 - 0.5 * Math.cos(t * 1.3);
-    for (const inst of focused.instances) {
-      inst.anim(k, t);
-      inst.halo.material.opacity = 0.55 + 0.45 * Math.sin(t * 4);
+    for (const f of focused) {
+      const k = RUN.includes(f.data.kind) ? 1 : 0.5 - 0.5 * Math.cos(t * 1.3);
+      for (const inst of f.instances) {
+        inst.anim(k, t);
+        inst.halo.material.opacity = 0.55 + 0.45 * Math.sin(t * 4);
+      }
     }
   });
-  focusApi.set = (id) => {
-    if (focused) for (const inst of focused.instances) {
-      inst.halo.visible = false;
-      inst.anim(focused.data.kind === "butterfly" || focused.data.kind === "ball" ? 1 : 0, 0);
-    }
-    focused = id ? COMP_OBJECTS.get(id) ?? null : null;
-    if (focused) for (const inst of focused.instances) inst.halo.visible = true;
+  focusApi.set = (ids) => {
+    for (const f of focused)
+      for (const inst of f.instances) {
+        inst.halo.visible = false;
+        inst.anim(idle(f), 0);
+      }
+    focused = [ids ?? []].flat().map((id) => COMP_OBJECTS.get(id)).filter(Boolean);
+    for (const f of focused) for (const inst of f.instances) inst.halo.visible = true;
     return focused;
   };
 }

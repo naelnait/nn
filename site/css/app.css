@@ -146,3 +146,4 @@ details.q p{margin:7px 0 2px}
   .toolbar::-webkit-scrollbar{display:none}
   .chip{white-space:nowrap}
 }
+.tag.comp{border-style:dashed}
