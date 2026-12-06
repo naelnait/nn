@@ -25,6 +25,10 @@ button{font:inherit;color:inherit}
 .search-results li a{display:block;padding:7px 9px;border-radius:7px;color:var(--text)}
 .search-results li a:hover,.search-results li a.on{background:var(--line);text-decoration:none}
 .search-results small{display:block;color:var(--muted);font-size:11.5px}
+.lang{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;flex:none}
+.lang button{background:transparent;border:0;color:var(--muted);font:600 11.5px var(--mono);padding:7px 9px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--line);color:var(--strong)}
+.lang button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 
 /* navigation */
 .nav{overflow:auto;border-right:1px solid var(--line);background:var(--bg2);padding:10px 8px 40px}

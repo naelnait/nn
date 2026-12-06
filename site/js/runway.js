@@ -1,6 +1,7 @@
 // Piste amovible : décor de piste aux marquages OACI, schéma des distances déclarées
 // et scénarios animés (décollage V1/VR/V2, atterrissage) avec l'avion qui roule, cabre et vole.
 import * as THREE from "three";
+import { t as T } from "./i18n.js";
 import { DIM } from "./a350.js";
 
 const KT = 0.5144; // m/s par nœud
@@ -223,10 +224,10 @@ function buildRunwayScene() {
 function buildDeclared() {
   const g = new THREE.Group();
   const bars = [
-    ["TORA", DECLARED.TORA, RWY.start, "#4cc2ff", "roulement disponible"],
-    ["ASDA", DECLARED.ASDA, RWY.start, "#ff9f43", "TORA + prolongement d'arrêt"],
-    ["TODA", DECLARED.TODA, RWY.start, "#5ee08f", "TORA + prolongement dégagé"],
-    ["LDA", DECLARED.LDA, RWY.threshold, "#c58bff", "depuis le seuil décalé"],
+    ["TORA", DECLARED.TORA, RWY.start, "#4cc2ff", T("roulement disponible", "take-off run available")],
+    ["ASDA", DECLARED.ASDA, RWY.start, "#ff9f43", T("TORA + prolongement d'arrêt", "TORA + stopway")],
+    ["TODA", DECLARED.TODA, RWY.start, "#5ee08f", T("TORA + prolongement dégagé", "TORA + clearway")],
+    ["LDA", DECLARED.LDA, RWY.threshold, "#c58bff", T("depuis le seuil décalé", "from the displaced threshold")],
   ];
   bars.forEach(([name, len, x0, color, sub], i) => {
     const z = -(RWY.width / 2 + 90 + i * 150);
@@ -249,9 +250,9 @@ function buildDeclared() {
     g.add(l);
   });
   const notes = [
-    [RWY.start + RWY.displaced / 2, "Seuil décalé (300 m)", "utilisable au décollage, pas à l'atterrissage"],
-    [RWY.end + RWY.stopway / 2, "Prolongement d'arrêt", "stopway 200 m : supporte l'avion en cas d'arrêt"],
-    [RWY.end + RWY.clearway - 40, "Prolongement dégagé", "clearway 400 m : pas d'obstacle, sous contrôle"],
+    [RWY.start + RWY.displaced / 2, T("Seuil décalé (300 m)", "Displaced threshold (300 m)"), T("utilisable au décollage, pas à l'atterrissage", "usable for takeoff, not for landing")],
+    [RWY.end + RWY.stopway / 2, T("Prolongement d'arrêt", "Stopway"), T("stopway 200 m : supporte l'avion en cas d'arrêt", "200 m: supports the aircraft during an abandoned takeoff")],
+    [RWY.end + RWY.clearway - 40, T("Prolongement dégagé", "Clearway"), T("clearway 400 m : pas d'obstacle, sous contrôle", "400 m: free of obstacles, under airport control")],
   ];
   notes.forEach(([x, t, sub], i) => {
     const l = label(t, { color: "#e6edf5", h: 85, sub });
@@ -445,9 +446,9 @@ export function createRunway(viewer, hudEl) {
     const { TO } = built;
     const e = TO.ev;
     const X = (x) => toStartX + x;
-    post(X(e.V1.x), "V1", "#ffd166", "vitesse de décision");
-    post(X(e.VR.x), "VR", "#4cc2ff", "rotation");
-    post(X(e.LOF.x), "VLOF", "#5ee08f", "décollage des roues");
+    post(X(e.V1.x), "V1", "#ffd166", T("vitesse de décision", "decision speed"));
+    post(X(e.VR.x), "VR", "#4cc2ff", T("rotation", "rotation"));
+    post(X(e.LOF.x), "VLOF", "#5ee08f", T("décollage des roues", "lift-off"));
     // écran de 35 ft : portique
     const x35 = X(e.F35.x);
     const mat = new THREE.MeshBasicMaterial({ color: 0xff6b6b, fog: false });
@@ -459,24 +460,24 @@ export function createRunway(viewer, hudEl) {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 60), mat);
     bar.position.set(x35, Y + 35 * FT, 0);
     built.marks.add(bar);
-    const l = label("35 ft · V2", { color: "#ff6b6b", h: 7, sub: "fin de la distance de décollage" });
+    const l = label("35 ft · V2", { color: "#ff6b6b", h: 7, sub: T("fin de la distance de décollage", "end of the takeoff distance") });
     l.position.set(x35 + 1, Y + 35 * FT + 2, -30);
     built.marks.add(l);
-    bracket(X(0), x35, `Distance de décollage ≈ ${Math.round(e.F35.x / 10) * 10} m`, "#ff6b6b", RWY.width / 2 + 22, "du lâcher des freins à 35 ft (tous moteurs)");
-    bracket(X(0), X(e.LOF.x), `Roulement ≈ ${Math.round(e.LOF.x / 10) * 10} m`, "#5ee08f", RWY.width / 2 + 40, "jusqu'au décollage des roues");
+    bracket(X(0), x35, T(`Distance de décollage ≈ ${Math.round(e.F35.x / 10) * 10} m`, `Takeoff distance ≈ ${Math.round(e.F35.x / 10) * 10} m`), "#ff6b6b", RWY.width / 2 + 22, T("du lâcher des freins à 35 ft (tous moteurs)", "brake release to 35 ft (all engines)"));
+    bracket(X(0), X(e.LOF.x), T(`Roulement ≈ ${Math.round(e.LOF.x / 10) * 10} m`, `Ground run ≈ ${Math.round(e.LOF.x / 10) * 10} m`), "#5ee08f", RWY.width / 2 + 40, T("jusqu'au décollage des roues", "to lift-off"));
   };
   const setupLanding = () => {
     const { LDG } = built;
     const e = LDG.ev;
     const X = (x) => ldgThresholdX + x;
-    post(X(0), "50 ft", "#c58bff", "passage du seuil");
-    post(X(e.FLARE.x), "Arrondi", "#4cc2ff", "≈ 30 ft");
-    post(X(e.TD.x), "Toucher", "#ffd166", "déporteurs, inverseurs");
-    post(X(e.STOP.x), "Arrêt", "#ff6b6b", "");
+    post(X(0), "50 ft", "#c58bff", T("passage du seuil", "over the threshold"));
+    post(X(e.FLARE.x), T("Arrondi", "Flare"), "#4cc2ff", "≈ 30 ft");
+    post(X(e.TD.x), T("Toucher", "Touchdown"), "#ffd166", T("déporteurs, inverseurs", "spoilers, reversers"));
+    post(X(e.STOP.x), T("Arrêt", "Stop"), "#ff6b6b", "");
     const dist = e.STOP.x;
-    bracket(X(0), X(dist), `Distance d'atterrissage ≈ ${Math.round(dist / 10) * 10} m`, "#ffd166", RWY.width / 2 + 22, "certifiée, depuis 50 ft au seuil (piste sèche)");
-    bracket(X(0), X(dist / 0.6), `Requise ≈ ${Math.round(dist / 0.6 / 10) * 10} m`, "#ff9f43", RWY.width / 2 + 40, "= certifiée ÷ 0,6 (× 1,67), à comparer à la LDA");
-    bracket(X(0), X(DECLARED.LDA), `LDA ${DECLARED.LDA} m`, "#c58bff", RWY.width / 2 + 58, "distance d'atterrissage utilisable");
+    bracket(X(0), X(dist), T(`Distance d'atterrissage ≈ ${Math.round(dist / 10) * 10} m`, `Landing distance ≈ ${Math.round(dist / 10) * 10} m`), "#ffd166", RWY.width / 2 + 22, T("certifiée, depuis 50 ft au seuil (piste sèche)", "certified, from 50 ft over the threshold (dry runway)"));
+    bracket(X(0), X(dist / 0.6), T(`Requise ≈ ${Math.round(dist / 0.6 / 10) * 10} m`, `Required ≈ ${Math.round(dist / 0.6 / 10) * 10} m`), "#ff9f43", RWY.width / 2 + 40, T("= certifiée ÷ 0,6 (× 1,67), à comparer à la LDA", "= certified ÷ 0.6 (× 1.67), compare with the LDA"));
+    bracket(X(0), X(DECLARED.LDA), `LDA ${DECLARED.LDA} m`, "#c58bff", RWY.width / 2 + 58, T("distance d'atterrissage utilisable", "landing distance available"));
   };
 
   const fmt = (v) => `${Math.round(v / KT)} kt`;
@@ -507,19 +508,19 @@ export function createRunway(viewer, hudEl) {
       Object.assign(st, { slats: 0.75, flaps: 0.3, fan: 1, gear: p.gear, spoilers: 0, reverser: 0, elevator: 0 });
       const e = S.ev;
       let phase;
-      if (p.t < e.V1.t) phase = p.x < 40 ? "Lâcher des freins · poussée de décollage" : "Accélération · panne avant V1 → décollage interrompu";
-      else if (p.t < e.VR.t) phase = "V1 dépassée · décollage poursuivi même en cas de panne";
-      else if (p.h <= 0) phase = "VR · rotation vers l'assiette de montée (~3°/s)";
-      else if (p.h < 35 * FT) phase = "VLOF · les roues quittent la piste";
-      else if (p.gear > 0.01) phase = "35 ft atteint (V2 au plus tard) · train rentré, vario positif";
-      else phase = "Montée initiale";
-      hud(`<b>${phase}</b><span>${fmt(p.v)} · ${Math.round(p.h / FT)} ft · assiette ${(p.pitch * 180 / Math.PI).toFixed(1)}°</span>`);
+      if (p.t < e.V1.t) phase = p.x < 40 ? T("Lâcher des freins · poussée de décollage", "Brake release · takeoff thrust") : T("Accélération · panne avant V1 → décollage interrompu", "Acceleration · failure before V1 → rejected takeoff");
+      else if (p.t < e.VR.t) phase = T("V1 dépassée · décollage poursuivi même en cas de panne", "Past V1 · takeoff continued even after a failure");
+      else if (p.h <= 0) phase = T("VR · rotation vers l'assiette de montée (~3°/s)", "VR · rotation to the climb attitude (~3°/s)");
+      else if (p.h < 35 * FT) phase = T("VLOF · les roues quittent la piste", "VLOF · the wheels leave the runway");
+      else if (p.gear > 0.01) phase = T("35 ft atteint (V2 au plus tard) · train rentré, vario positif", "35 ft reached (V2 at the latest) · positive climb, gear up");
+      else phase = T("Montée initiale", "Initial climb");
+      hud(`<b>${phase}</b><span>${fmt(p.v)} · ${Math.round(p.h / FT)} ft · ${T("assiette", "pitch")} ${(p.pitch * 180 / Math.PI).toFixed(1)}°</span>`);
     } else {
       moveRig(ldgThresholdX + p.x, p.h, p.pitch);
       Object.assign(st, { slats: 1, flaps: 1, gear: 1, spoilers: p.spoil, speedbrake: 0, reverser: p.rev, fan: p.rev > 0.1 ? 0.9 : 0.5, elevator: 0 });
       const e = S.ev;
-      const phase = p.h > 50 * FT ? "Approche finale · plan 3°, VAPP stabilisée" : p.h > 30 * FT ? "Passage du seuil à 50 ft" : p.h > 0 ? "Arrondi : assiette augmentée, réduction de la poussée" : p.v > 0 ? (p.t - e.TD.t < 3 ? "Toucher · sortie des déporteurs, dérotation" : "Freinage · inverseurs puis freins (anti-patinage)") : "Arrêt complet";
-      hud(`<b>${phase}</b><span>${fmt(p.v)} · ${Math.round(p.h / FT)} ft · assiette ${(p.pitch * 180 / Math.PI).toFixed(1)}°</span>`);
+      const phase = p.h > 50 * FT ? T("Approche finale · plan 3°, VAPP stabilisée", "Final approach · 3° path, stabilised at VAPP") : p.h > 30 * FT ? T("Passage du seuil à 50 ft", "Crossing the threshold at 50 ft") : p.h > 0 ? T("Arrondi : assiette augmentée, réduction de la poussée", "Flare: pitch up, thrust to idle") : p.v > 0 ? (p.t - e.TD.t < 3 ? T("Toucher · sortie des déporteurs, dérotation", "Touchdown · spoilers extend, derotation") : T("Freinage · inverseurs puis freins (anti-patinage)", "Braking · reversers then wheel brakes (anti-skid)")) : T("Arrêt complet", "Full stop");
+      hud(`<b>${phase}</b><span>${fmt(p.v)} · ${Math.round(p.h / FT)} ft · ${T("assiette", "pitch")} ${(p.pitch * 180 / Math.PI).toFixed(1)}°</span>`);
     }
     viewer.model.apply();
   };
@@ -545,7 +546,7 @@ export function createRunway(viewer, hudEl) {
         viewer.resetRig();
         moveRig(toStartX, 0, 0);
         viewer.setView("rwyDeclared");
-        hud(`<b>Distances déclarées · piste 09</b><span>TORA ${DECLARED.TORA} · ASDA ${DECLARED.ASDA} · TODA ${DECLARED.TODA} · LDA ${DECLARED.LDA} m</span>`);
+        hud(`<b>${T("Distances déclarées · piste 09", "Declared distances · runway 09")}</b><span>TORA ${DECLARED.TORA} · ASDA ${DECLARED.ASDA} · TODA ${DECLARED.TODA} · LDA ${DECLARED.LDA} m</span>`);
       } else if (name === "takeoff") {
         setupTakeoff();
         moveRig(toStartX, 0, 0);

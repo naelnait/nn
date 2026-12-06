@@ -3,6 +3,8 @@
 import * as THREE from "three";
 import { buildCockpitWindows } from "./flightdeck-ext.js";
 import { NOSE, noseSection } from "./nose-geometry.js";
+import { t as T } from "./i18n.js";
+const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
 const DEG = Math.PI / 180;
 export const DIM = { length: 66.8, span: 64.75, height: 17.05, fuseW: 5.96, fuseH: 6.09, ground: -5.9 };
@@ -292,7 +294,7 @@ export const WING_LAYOUT = {
 function buildWing(reg, side) {
   const g = new THREE.Group();
   const tag = side > 0 ? "r" : "l";
-  const sideName = side > 0 ? "droite" : "gauche";
+  const sideName = side > 0 ? T("droite", "right") : T("gauche", "left");
   const L = WING_LAYOUT;
   const surfaces = {};
   // caisson principal : morceaux bord d'attaque / caisson / bord de fuite fixes
@@ -313,7 +315,7 @@ function buildWing(reg, side) {
   const wingBox = new THREE.Group();
   pieces.forEach((p) => wingBox.add(mesh(p, MAT.wing)));
   g.add(wingBox);
-  reg.add(`wing-${tag}`, `Aile ${sideName} (caisson, longerons, nervures)`, wingBox);
+  reg.add(`wing-${tag}`, T(`Aile ${sideName} (caisson, longerons, nervures)`, `${cap(sideName)} wing (box, spars, ribs)`), wingBox);
 
   // ---- dispositifs de bord d'attaque
   const leDevice = (id, label, s0, s1, kind) => {
@@ -329,12 +331,12 @@ function buildWing(reg, side) {
     const pivot = hinged(m, A, B);
     const sign = downSign(A, pivot.userData.axis, sectionPoint(st0, 0, 1));
     g.add(pivot);
-    reg.add(`${id}-${tag}`, `${label} · aile ${sideName}`, pivot, { group: "commandes" });
+    reg.add(`${id}-${tag}`, T(`${label} · aile ${sideName}`, `${label} · ${sideName} wing`), pivot, { group: "commandes" });
     return { pivot, sign };
   };
-  surfaces.droop = leDevice("droop-nose", "Droop nose (bec basculant intérieur)", L.droopNose[0], L.droopNose[1], "droop");
+  surfaces.droop = leDevice("droop-nose", T("Droop nose (bec basculant intérieur)", "Droop nose (inboard leading-edge device)"), L.droopNose[0], L.droopNose[1], "droop");
   surfaces.slats = [];
-  for (let i = 0; i < L.slats.length - 1; i++) surfaces.slats.push(leDevice(`slat-${i + 1}`, `Bec n°${i + 1}`, L.slats[i] + 0.04, L.slats[i + 1] - 0.04, "slat"));
+  for (let i = 0; i < L.slats.length - 1; i++) surfaces.slats.push(leDevice(`slat-${i + 1}`, T(`Bec n°${i + 1}`, `Slat ${i + 1}`), L.slats[i] + 0.04, L.slats[i + 1] - 0.04, "slat"));
 
   // ---- volets à charnière abaissée (ADHF) : la charnière est sous l'intrados, le volet recule et descend
   const flap = (id, label, s0, s1) => {
@@ -347,11 +349,11 @@ function buildWing(reg, side) {
     const sign = downSign(A, pivot.userData.axis, sectionPoint(st0, 1, 1));
     g.add(pivot);
     // carénages de rails de volet (« canoës »)
-    reg.add(`${id}-${tag}`, `${label} · aile ${sideName}`, pivot, { group: "commandes" });
+    reg.add(`${id}-${tag}`, T(`${label} · aile ${sideName}`, `${label} · ${sideName} wing`), pivot, { group: "commandes" });
     return { pivot, sign };
   };
-  surfaces.flapIn = flap("flap-in", "Volet intérieur", L.flapIn[0], L.flapIn[1]);
-  surfaces.flapOut = flap("flap-out", "Volet extérieur", L.flapOut[0], L.flapOut[1]);
+  surfaces.flapIn = flap("flap-in", T("Volet intérieur", "Inboard flap"), L.flapIn[0], L.flapIn[1]);
+  surfaces.flapOut = flap("flap-out", T("Volet extérieur", "Outboard flap"), L.flapOut[0], L.flapOut[1]);
   // carénages de rails
   const fairings = new THREE.Group();
   for (const s of [7.2, 13.4, 17.6]) {
@@ -366,7 +368,7 @@ function buildWing(reg, side) {
     fairings.add(f);
   }
   g.add(fairings);
-  reg.add(`flap-track-${tag}`, `Carénages de rails de volets · aile ${sideName}`, fairings);
+  reg.add(`flap-track-${tag}`, T(`Carénages de rails de volets · aile ${sideName}`, `Flap track fairings · ${sideName} wing`), fairings);
 
   // ---- ailerons
   const aileron = (id, label, s0, s1) => {
@@ -378,11 +380,11 @@ function buildWing(reg, side) {
     const pivot = hinged(m, A, B);
     const sign = downSign(A, pivot.userData.axis, sectionPoint(st0, 1, 1));
     g.add(pivot);
-    reg.add(`${id}-${tag}`, `${label} · aile ${sideName}`, pivot, { group: "commandes" });
+    reg.add(`${id}-${tag}`, T(`${label} · aile ${sideName}`, `${label} · ${sideName} wing`), pivot, { group: "commandes" });
     return { pivot, sign };
   };
-  surfaces.ailIn = aileron("aileron-in", "Aileron intérieur", L.ailIn[0], L.ailIn[1]);
-  surfaces.ailOut = aileron("aileron-out", "Aileron extérieur", L.ailOut[0], L.ailOut[1]);
+  surfaces.ailIn = aileron("aileron-in", T("Aileron intérieur", "Inboard aileron"), L.ailIn[0], L.ailIn[1]);
+  surfaces.ailOut = aileron("aileron-out", T("Aileron extérieur", "Outboard aileron"), L.ailOut[0], L.ailOut[1]);
 
   // ---- spoilers (7 par aile) posés sur l'extrados devant les volets
   surfaces.spoilers = [];
@@ -397,7 +399,7 @@ function buildWing(reg, side) {
     const pivot = hinged(m, A, B);
     const sign = -downSign(A, pivot.userData.axis, sectionPoint(st0, SPOILER_F[1], 1));
     g.add(pivot);
-    reg.add(`spoiler-${i + 1}-${tag}`, `Spoiler n°${i + 1} · aile ${sideName}`, pivot, { group: "commandes" });
+    reg.add(`spoiler-${i + 1}-${tag}`, T(`Spoiler n°${i + 1} · aile ${sideName}`, `Spoiler ${i + 1} · ${sideName} wing`), pivot, { group: "commandes" });
     surfaces.spoilers.push({ pivot, sign });
   }
   return { group: g, surfaces };
@@ -420,7 +422,7 @@ function tailStation(rootLE, rootC, tipC, span, sweep, t, dir, n, chordDir) {
 
 function buildHTP(reg, side) {
   const tag = side > 0 ? "r" : "l";
-  const sideName = side > 0 ? "droit" : "gauche";
+  const sideName = side > 0 ? T("droit", "right") : T("gauche", "left");
   const dihedral = 6 * DEG;
   const st = tailStation(new THREE.Vector3(-56.4, 0.85, 0), 7.0, 2.1, 9.3, 35 * DEG, 0.1, new THREE.Vector3(0, Math.sin(dihedral), Math.cos(dihedral)), new THREE.Vector3(0, Math.cos(dihedral), -Math.sin(dihedral)), new THREE.Vector3(-1, 0, 0));
   const g = new THREE.Group();
@@ -428,14 +430,14 @@ function buildHTP(reg, side) {
   fixed.add(mesh(loftPiece(st, 0.4, 9.3, 0, 0.7, { steps: 8 }), MAT.wing));
   fixed.add(mesh(loftPiece(st, 8.6, 9.3, 0.7, 1, { steps: 1 }), MAT.wing));
   g.add(fixed);
-  reg.add(`ths-${tag}`, `Plan horizontal réglable (THS) ${sideName}`, fixed, { group: "commandes" });
+  reg.add(`ths-${tag}`, T(`Plan horizontal réglable (THS) ${sideName}`, `${cap(sideName)} trimmable horizontal stabiliser (THS)`), fixed, { group: "commandes" });
   const elev = mesh(loftPiece(st, 0.6, 8.6, 0.704, 1, { steps: 6 }), MAT.wingSurf);
   const A = sectionPoint(st(0.6), 0.73, 1).lerp(sectionPoint(st(0.6), 0.73, -1), 0.5);
   const B = sectionPoint(st(8.6), 0.73, 1).lerp(sectionPoint(st(8.6), 0.73, -1), 0.5);
   const pivot = hinged(elev, A, B);
   const sign = downSign(A, pivot.userData.axis, sectionPoint(st(0.6), 1, 1));
   g.add(pivot);
-  reg.add(`elevator-${tag}`, `Gouverne de profondeur ${sideName}`, pivot, { group: "commandes" });
+  reg.add(`elevator-${tag}`, T(`Gouverne de profondeur ${sideName}`, `${cap(sideName)} elevator`), pivot, { group: "commandes" });
   return { group: g, elevator: { pivot, sign } };
 }
 
@@ -450,13 +452,13 @@ function buildVTP(reg) {
   const dorsal = mesh(loftPiece(tailStation(new THREE.Vector3(-48.2, 2.75, 0), 5.2, 4.2, 0.5, 70 * DEG, 0.08, new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0)), 0, 0.5, 0, 1, { steps: 2 }), MAT.tail);
   fin.add(dorsal);
   g.add(fin);
-  reg.add("fin", "Dérive (plan vertical fixe)", fin);
+  reg.add("fin", T("Dérive (plan vertical fixe)", "Fin (vertical stabiliser)"), fin);
   const rud = mesh(loftPiece(st, 0.5, 8.3, 0.684, 1, { steps: 6 }), MAT.tail);
   const A = sectionPoint(st(0.5), 0.7, 1).lerp(sectionPoint(st(0.5), 0.7, -1), 0.5);
   const B = sectionPoint(st(8.3), 0.7, 1).lerp(sectionPoint(st(8.3), 0.7, -1), 0.5);
   const pivot = hinged(rud, A, B);
   g.add(pivot);
-  reg.add("rudder", "Gouverne de direction", pivot, { group: "commandes" });
+  reg.add("rudder", T("Gouverne de direction", "Rudder"), pivot, { group: "commandes" });
   return { group: g, rudder: { pivot, sign: 1 } };
 }
 
@@ -537,10 +539,10 @@ function buildEngine(reg, side) {
   g.add(pylon);
   const wrap = new THREE.Group();
   wrap.add(g);
-  reg.add(`engine-${tag}`, `Moteur n°${num} · Trent XWB-84 (nacelle, capots)`, [lip, cowl, inlet, core, nozzle], { group: "moteur" });
-  reg.add(`fan-${tag}`, `Soufflante moteur n°${num} (22 aubes)`, fan, { group: "moteur" });
-  reg.add(`reverser-${tag}`, `Inverseur de poussée moteur n°${num}`, rev, { group: "moteur" });
-  reg.add(`pylon-${tag}`, `Mât réacteur n°${num}`, pylon);
+  reg.add(`engine-${tag}`, T(`Moteur n°${num} · Trent XWB-84 (nacelle, capots)`, `Engine ${num} · Trent XWB-84 (nacelle, cowls)`), [lip, cowl, inlet, core, nozzle], { group: "moteur" });
+  reg.add(`fan-${tag}`, T(`Soufflante moteur n°${num} (22 aubes)`, `Engine ${num} fan (22 blades)`), fan, { group: "moteur" });
+  reg.add(`reverser-${tag}`, T(`Inverseur de poussée moteur n°${num}`, `Engine ${num} thrust reverser`), rev, { group: "moteur" });
+  reg.add(`pylon-${tag}`, T(`Mât réacteur n°${num}`, `Engine ${num} pylon`), pylon);
   return { group: wrap, fan, reverser: rev, origin: front.clone() };
 }
 
@@ -586,7 +588,7 @@ function buildMainGear(reg, side) {
   const pivot = new THREE.Group();
   pivot.position.copy(top);
   pivot.add(leg);
-  reg.add(`main-gear-${tag}`, `Train principal ${side > 0 ? "droit" : "gauche"} (bogie à 4 roues)`, pivot, { group: "train" });
+  reg.add(`main-gear-${tag}`, T(`Train principal ${side > 0 ? "droit" : "gauche"} (bogie à 4 roues)`, `${side > 0 ? "Right" : "Left"} main landing gear (4-wheel bogie)`), pivot, { group: "train" });
   return pivot;
 }
 function buildNoseGear(reg) {
@@ -604,7 +606,7 @@ function buildNoseGear(reg) {
   const pivot = new THREE.Group();
   pivot.position.copy(top);
   pivot.add(leg);
-  reg.add("nose-gear", "Train avant (orientable, 2 roues)", pivot, { group: "train" });
+  reg.add("nose-gear", T("Train avant (orientable, 2 roues)", "Nose landing gear (steerable, 2 wheels)"), pivot, { group: "train" });
   return pivot;
 }
 
@@ -625,14 +627,14 @@ export function buildA350() {
   for (const u of us) rings.push(Array.from({ length: N }, (_, j) => fuselagePoint(u, (j / N) * Math.PI * 2)));
   const fuse = mesh(outward(geometryFromRings(rings)), MAT.skin);
   root.add(fuse);
-  reg.add("fuselage", "Fuselage (tronçons, cadres, lisses)", fuse);
+  reg.add("fuselage", T("Fuselage (tronçons, cadres, lisses)", "Fuselage (sections, frames, stringers)"), fuse);
 
   // carénage ventral (belly fairing)
   const belly = mesh(new THREE.SphereGeometry(1, 48, 24), MAT.belly);
   belly.scale.set(14.5, 1.7, 3.15);
   belly.position.set(-31.5, -2.15, 0);
   root.add(belly);
-  reg.add("belly-fairing", "Carénage ventral (karman)", belly);
+  reg.add("belly-fairing", T("Carénage ventral (karman)", "Belly fairing"), belly);
 
   // poste de pilotage : 6 glaces et masque noir, projetés sur la peau du nez
   const { group: cockpit } = buildCockpitWindows({
@@ -641,7 +643,7 @@ export function buildA350() {
     materials: { mask: MAT.mask, rim: MAT.rim, glass: MAT.glass, wiper: MAT.darkMetal, probe: MAT.metal, plate: MAT.metal, seam: MAT.seam, marking: MAT.marking },
   });
   root.add(cockpit);
-  reg.add("cockpit", "Poste de pilotage (pare-brise, glaces latérales)", cockpit, { group: "cabine" });
+  reg.add("cockpit", T("Poste de pilotage (pare-brise, glaces latérales)", "Flight deck (windshields, side windows)"), cockpit, { group: "cabine" });
 
   // hublots cabine
   const winGeo = new THREE.CapsuleGeometry(0.13, 0.12, 4, 10);
@@ -661,7 +663,7 @@ export function buildA350() {
     }
   cabinWin.count = count;
   root.add(cabinWin);
-  reg.add("cabin-windows", "Hublots cabine", cabinWin, { group: "cabine" });
+  reg.add("cabin-windows", T("Hublots cabine", "Cabin windows"), cabinWin, { group: "cabine" });
 
   // livrée : liseré bleu nuit sous les hublots, filet bleu clair, de la porte 1 au cône arrière
   const livery = new THREE.Group();
@@ -679,7 +681,7 @@ export function buildA350() {
     band(-0.045, -0.03, MAT.stripe2, 0.008);
   }
   root.add(livery);
-  reg.add("fuselage", "Fuselage (tronçons, cadres, lisses)", livery);
+  reg.add("fuselage", T("Fuselage (tronçons, cadres, lisses)", "Fuselage (sections, frames, stringers)"), livery);
 
   // portes passagers (4 paires) et soutes
   const doors = new THREE.Group();
@@ -689,12 +691,12 @@ export function buildA350() {
       doors.add(mesh(fuselagePatch(u, u + 1.07, t0, t0 + 0.95, 0.012, 3, 6), MAT.door));
     }
   root.add(doors);
-  reg.add("doors", "Portes passagers (type A, 4 paires) et toboggans", doors, { group: "cabine" });
+  reg.add("doors", T("Portes passagers (type A, 4 paires) et toboggans", "Passenger doors (type A, 4 pairs) and slides"), doors, { group: "cabine" });
   const cargo = new THREE.Group();
   cargo.add(mesh(fuselagePatch(13.2, 16.0, -1.15, -0.55, 0.012, 3, 6), MAT.door));
   cargo.add(mesh(fuselagePatch(44.0, 46.8, -1.15, -0.55, 0.012, 3, 6), MAT.door));
   root.add(cargo);
-  reg.add("cargo-doors", "Portes de soute avant et arrière", cargo, { group: "cabine" });
+  reg.add("cargo-doors", T("Portes de soute avant et arrière", "Forward and aft cargo doors"), cargo, { group: "cabine" });
 
   // ailes
   const wingR = buildWing(reg, 1);
@@ -722,7 +724,7 @@ export function buildA350() {
   const tail = fuselagePoint(DIM.length, 0);
   apu.position.set(-DIM.length - 0.2, fuselageSection(DIM.length).cy, 0);
   root.add(apu);
-  reg.add("apu", "APU (groupe auxiliaire de puissance) · échappement", apu, { group: "systemes" });
+  reg.add("apu", T("APU (groupe auxiliaire de puissance) · échappement", "APU (auxiliary power unit) · exhaust"), apu, { group: "systemes" });
 
   // moteurs
   const engR = buildEngine(reg, 1);

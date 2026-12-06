@@ -1,23 +1,24 @@
 // Couches de systèmes affichées en surimpression (modèle « fantôme »).
 // Implantation schématique : les tracés montrent le principe et les grandes zones, pas le routage réel des tuyauteries.
 import * as THREE from "three";
+import { t as tl } from "./i18n.js";
 import { wingPoint, wingVolume, fuselagePoint, DIM } from "./a350.js";
 import { buildComponent } from "./components3d.js";
 import { COMPONENTS } from "../data/components.js";
 
 export const LAYERS = {
-  hydraulique: { name: "Hydraulique", color: "#3ccf6e", items: {} },
-  carburant: { name: "Carburant", color: "#e0a03a", items: {} },
-  electrique: { name: "Électrique", color: "#7aa8ff", items: {} },
-  pneumatique: { name: "Pneumatique", color: "#c084fc", items: {} },
-  antigivrage: { name: "Antigivrage", color: "#5ee1e6", items: {} },
-  incendie: { name: "Incendie", color: "#ff5a5a", items: {} },
-  commandes: { name: "Commandes de vol", color: "#38bdf8", items: {} },
-  train: { name: "Train", color: "#a3e635", items: {} },
-  moteur: { name: "Moteur", color: "#fb923c", items: {} },
-  oxygene: { name: "Oxygène / évacuation", color: "#99f6e4", items: {} },
-  feux: { name: "Feux", color: "#ffd166", items: {} },
-  sondes: { name: "Navigation / com", color: "#ff8fab", items: {} },
+  hydraulique: { name: tl("Hydraulique", "Hydraulics"), color: "#3ccf6e", items: {} },
+  carburant: { name: tl("Carburant", "Fuel"), color: "#e0a03a", items: {} },
+  electrique: { name: tl("Électrique", "Electrical"), color: "#7aa8ff", items: {} },
+  pneumatique: { name: tl("Pneumatique", "Pneumatic"), color: "#c084fc", items: {} },
+  antigivrage: { name: tl("Antigivrage", "Ice protection"), color: "#5ee1e6", items: {} },
+  incendie: { name: tl("Incendie", "Fire protection"), color: "#ff5a5a", items: {} },
+  commandes: { name: tl("Commandes de vol", "Flight controls"), color: "#38bdf8", items: {} },
+  train: { name: tl("Train", "Landing gear"), color: "#a3e635", items: {} },
+  moteur: { name: tl("Moteur", "Engine"), color: "#fb923c", items: {} },
+  oxygene: { name: tl("Oxygène / évacuation", "Oxygen / evacuation"), color: "#99f6e4", items: {} },
+  feux: { name: tl("Feux", "Lights"), color: "#ffd166", items: {} },
+  sondes: { name: tl("Navigation / com", "Navigation / comms"), color: "#ff8fab", items: {} },
 };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -110,15 +111,15 @@ export function buildSystems(viewer) {
     item(
       "hydraulique",
       "green",
-      "Circuit hydraulique vert (Green)",
-      `<p>Circuit principal alimenté par les <strong>deux pompes entraînées par le moteur n°1</strong> (EDP) et, en appoint ou au sol, par une pompe électrique. Pression nominale <strong>5000 psi</strong> (≈ 345 bar), choisie pour réduire la taille des actionneurs et des tuyauteries.</p><p>Le réservoir vert est situé dans la partie arrière du carénage ventral.</p>`,
+      tl("Circuit hydraulique vert (Green)", "Green hydraulic system"),
+      tl(`<p>Circuit principal alimenté par les <strong>deux pompes entraînées par le moteur n°1</strong> (EDP) et, en appoint ou au sol, par une pompe électrique. Pression nominale <strong>5000 psi</strong> (≈ 345 bar), choisie pour réduire la taille des actionneurs et des tuyauteries.</p><p>Le réservoir vert est situé dans la partie arrière du carénage ventral.</p>`, `<p>Main system powered by the <strong>two engine-driven pumps (EDP) on engine 1</strong> and, as a backup or on the ground, by an electric pump. Nominal pressure <strong>5000 psi</strong> (≈ 345 bar), chosen to reduce the size of actuators and pipes.</p><p>The green reservoir is in the aft part of the belly fairing.</p>`),
       green,
     );
     item(
       "hydraulique",
       "yellow",
-      "Circuit hydraulique jaune (Yellow)",
-      `<p>Circuit alimenté par les <strong>deux EDP du moteur n°2</strong> et par une pompe électrique. Même pression (5000 psi). Le réservoir jaune est implanté dans la case de train principal.</p><p>Les deux circuits alimentent des actionneurs répartis sur les deux ailes et l'empennage : la perte d'un circuit n'entraîne la perte d'aucun axe de pilotage.</p>`,
+      tl("Circuit hydraulique jaune (Yellow)", "Yellow hydraulic system"),
+      tl(`<p>Circuit alimenté par les <strong>deux EDP du moteur n°2</strong> et par une pompe électrique. Même pression (5000 psi). Le réservoir jaune est implanté dans la case de train principal.</p><p>Les deux circuits alimentent des actionneurs répartis sur les deux ailes et l'empennage : la perte d'un circuit n'entraîne la perte d'aucun axe de pilotage.</p>`, `<p>System powered by the <strong>two EDPs on engine 2</strong> and by an electric pump. Same pressure (5000 psi). The yellow reservoir is in the main landing gear bay.</p><p>Both systems supply actuators spread over both wings and the tail: losing one system does not lose any control axis.</p>`),
       yellow,
     );
   }
@@ -130,20 +131,44 @@ export function buildSystems(viewer) {
     const wingTank = new THREE.Mesh(wingVolume(3.3, 26.8, 0.16, 0.64, 0.8, 10), T);
     const wingTankL = new THREE.Mesh(wingVolume(3.3, 26.8, 0.16, 0.64, 0.8, 10), T);
     wingTankL.scale.z = -1;
-    item("carburant", "wing", "Réservoirs de voilure (gauche et droit)", `<p>Le caisson de voilure, entre longerons avant et arrière, sert de réservoir intégral (« wet wing »). Chaque aile alimente en priorité son moteur ; une intercommunication (crossfeed) permet d'alimenter un moteur depuis l'autre côté.</p><p>Capacité totale de l'A350-900 : environ <strong>141 000 L</strong>. Pas de réservoir de trim dans l'empennage.</p>`, [wingTank, wingTankL]);
+    item(
+      "carburant",
+      "wing",
+      tl("Réservoirs de voilure (gauche et droit)", "Wing tanks (left and right)"),
+      tl(`<p>Le caisson de voilure, entre longerons avant et arrière, sert de réservoir intégral (« wet wing »). Chaque aile alimente en priorité son moteur ; une intercommunication (crossfeed) permet d'alimenter un moteur depuis l'autre côté.</p><p>Capacité totale de l'A350-900 : environ <strong>141 000 L</strong>. Pas de réservoir de trim dans l'empennage.</p>`, `<p>The wing box, between the front and rear spars, is an integral tank ("wet wing"). Each wing feeds its own engine first; a crossfeed allows an engine to be fed from the other side.</p><p>Total capacity of the A350-900: about <strong>141,000 L</strong>. No trim tank in the tail.</p>`), [wingTank, wingTankL]);
     const centre = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.2, 4.6), T);
     centre.position.set(-28.6, -1.85, 0);
-    item("carburant", "center", "Réservoir central", `<p>Réservoir dans le caisson central de voilure, sous le plancher. Il est consommé en premier (ses pompes ont priorité) afin de garder le carburant des ailes, qui soulage la flexion de voilure en vol.</p>`, centre);
+    item(
+      "carburant",
+      "center",
+      tl("Réservoir central", "Centre tank"),
+      tl(`<p>Réservoir dans le caisson central de voilure, sous le plancher. Il est consommé en premier (ses pompes ont priorité) afin de garder le carburant des ailes, qui soulage la flexion de voilure en vol.</p>`, `<p>Tank in the centre wing box, under the floor. It is used first (its pumps have priority) to keep the fuel in the wings, where its weight relieves wing bending in flight.</p>`), centre);
     const vent = new THREE.Mesh(wingVolume(27.4, 29.6, 0.2, 0.6, 0.75, 3), T);
     const ventL = new THREE.Mesh(wingVolume(27.4, 29.6, 0.2, 0.6, 0.75, 3), T);
     ventL.scale.z = -1;
-    item("carburant", "vent", "Réservoirs de mise à l'air libre (vent / surge)", `<p>En bout d'aile, ils recueillent le carburant qui déborderait lors des dilatations et mettent les réservoirs à la pression ambiante via une prise NACA, sans dépression ni surpression excessive.</p>`, [vent, ventL]);
+    item(
+      "carburant",
+      "vent",
+      tl("Réservoirs de mise à l'air libre (vent / surge)", "Vent / surge tanks"),
+      tl(`<p>En bout d'aile, ils recueillent le carburant qui déborderait lors des dilatations et mettent les réservoirs à la pression ambiante via une prise NACA, sans dépression ni surpression excessive.</p>`, `<p>At the wingtips, they collect fuel that would overflow through thermal expansion and keep the tanks at ambient pressure through a NACA inlet, with no excessive under- or overpressure.</p>`), [vent, ventL]);
     const feed = (E, s) => pipe([side(wingPoint(9.9, 0.3, -0.3), s), V(pylonTop(E).x + 1, pylonTop(E).y - 0.5, E.z), V(E.x - 3.2, E.y + 1.1, E.z), V(E.x - 3.2, E.y + 0.6, E.z)], 0.06, L);
     const xfeed = pipe([wingPoint(5, 0.3, -0.3), V(-26.5, -1.6, 0), mirror(wingPoint(5, 0.3, -0.3))], 0.05, L);
-    item("carburant", "feed", "Alimentation moteurs et intercommunication", `<p>Pompes de gavage immergées (booster pumps) → vanne basse pression (LP valve, coupe-feu) → pompe moteur (HP) → régulateur. La ligne d'intercommunication relie les deux circuits d'alimentation.</p>`, [feed(E1, -1), feed(E2, 1), xfeed]);
-    item("carburant", "apu", "Ligne d'alimentation APU", `<p>Ligne dédiée qui court sous le plancher arrière jusqu'à l'APU, en cône de queue.</p>`, pipe([V(-30, -2.0, 0.4), V(-45, -1.8, 0.4), V(-58, 0.3, 0.3), V(-65.5, 0.8, 0)], 0.04, L));
+    item(
+      "carburant",
+      "feed",
+      tl("Alimentation moteurs et intercommunication", "Engine feed and crossfeed"),
+      tl(`<p>Pompes de gavage immergées (booster pumps) → vanne basse pression (LP valve, coupe-feu) → pompe moteur (HP) → régulateur. La ligne d'intercommunication relie les deux circuits d'alimentation.</p>`, `<p>Submerged booster pumps → low-pressure valve (LP valve, fire shutoff) → engine HP pump → fuel metering unit. The crossfeed line connects the two feed systems.</p>`), [feed(E1, -1), feed(E2, 1), xfeed]);
+    item(
+      "carburant",
+      "apu",
+      tl("Ligne d'alimentation APU", "APU feed line"),
+      tl(`<p>Ligne dédiée qui court sous le plancher arrière jusqu'à l'APU, en cône de queue.</p>`, `<p>Dedicated line running under the aft floor to the APU in the tail cone.</p>`), pipe([V(-30, -2.0, 0.4), V(-45, -1.8, 0.4), V(-58, 0.3, 0.3), V(-65.5, 0.8, 0)], 0.04, L));
     const coupling = ball(wingPoint(13.5, 0.25, -1.0), 0.22, L);
-    item("carburant", "refuel", "Ravitaillement sous pression", `<p>Le ravitaillement se fait sous pression par un raccord unique, piloté depuis un panneau de ravitaillement (quantité présélectionnée, arrêt automatique). Position du raccord simplifiée sur le modèle.</p>`, coupling);
+    item(
+      "carburant",
+      "refuel",
+      tl("Ravitaillement sous pression", "Pressure refuelling"),
+      tl(`<p>Le ravitaillement se fait sous pression par un raccord unique, piloté depuis un panneau de ravitaillement (quantité présélectionnée, arrêt automatique). Position du raccord simplifiée sur le modèle.</p>`, `<p>Refuelling is done under pressure through a single coupling, controlled from a refuel panel (preselected quantity, automatic shutoff). Coupling position simplified on the model.</p>`), coupling);
   }
 
   // =========================================================== ÉLECTRIQUE
@@ -151,9 +176,17 @@ export function buildSystems(viewer) {
     const B = mat("#7aa8ff");
     const feeders = [E1, E2].map((E) => pipe([V(gearbox(E).x + 0.3, gearbox(E).y + 0.3, E.z), V(pylonTop(E).x + 0.8, pylonTop(E).y - 0.6, E.z), V(wingPoint(9.9, 0.17, 0).x, wingPoint(9.9, 0.17, 0).y, E.z), side(wingPoint(3, 0.17, 0), Math.sign(E.z)), V(-24.8, -1.1, 0.4 * Math.sign(E.z)), V(-12, -1.3, 0.4 * Math.sign(E.z)), V(-8.5, -1.6, 0.3 * Math.sign(E.z))], 0.05, B));
     feeders.push(pipe([V(-64.5, 0.6, 0.3), V(-56, 0.0, 0.5), V(-40, -1.2, 0.5), V(-24.8, -1.1, 0.4)], 0.04, B));
-    item("electrique", "feeders", "Feeders et distribution", `<p>Les câbles de puissance (feeders) relient les sources aux centres de distribution primaire. Un réseau 230 V AC alimente les gros consommateurs ; des convertisseurs (ATRU, TRU) produisent le <strong>540 V DC</strong> (±270 V) des actionneurs électriques et le <strong>28 V DC</strong> de l'avionique.</p>`, feeders);
+    item(
+      "electrique",
+      "feeders",
+      tl("Feeders et distribution", "Feeders and distribution"),
+      tl(`<p>Les câbles de puissance (feeders) relient les sources aux centres de distribution primaire. Un réseau 230 V AC alimente les gros consommateurs ; des convertisseurs (ATRU, TRU) produisent le <strong>540 V DC</strong> (±270 V) des actionneurs électriques et le <strong>28 V DC</strong> de l'avionique.</p>`, `<p>Power cables (feeders) connect the sources to the primary distribution centres. A 230 V AC network supplies the large loads; converters (ATRU, TRU) produce the <strong>540 V DC</strong> (±270 V) for electrical actuators and the <strong>28 V DC</strong> for avionics.</p>`), feeders);
     const bay = box(V(-8.0, -1.9, 0), [3.2, 1.0, 2.8], mat("#7aa8ff", { opacity: 0.45, glow: 0.3 }));
-    item("electrique", "avionics", "Soute avionique principale", `<p>Sous le poste de pilotage : calculateurs de commandes de vol, centres de distribution électrique, batteries, modules d'avionique modulaire intégrée (IMA).</p>`, bay);
+    item(
+      "electrique",
+      "avionics",
+      tl("Soute avionique principale", "Main avionics bay"),
+      tl(`<p>Sous le poste de pilotage : calculateurs de commandes de vol, centres de distribution électrique, batteries, modules d'avionique modulaire intégrée (IMA).</p>`, `<p>Under the flight deck: flight control computers, electrical distribution centres, batteries, integrated modular avionics (IMA) modules.</p>`), bay);
     const rat = new THREE.Group();
     const ratPos = V(-27.0, -3.1, 1.6);
     rat.add(box(ratPos, [0.15, 0.9, 0.15], B));
@@ -167,7 +200,11 @@ export function buildSystems(viewer) {
       blade.rotation.x += dt * 9;
       blade2.rotation.x += dt * 9;
     });
-    item("electrique", "rat", "Éolienne de secours (RAT)", `<p>Se déploie automatiquement en cas de perte des sources électriques principales ; entraînée par le vent relatif, elle fournit l'énergie de secours aux commandes de vol et aux équipements essentiels. Sur l'A350, l'énergie de secours est électrique (architecture 2H+2E). Position simplifiée sur le modèle.</p>`, rat);
+    item(
+      "electrique",
+      "rat",
+      tl("Éolienne de secours (RAT)", "Ram air turbine (RAT)"),
+      tl(`<p>Se déploie automatiquement en cas de perte des sources électriques principales ; entraînée par le vent relatif, elle fournit l'énergie de secours aux commandes de vol et aux équipements essentiels. Sur l'A350, l'énergie de secours est électrique (architecture 2H+2E). Position simplifiée sur le modèle.</p>`, `<p>Deploys automatically when the main electrical sources are lost; driven by the airflow, it supplies emergency power to the flight controls and essential equipment. On the A350 emergency power is electrical (2H+2E architecture). Position simplified on the model.</p>`), rat);
   }
 
   // =========================================================== PNEUMATIQUE
@@ -175,13 +212,25 @@ export function buildSystems(viewer) {
     const P = mat("#c084fc");
     const bleed = (E, s) =>
       pipe([hpBleed(E), V(hpBleed(E).x - 0.6, E.y + 0.8, E.z), V(pylonTop(E).x + 0.4, pylonTop(E).y - 0.2, E.z), side(wingPoint(9.9, 0.1, 0), s), side(wingPoint(5.5, 0.1, 0), s), side(wingPoint(3.0, 0.1, 0), s), V(-25.5, -2.0, 1.4 * s), V(-27.5, -2.5, 1.2 * s)], 0.08, P);
-    item("pneumatique", "bleed", "Prélèvement d'air moteur (bleed)", `<p>Air prélevé sur le compresseur haute pression (étage intermédiaire, ou étage HP au ralenti), régulé en pression et refroidi par un prérefroidisseur (precooler) dans le mât avant d'alimenter les groupes de conditionnement, l'antigivrage voilure et la pressurisation des réservoirs hydrauliques.</p><p>L'A350 conserve un système pneumatique classique, contrairement au 787 dont le conditionnement est électrique.</p>`, [bleed(E1, -1), bleed(E2, 1)]);
-    item("pneumatique", "apu", "Prélèvement APU", `<p>Au sol ou en secours, l'APU fournit l'air de démarrage des moteurs et l'air des packs.</p>`, pipe([V(-64.2, 0.4, 0), V(-56, -0.2, -0.5), V(-42, -2.0, -0.5), V(-31, -2.4, 0)], 0.06, P));
+    item(
+      "pneumatique",
+      "bleed",
+      tl("Prélèvement d'air moteur (bleed)", "Engine bleed air"),
+      tl(`<p>Air prélevé sur le compresseur haute pression (étage intermédiaire, ou étage HP au ralenti), régulé en pression et refroidi par un prérefroidisseur (precooler) dans le mât avant d'alimenter les groupes de conditionnement, l'antigivrage voilure et la pressurisation des réservoirs hydrauliques.</p><p>L'A350 conserve un système pneumatique classique, contrairement au 787 dont le conditionnement est électrique.</p>`, `<p>Air taken from the high-pressure compressor (intermediate stage, or HP stage at idle), pressure-regulated and cooled by a precooler in the pylon before supplying the air conditioning packs, wing anti-ice and hydraulic reservoir pressurisation.</p><p>The A350 keeps a conventional pneumatic system, unlike the 787 whose air conditioning is electric.</p>`), [bleed(E1, -1), bleed(E2, 1)]);
+    item(
+      "pneumatique",
+      "apu",
+      tl("Prélèvement APU", "APU bleed"),
+      tl(`<p>Au sol ou en secours, l'APU fournit l'air de démarrage des moteurs et l'air des packs.</p>`, `<p>On the ground or as a backup, the APU supplies the air for engine start and for the packs.</p>`), pipe([V(-64.2, 0.4, 0), V(-56, -0.2, -0.5), V(-42, -2.0, -0.5), V(-31, -2.4, 0)], 0.06, P));
     const dist = [];
     dist.push(pipe([V(-27.5, -2.3, 0), V(-26.8, -1.4, 0), V(-26.5, 2.2, 1.6)], 0.07, P));
     for (const s of [1, -1]) dist.push(pipe([V(-6, 2.3, 1.6 * s), V(-20, 2.4, 1.6 * s), V(-35, 2.4, 1.6 * s), V(-52, 2.2, 1.4 * s)], 0.06, P));
     dist.push(pipe([V(-26.5, 2.2, 1.6), V(-26.5, 2.3, -1.6)], 0.06, P));
-    item("pneumatique", "distribution", "Distribution cabine et pressurisation", `<p>L'air conditionné est soufflé par des gaines de plafond. La pression cabine est réglée en modulant l'ouverture des vannes de sortie (outflow valves) ; des soupapes de sécurité limitent la pression différentielle. L'A350 offre une altitude cabine d'environ 6 000 ft en croisière.</p>`, dist);
+    item(
+      "pneumatique",
+      "distribution",
+      tl("Distribution cabine et pressurisation", "Cabin distribution and pressurisation"),
+      tl(`<p>L'air conditionné est soufflé par des gaines de plafond. La pression cabine est réglée en modulant l'ouverture des vannes de sortie (outflow valves) ; des soupapes de sécurité limitent la pression différentielle. L'A350 offre une altitude cabine d'environ 6 000 ft en croisière.</p>`, `<p>Conditioned air is blown through ceiling ducts. Cabin pressure is controlled by modulating the outflow valves; safety valves limit the differential pressure. The A350 offers a cabin altitude of about 6,000 ft in cruise.</p>`), dist);
   }
 
   // =========================================================== ANTIGIVRAGE
@@ -192,20 +241,32 @@ export function buildSystems(viewer) {
       for (let k = 11.8; k <= 27.6; k += 1.6) pts.push(side(wingPoint(k, 0.06, 0), s));
       return pipe(pts, 0.07, I);
     };
-    item("antigivrage", "wing", "Antigivrage voilure (air chaud)", `<p>Air chaud prélevé sur les moteurs, distribué dans les becs extérieurs par des tubes perforés (« piccolo ») qui chauffent le bord d'attaque de l'intérieur. Les becs intérieurs, protégés par le souffle des moteurs, ne sont pas traités.</p>`, [leDuct(1), leDuct(-1)]);
+    item(
+      "antigivrage",
+      "wing",
+      tl("Antigivrage voilure (air chaud)", "Wing anti-ice (hot air)"),
+      tl(`<p>Air chaud prélevé sur les moteurs, distribué dans les becs extérieurs par des tubes perforés (« piccolo ») qui chauffent le bord d'attaque de l'intérieur. Les becs intérieurs, protégés par le souffle des moteurs, ne sont pas traités.</p>`, `<p>Hot engine bleed air is distributed in the outer slats through perforated "piccolo" tubes that heat the leading edge from the inside. The inner slats, protected by the engine exhaust flow, are not treated.</p>`), [leDuct(1), leDuct(-1)]);
     const lip = (E, s) => {
       const t = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.09, 8, 48), I);
       t.rotation.y = Math.PI / 2;
       t.position.set(E.x - 0.08, E.y, E.z);
       return t;
     };
-    item("antigivrage", "nacelle", "Antigivrage entrée d'air moteur", `<p>Air chaud prélevé sur le compresseur HP de chaque moteur et soufflé dans la lèvre de l'entrée d'air ; il évite la formation de glace qui, en se détachant, endommagerait la soufflante.</p>`, [lip(E1, -1), lip(E2, 1)]);
+    item(
+      "antigivrage",
+      "nacelle",
+      tl("Antigivrage entrée d'air moteur", "Engine air intake anti-ice"),
+      tl(`<p>Air chaud prélevé sur le compresseur HP de chaque moteur et soufflé dans la lèvre de l'entrée d'air ; il évite la formation de glace qui, en se détachant, endommagerait la soufflante.</p>`, `<p>Hot air from each engine's HP compressor is blown into the intake lip; it prevents ice that would damage the fan when it breaks off.</p>`), [lip(E1, -1), lip(E2, 1)]);
     const ws = new THREE.Group();
     for (const s of [1, -1]) {
       const p = fuselagePoint(2.6, Math.PI / 2 - 0.22 * s, 0.07);
       ws.add(box(p, [0.6, 0.06, 0.7], I));
     }
-    item("antigivrage", "windshield", "Pare-brise chauffés", `<p>Chauffage électrique par film conducteur noyé dans le verre : antigivrage et désembuage, et meilleure résistance aux impacts d'oiseaux (le verre chaud est moins cassant).</p>`, ws);
+    item(
+      "antigivrage",
+      "windshield",
+      tl("Pare-brise chauffés", "Heated windshields"),
+      tl(`<p>Chauffage électrique par film conducteur noyé dans le verre : antigivrage et désembuage, et meilleure résistance aux impacts d'oiseaux (le verre chaud est moins cassant).</p>`, `<p>Electric heating by a conductive film embedded in the glass: anti-icing and demisting, plus better bird-strike resistance (warm glass is less brittle).</p>`), ws);
   }
 
   // =========================================================== FEUX
@@ -218,16 +279,44 @@ export function buildSystems(viewer) {
     const tipR = wingPoint(30.2, 0.6, 0);
     const tipL = mirror(tipR);
     const tail = V(-DIM.length + 0.3, fuselagePoint(DIM.length - 0.3, 0).y, 0);
-    item("feux", "nav", "Feux de navigation", `<p>Rouge à gauche, vert à droite, blanc à l'arrière (secteurs de 110°, 110° et 140°). Allumés de jour comme de nuit dès que l'avion est sous tension et en mouvement. Ils permettent à un autre pilote de déduire le sens de déplacement.</p>`, [lamp(tipL, 0xff3b3b), lamp(tipR, 0x3bff7a), lamp(tail, 0xffffff)]);
+    item(
+      "feux",
+      "nav",
+      tl("Feux de navigation", "Navigation lights"),
+      tl(`<p>Rouge à gauche, vert à droite, blanc à l'arrière (secteurs de 110°, 110° et 140°). Allumés de jour comme de nuit dès que l'avion est sous tension et en mouvement. Ils permettent à un autre pilote de déduire le sens de déplacement.</p>`, `<p>Red on the left, green on the right, white at the rear (sectors of 110°, 110° and 140°). On by day and night as soon as the aircraft is powered and moving. They let another pilot deduce the direction of travel.</p>`), [lamp(tipL, 0xff3b3b), lamp(tipR, 0x3bff7a), lamp(tail, 0xffffff)]);
     const strobes = [lamp(V(tipL.x - 0.3, tipL.y, tipL.z), 0xffffff, 0.13), lamp(V(tipR.x - 0.3, tipR.y, tipR.z), 0xffffff, 0.13), lamp(V(tail.x - 0.2, tail.y, 0), 0xffffff, 0.12)];
-    item("feux", "strobe", "Feux à éclats (strobes)", `<p>Éclats blancs à forte intensité en bout d'aile et à l'arrière ; allumés sur piste, au décollage et en vol (règle « strobes ON » à l'alignement).</p>`, strobes);
+    item(
+      "feux",
+      "strobe",
+      tl("Feux à éclats (strobes)", "Strobe lights"),
+      tl(`<p>Éclats blancs à forte intensité en bout d'aile et à l'arrière ; allumés sur piste, au décollage et en vol (règle « strobes ON » à l'alignement).</p>`, `<p>High-intensity white flashes at the wingtips and tail; on when entering the runway, for takeoff and in flight ("strobes ON" when lining up).</p>`), strobes);
     const beacons = [lamp(fuselagePoint(30, Math.PI / 2, 0.15), 0xff2020, 0.2), lamp(fuselagePoint(26, -Math.PI / 2, 0.15), 0xff2020, 0.2)];
-    item("feux", "beacon", "Feux anticollision (beacon)", `<p>Feux rouges à éclats, dessus et dessous du fuselage. Allumés avant la mise en route des moteurs : signal « moteurs en fonctionnement / danger » pour le personnel au sol.</p>`, beacons);
+    item(
+      "feux",
+      "beacon",
+      tl("Feux anticollision (beacon)", "Anti-collision beacons"),
+      tl(`<p>Feux rouges à éclats, dessus et dessous du fuselage. Allumés avant la mise en route des moteurs : signal « moteurs en fonctionnement / danger » pour le personnel au sol.</p>`, `<p>Flashing red lights on the top and bottom of the fuselage. Switched on before engine start: an "engines running / danger" signal for ground staff.</p>`), beacons);
     const land = both((s) => lamp(V(-24.6, -2.1, 3.1 * s), 0xfff3c4, 0.18));
-    item("feux", "landing", "Phares d'atterrissage", `<p>Phares puissants orientés vers l'avant et légèrement vers le bas. Allumés au décollage et en dessous du FL100 (visibilité anticollision). Position simplifiée sur le modèle.</p>`, land);
-    item("feux", "taxi", "Phares de roulage et de décollage", `<p>Sur la jambe de train avant ; feux de virage (runway turn-off) latéraux pour éclairer les bretelles.</p>`, [lamp(V(-5.6, -3.2, 0.25), 0xfff3c4, 0.13), lamp(V(-5.6, -3.2, -0.25), 0xfff3c4, 0.13)]);
-    item("feux", "logo", "Feux de logo", `<p>Sur le plan horizontal, ils éclairent la dérive (identification de la compagnie au sol et en approche).</p>`, both((s) => lamp(V(-59.2, 1.3, 3.2 * s), 0xfff3c4, 0.12)));
-    item("feux", "wing-scan", "Feux d'inspection de voilure et moteurs", `<p>Sur le fuselage devant l'aile : ils éclairent le bord d'attaque et l'entrée d'air pour contrôler visuellement le givrage de nuit.</p>`, both((s) => lamp(fuselagePoint(19.5, s > 0 ? 0.05 : Math.PI - 0.05, 0.05), 0xfff3c4, 0.12)));
+    item(
+      "feux",
+      "landing",
+      tl("Phares d'atterrissage", "Landing lights"),
+      tl(`<p>Phares puissants orientés vers l'avant et légèrement vers le bas. Allumés au décollage et en dessous du FL100 (visibilité anticollision). Position simplifiée sur le modèle.</p>`, `<p>Powerful lights aimed forward and slightly down. On for takeoff and below FL100 (to be seen). Position simplified on the model.</p>`), land);
+    item(
+      "feux",
+      "taxi",
+      tl("Phares de roulage et de décollage", "Taxi and takeoff lights"),
+      tl(`<p>Sur la jambe de train avant ; feux de virage (runway turn-off) latéraux pour éclairer les bretelles.</p>`, `<p>On the nose gear leg; side runway turn-off lights illuminate the taxiway exits.</p>`), [lamp(V(-5.6, -3.2, 0.25), 0xfff3c4, 0.13), lamp(V(-5.6, -3.2, -0.25), 0xfff3c4, 0.13)]);
+    item(
+      "feux",
+      "logo",
+      tl("Feux de logo", "Logo lights"),
+      tl(`<p>Sur le plan horizontal, ils éclairent la dérive (identification de la compagnie au sol et en approche).</p>`, `<p>On the horizontal stabiliser, they light the fin (airline identification on the ground and on approach).</p>`), both((s) => lamp(V(-59.2, 1.3, 3.2 * s), 0xfff3c4, 0.12)));
+    item(
+      "feux",
+      "wing-scan",
+      tl("Feux d'inspection de voilure et moteurs", "Wing and engine scan lights"),
+      tl(`<p>Sur le fuselage devant l'aile : ils éclairent le bord d'attaque et l'entrée d'air pour contrôler visuellement le givrage de nuit.</p>`, `<p>On the fuselage ahead of the wing: they light the leading edge and the engine intake to check for ice at night.</p>`), both((s) => lamp(fuselagePoint(19.5, s > 0 ? 0.05 : Math.PI - 0.05, 0.05), 0xfff3c4, 0.12)));
     let t = 0;
     viewer.tickers.push((dt) => {
       t += dt;
@@ -327,11 +416,11 @@ export function buildOverlays(viewer) {
     return a;
   };
   const cg = [-30.5, -0.4, 0];
-  forces.add(arrow([0, 1, 0], [-30.0, 2.5, 0], 13, 0x4cc2ff, "Portance"));
-  forces.add(arrow([0, -1, 0], [cg[0] - 1, -3.2, 0], 12, 0xff6b6b, "Poids"));
-  forces.add(arrow([1, 0, 0], [-24, -2.95, 12.5], 10, 0x5fd38d, "Poussée"));
-  forces.add(arrow([-1, 0, 0], [-67.5, 0.9, 0], 9, 0xffb648, "Traînée"));
-  forces.add(arrow([0, -1, 0], [-62, 6.0, 0], 4, 0xc084fc, "Déportance"));
+  forces.add(arrow([0, 1, 0], [-30.0, 2.5, 0], 13, 0x4cc2ff, tl("Portance", "Lift")));
+  forces.add(arrow([0, -1, 0], [cg[0] - 1, -3.2, 0], 12, 0xff6b6b, tl("Poids", "Weight")));
+  forces.add(arrow([1, 0, 0], [-24, -2.95, 12.5], 10, 0x5fd38d, tl("Poussée", "Thrust")));
+  forces.add(arrow([-1, 0, 0], [-67.5, 0.9, 0], 9, 0xffb648, tl("Traînée", "Drag")));
+  forces.add(arrow([0, -1, 0], [-62, 6.0, 0], 4, 0xc084fc, tl("Déportance", "Tail downforce")));
   forces.traverse((o) => {
     if (o.material) {
       o.material.depthTest = false;

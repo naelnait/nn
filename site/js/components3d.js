@@ -1,5 +1,6 @@
 // Modèles 3D génériques par type d'équipement. Chaque constructeur renvoie { group, anim(k) } ; k ∈ [0,1] (fermé → ouvert, arrêt → marche).
 import * as THREE from "three";
+import { LANG } from "./i18n.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const cache = new Map();
@@ -384,7 +385,7 @@ const KINDS = {
 export function buildComponent(kind, color) {
   return (KINDS[kind] ?? KINDS.sensor)(color);
 }
-export const KIND_LABELS = {
+const KIND_FR = {
   butterfly: "Vanne papillon",
   check: "Clapet anti-retour",
   relief: "Clapet / soupape à ressort",
@@ -410,3 +411,30 @@ export const KIND_LABELS = {
   igniter: "Allumeur",
   mask: "Équipement d'oxygène",
 };
+const KIND_EN = {
+  butterfly: "Butterfly valve",
+  check: "Check valve",
+  relief: "Spring-loaded relief valve",
+  ball: "Motorised shutoff valve",
+  pump: "Pump",
+  fan: "Turbomachine / fan",
+  hx: "Heat exchanger",
+  filter: "Filter",
+  bottle: "Pressure bottle",
+  accumulator: "Accumulator",
+  computer: "Computer",
+  sensor: "Sensor / detector",
+  loop: "Detection loop",
+  actuator: "Actuator / servo-control",
+  screwjack: "Screw jack",
+  generator: "Rotating electrical machine",
+  probe: "Air data probe",
+  vane: "Vane",
+  antenna: "Antenna",
+  patch: "Flat (patch) antenna",
+  light: "Light",
+  motor: "Drive unit",
+  igniter: "Igniter",
+  mask: "Oxygen equipment",
+};
+export const KIND_LABELS = LANG === "fr" ? KIND_FR : KIND_EN;

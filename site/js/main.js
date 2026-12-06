@@ -1,4 +1,5 @@
-// Application : navigation matière → chapitre → sujet, panneau de cours, liens pièce ↔ sujets.
+// Application: subject → chapter → topic navigation, course panel, part ↔ topic links.
+import { t as T, LANG, setLang } from "./i18n.js";
 import { createViewer } from "./viewer.js";
 import { buildSystems, buildOverlays, LAYERS, COMP_OBJECTS, focusComponent } from "./systems.js";
 import { COMPONENTS, ATA } from "../data/components.js";
@@ -72,7 +73,7 @@ const partInfo = (id) => {
 
 // ------------------------------------------------------------ navigation latérale
 const nav = $("#nav");
-nav.innerHTML = `<a class="nav-cat" href="#/catalogue"><b>ATA</b>Équipements par système</a>` + SUBJECTS.map(
+nav.innerHTML = `<a class="nav-cat" href="#/catalogue"><b>ATA</b>${T("Équipements par système", "Equipment by system")}</a>` + SUBJECTS.map(
   (s) => `<div class="subj" data-s="${s.id}">
   <button type="button"><span class="code">${s.code}</span><span class="name">${s.name}</span><span class="count">${s.chapters.reduce((n, c) => n + c.topics.length, 0)}</span></button>
   <div class="chapters">${s.chapters
@@ -91,13 +92,15 @@ const toggleNav = (on) => {
 $("#toggle-nav").addEventListener("click", () => toggleNav(!nav.classList.contains("open")));
 
 // ------------------------------------------------------------ barre d'outils
-const VIEW_LABELS = { overview: "Ensemble", front: "Avant", side: "Profil", top: "Dessus", below: "Dessous", wing: "Aile", engine: "Moteur", tail: "Empennage", gear: "Train", cockpit: "Poste" };
+const VIEW_LABELS = LANG === "fr"
+  ? { overview: "Ensemble", front: "Avant", side: "Profil", top: "Dessus", below: "Dessous", wing: "Aile", engine: "Moteur", tail: "Empennage", gear: "Train", cockpit: "Poste" }
+  : { overview: "Overview", front: "Front", side: "Side", top: "Top", below: "Below", wing: "Wing", engine: "Engine", tail: "Tail", gear: "Gear", cockpit: "Flight deck" };
 let ghostOn = false;
 const toolbar = $("#toolbar");
 toolbar.innerHTML =
   Object.entries(VIEW_LABELS)
     .map(([k, v]) => `<button class="chip" data-view="${k}">${v}</button>`)
-    .join("") + `<button class="chip" id="ghost" aria-pressed="false">Transparence</button>`;
+    .join("") + `<button class="chip" id="ghost" aria-pressed="false">${T("Transparence", "X-ray")}</button>`;
 toolbar.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -133,7 +136,7 @@ const setLayers = (ids) => {
 // ------------------------------------------------------------ commandes animées
 const CONTROLS = {
   flaps: {
-    label: "Becs / volets",
+    label: T("Becs / volets", "Slats / flaps"),
     seg: [
       ["0", { slats: 0, flaps: 0 }],
       ["1", { slats: 0.75, flaps: 0 }],
@@ -143,13 +146,13 @@ const CONTROLS = {
       ["FULL", { slats: 1, flaps: 1 }],
     ],
   },
-  gear: { label: "Train", seg: [["RENTRÉ", { gear: 0 }], ["SORTI", { gear: 1 }]] },
-  spoilers: { label: "Aérofreins / spoilers", seg: [["RET", { speedbrake: 0, spoilers: 0 }], ["½", { speedbrake: 0.5, spoilers: 0 }], ["PLEIN", { speedbrake: 1, spoilers: 0 }], ["SOL", { speedbrake: 0, spoilers: 1 }]] },
-  reverser: { label: "Inverseurs", seg: [["RANGÉS", { reverser: 0 }], ["DÉPLOYÉS", { reverser: 1, fan: 1 }]] },
-  fan: { label: "Moteurs", seg: [["ARRÊT", { fan: 0 }], ["RALENTI", { fan: 0.35 }], ["DÉCOLLAGE", { fan: 1 }]] },
-  aileron: { label: "Gauchissement", range: [-25, 25], unit: "°", key: "aileron" },
-  elevator: { label: "Profondeur", range: [-30, 20], unit: "°", key: "elevator" },
-  rudder: { label: "Direction", range: [-30, 30], unit: "°", key: "rudder" },
+  gear: { label: T("Train", "Landing gear"), seg: [[T("RENTRÉ", "UP"), { gear: 0 }], [T("SORTI", "DOWN"), { gear: 1 }]] },
+  spoilers: { label: T("Aérofreins / spoilers", "Speed brakes / spoilers"), seg: [["RET", { speedbrake: 0, spoilers: 0 }], ["½", { speedbrake: 0.5, spoilers: 0 }], [T("PLEIN", "FULL"), { speedbrake: 1, spoilers: 0 }], [T("SOL", "GROUND"), { speedbrake: 0, spoilers: 1 }]] },
+  reverser: { label: T("Inverseurs", "Thrust reversers"), seg: [[T("RANGÉS", "STOWED"), { reverser: 0 }], [T("DÉPLOYÉS", "DEPLOYED"), { reverser: 1, fan: 1 }]] },
+  fan: { label: T("Moteurs", "Engines"), seg: [[T("ARRÊT", "OFF"), { fan: 0 }], [T("RALENTI", "IDLE"), { fan: 0.35 }], [T("DÉCOLLAGE", "TAKEOFF"), { fan: 1 }]] },
+  aileron: { label: T("Gauchissement", "Roll (ailerons)"), range: [-25, 25], unit: "°", key: "aileron" },
+  elevator: { label: T("Profondeur", "Pitch (elevators)"), range: [-30, 20], unit: "°", key: "elevator" },
+  rudder: { label: T("Direction", "Yaw (rudder)"), range: [-30, 30], unit: "°", key: "rudder" },
   ths: { label: "THS (trim)", range: [-11, 2], unit: "°", key: "ths" },
 };
 const controlsEl = $("#controls");
@@ -205,7 +208,7 @@ const relatedHtml = (list, exclude) => {
   const groups = new Map();
   for (const t of list) if (t !== exclude) (groups.get(t.subject) ?? groups.set(t.subject, []).get(t.subject)).push(t);
   if (!groups.size) return "";
-  return `<div class="related"><h2>Dans les autres matières</h2>${[...groups]
+  return `<div class="related"><h2>${T("Dans les autres matières", "In other subjects")}</h2>${[...groups]
     .map(([s, ts]) => `<div class="grp"><b>${s.code} · ${s.name}</b>${ts.map((t) => `<a href="${t.href}">${t.chapter.title} — ${t.title}</a>`).join("")}</div>`)
     .join("")}</div>`;
 };
@@ -225,16 +228,25 @@ const showHome = () => {
   viewer.animateTo({ slats: 0, flaps: 0, gear: 1, speedbrake: 0, spoilers: 0, aileron: 0, elevator: 0, rudder: 0, ths: 0, reverser: 0, fan: 0.35 });
   viewer.setView("overview");
   panel.innerHTML = `
-  <h1>Airbus A350-900 · cours ATPL en 3D</h1>
+  ${T(`<h1>Airbus A350-900 · cours ATPL en 3D</h1>
   <p>Un A350-900 modélisé aux cotes réelles (longueur 66,8 m, envergure 64,75 m, hauteur 17,05 m) et relié au programme théorique ATPL de l'EASA. Choisissez une <strong>matière</strong> puis un <strong>chapitre</strong> à gauche : chaque sujet met en évidence les éléments concernés sur l'avion, les anime et affiche le cours.</p>
-  <p>Cliquez directement sur une pièce de l'avion pour voir tous les sujets qui la concernent, toutes matières confondues : un volet renvoie à l'AGK (fonctionnement), à la POF (hypersustentation), aux Performances (configurations de décollage)…</p>
+  <p>Cliquez directement sur une pièce de l'avion pour voir tous les sujets qui la concernent, toutes matières confondues : un volet renvoie à l'AGK (fonctionnement), à la POF (hypersustentation), aux Performances (configurations de décollage)…</p>`,
+  `<h1>Airbus A350-900 · ATPL course in 3D</h1>
+  <p>An A350-900 modelled to its real dimensions (length 66.8 m, span 64.75 m, height 17.05 m) and linked to the EASA ATPL theory syllabus. Choose a <strong>subject</strong>, then a <strong>chapter</strong> on the left: each topic highlights the parts concerned on the aircraft, animates them and shows the course.</p>
+  <p>Click any part of the aircraft to see every topic that refers to it, across all subjects: a flap leads to AGK (how it works), to POF (high-lift devices), to Performance (takeoff configurations)…</p>`)}
   <div class="home-grid">${SUBJECTS.map((s) => `<a href="${s.chapters[0]?.topics[0]?.href ?? "#/"}"><b>${s.code}</b>${s.name}</a>`).join("")}</div>
-  <div class="box"><span class="t">Commandes</span><ul>
+  ${T(`<div class="box"><span class="t">Commandes</span><ul>
   <li>Glisser : tourner · molette ou pincement : zoom · clic droit ou deux doigts : déplacer.</li>
   <li>Boutons en haut : vues prédéfinies et mode transparence.</li>
   <li>Puces de couleur : couches de systèmes (hydraulique, carburant, électrique…).</li>
   <li>Cadres en bas : manœuvrer becs, volets, train, aérofreins et moteurs.</li></ul></div>
-  <p style="color:var(--muted);font-size:12.5px">Modèle pédagogique simplifié, non affilié au constructeur. Les valeurs propres à l'A350 sont données à titre d'illustration ; seule la documentation officielle (FCOM, AMM) fait foi.</p>`;
+  <p style="color:var(--muted);font-size:12.5px">Modèle pédagogique simplifié, non affilié au constructeur. Les valeurs propres à l'A350 sont données à titre d'illustration ; seule la documentation officielle (FCOM, AMM) fait foi.</p>`,
+  `<div class="box"><span class="t">Controls</span><ul>
+  <li>Drag: rotate · wheel or pinch: zoom · right-click or two fingers: pan.</li>
+  <li>Buttons at the top: preset views and X-ray mode.</li>
+  <li>Coloured chips: system layers (hydraulics, fuel, electrical…).</li>
+  <li>Panels at the bottom: operate slats, flaps, landing gear, speed brakes and engines.</li></ul></div>
+  <p style="color:var(--muted);font-size:12.5px">Simplified teaching model, not affiliated with the manufacturer. A350-specific values are given for illustration; only the official documentation (FCOM, AMM) is authoritative.</p>`)}`;
   markNav(null);
 };
 
@@ -270,7 +282,7 @@ const showTopic = (t) => {
   ${(t.components ?? []).length ? `<div class="tags">${t.components.map((id) => COMP_OBJECTS.get(id)).filter(Boolean).map((c) => `<a class="tag comp" href="#/composant/${c.data.id}">${c.data.name}</a>`).join("")}</div>` : ""}
   ${t.html}
   ${relatedHtml([...shared], t)}
-  <div class="nextprev">${prev ? `<a href="${prev.href}"><small>‹ Précédent</small>${prev.title}</a>` : "<span></span>"}${next ? `<a class="n" href="${next.href}"><small>Suivant ›</small>${next.title}</a>` : ""}</div>`;
+  <div class="nextprev">${prev ? `<a href="${prev.href}"><small>‹ ${T("Précédent", "Previous")}</small>${prev.title}</a>` : "<span></span>"}${next ? `<a class="n" href="${next.href}"><small>${T("Suivant", "Next")} ›</small>${next.title}</a>` : ""}</div>`;
   panel.parentElement.scrollTop = 0;
   markNav(t);
   document.title = `${t.title} · ${t.subject.name} · A350-900 ATPL 3D`;
@@ -281,7 +293,11 @@ const groupCache = new Map();
 function groupLabel(id) {
   const key = id.replace(/-(l|r)$/, "");
   if (!groupCache.has(key)) {
-    const label = viewer.partLabel(id).replace(/ · aile (droite|gauche)$/, "").replace(/ (droite?|gauche)$/, "").replace(/ (droite?|gauche) /, " ");
+    const label = viewer.partLabel(id)
+      .replace(/ · (aile (droite|gauche)|(left|right) wing)$/, "")
+      .replace(/ (droite?|gauche|left|right)$/, "")
+      .replace(/ (droite?|gauche|left|right) /, " ")
+      .replace(/^(Left|Right) /, "");
     groupCache.set(key, [id, label]);
   }
   return groupCache.get(key);
@@ -296,14 +312,14 @@ const showPart = (id) => {
   const list = byPart.get(id) ?? [];
   const groups = new Map();
   for (const t of list) (groups.get(t.subject) ?? groups.set(t.subject, []).get(t.subject)).push(t);
-  panel.innerHTML = `${crumbs(["#/", "Accueil"], [null, "Pièce"])}
+  panel.innerHTML = `${crumbs(["#/", T("Accueil", "Home")], [null, T("Pièce", "Part")])}
   <h1>${viewer.partLabel(id)}</h1>
   ${info ? info : ""}
-  <h2>Sujets liés (${list.length})</h2>
+  <h2>${T("Sujets liés", "Related topics")} (${list.length})</h2>
   ${
     groups.size
       ? [...groups].map(([s, ts]) => `<div class="related grp" style="border:0;margin:0;padding:4px 0"><b style="font:11.5px var(--mono);color:var(--muted)">${s.code} · ${s.name}</b>${ts.map((t) => `<a style="display:block;padding:3px 0" href="${t.href}">${t.chapter.title} — ${t.title}</a>`).join("")}</div>`).join("")
-      : `<p style="color:var(--muted)">Aucun sujet ne référence encore cette pièce.</p>`
+      : `<p style="color:var(--muted)">${T("Aucun sujet ne référence encore cette pièce.", "No topic refers to this part yet.")}</p>`
   }`;
   markNav(null);
 };
@@ -316,10 +332,10 @@ const showSystem = (sysId) => {
   const list = [...new Set([...(byLayer.get(sysId) ?? []), ...(byLayer.get(layer) ?? [])])];
   const groups = new Map();
   for (const t of list) (groups.get(t.subject) ?? groups.set(t.subject, []).get(t.subject)).push(t);
-  panel.innerHTML = `${crumbs(["#/", "Accueil"], [null, LAYERS[layer]?.name ?? "Système"])}
+  panel.innerHTML = `${crumbs(["#/", T("Accueil", "Home")], [null, LAYERS[layer]?.name ?? T("Système", "System")])}
   <h1>${item?.label ?? sysId}</h1>
   ${item?.html ?? ""}
-  <h2>Sujets liés (${list.length})</h2>
+  <h2>${T("Sujets liés", "Related topics")} (${list.length})</h2>
   ${[...groups].map(([s, ts]) => `<div style="padding:4px 0"><b style="font:11.5px var(--mono);color:var(--muted)">${s.code} · ${s.name}</b>${ts.map((t) => `<a style="display:block;padding:3px 0" href="${t.href}">${t.chapter.title} — ${t.title}</a>`).join("")}</div>`).join("")}`;
   markNav(null);
 };
@@ -343,19 +359,19 @@ const showComponent = (id) => {
   viewer.frameObjects(entry.instances.map((i) => i.group), { min: entry.instances.length > 2 ? 10 : 5 });
   const siblings = COMPONENTS.filter((x) => x.ata === c.ata && x.id !== c.id);
   const topicsFor = [...new Set([...(byComp.get(id) ?? []), ...(byLayer.get(c.layer) ?? [])])];
-  panel.innerHTML = `${crumbs(["#/catalogue", "Équipements"], ["#/catalogue/" + c.ata, `ATA ${c.ata} · ${ATA[c.ata]}`])}
+  panel.innerHTML = `${crumbs(["#/catalogue", T("Équipements", "Equipment")], ["#/catalogue/" + c.ata, `ATA ${c.ata} · ${ATA[c.ata]}`])}
   <h1>${c.name}</h1>
-  <p style="color:var(--muted);margin-top:-8px"><span class="f">${c.en}</span></p>
+  ${c.alt ? `<p style="color:var(--muted);margin-top:-8px"><span class="f">${c.alt}</span></p>` : ""}
   <div class="tw"><table><tbody>
-  <tr><th>Chapitre ATA</th><td>${c.ata} — ${ATA[c.ata]}</td></tr>
+  <tr><th>${T("Chapitre ATA", "ATA chapter")}</th><td>${c.ata} — ${ATA[c.ata]}</td></tr>
   <tr><th>Type</th><td>${KIND_LABELS[c.kind] ?? c.kind}</td></tr>
-  <tr><th>Système</th><td><a href="#" data-layer-link="${c.layer}">${LAYERS[c.layer].name}</a></td></tr>
-  <tr><th>Représentés</th><td>${c.positions.length} sur le modèle</td></tr></tbody></table></div>
-  <h2>Rôle</h2><p>${c.role}</p>
-  <h2>Fonctionnement</h2><p>${c.how}</p>
-  <p style="color:var(--muted);font-size:12.5px">L'animation montre le principe (ouverture, rotation, course). Position : zone d'implantation, approximative quand elle n'est pas publiée.</p>
-  ${topicsFor.length ? `<div class="related"><h2>Cours liés</h2>${topicLinks(topicsFor)}</div>` : ""}
-  ${siblings.length ? `<div class="related"><h2>Même chapitre ATA</h2>${siblings.map((x) => `<a href="#/composant/${x.id}">${x.name}</a>`).join("")}</div>` : ""}`;
+  <tr><th>${T("Système", "System")}</th><td><a href="#" data-layer-link="${c.layer}">${LAYERS[c.layer].name}</a></td></tr>
+  <tr><th>${T("Représentés", "Shown")}</th><td>${c.positions.length} ${T("sur le modèle", "on the model")}</td></tr></tbody></table></div>
+  <h2>${T("Rôle", "Purpose")}</h2><p>${c.role}</p>
+  <h2>${T("Fonctionnement", "How it works")}</h2><p>${c.how}</p>
+  <p style="color:var(--muted);font-size:12.5px">${T("L'animation montre le principe (ouverture, rotation, course). Position : zone d'implantation, approximative quand elle n'est pas publiée.", "The animation shows the principle (opening, rotation, travel). Position: installation area, approximate where it is not published.")}</p>
+  ${topicsFor.length ? `<div class="related"><h2>${T("Cours liés", "Related lessons")}</h2>${topicLinks(topicsFor)}</div>` : ""}
+  ${siblings.length ? `<div class="related"><h2>${T("Même chapitre ATA", "Same ATA chapter")}</h2>${siblings.map((x) => `<a href="#/composant/${x.id}">${x.name}</a>`).join("")}</div>` : ""}`;
   panel.parentElement.scrollTop = 0;
   markNav(null);
   document.title = `${c.name} · A350-900 ATPL 3D`;
@@ -371,9 +387,9 @@ const showCatalogue = (ata) => {
   else viewer.frameObjects(list.flatMap((c) => COMP_OBJECTS.get(c.id).instances.map((i) => i.group)), { min: 10 });
   const byAta = new Map();
   for (const c of list) (byAta.get(c.ata) ?? byAta.set(c.ata, []).get(c.ata)).push(c);
-  panel.innerHTML = `${crumbs(["#/", "Accueil"], ["#/catalogue", "Équipements"])}
-  <h1>${ata ? `ATA ${ata} · ${ATA[ata]}` : "Équipements par chapitre ATA"}</h1>
-  <p>${list.length} types d'équipements, ${list.reduce((n, c) => n + c.positions.length, 0)} unités placées sur le modèle. Chaque fiche décrit le rôle et le fonctionnement, avec une animation du principe.</p>
+  panel.innerHTML = `${crumbs(["#/", T("Accueil", "Home")], ["#/catalogue", T("Équipements", "Equipment")])}
+  <h1>${ata ? `ATA ${ata} · ${ATA[ata]}` : T("Équipements par chapitre ATA", "Equipment by ATA chapter")}</h1>
+  <p>${T(`${list.length} types d'équipements, ${list.reduce((n, c) => n + c.positions.length, 0)} unités placées sur le modèle. Chaque fiche décrit le rôle et le fonctionnement, avec une animation du principe.`, `${list.length} equipment types, ${list.reduce((n, c) => n + c.positions.length, 0)} units placed on the model. Each sheet describes the purpose and operation, with an animation of the principle.`)}</p>
   ${[...byAta].sort((a, b) => a[0] - b[0]).map(([k, cs]) => `<h2><a href="#/catalogue/${k}">ATA ${k}</a> · ${ATA[k]}</h2>${cs.map((c) => `<a style="display:block;padding:3px 0" href="#/composant/${c.id}">${c.name} <small style="color:var(--muted)">· ${KIND_LABELS[c.kind] ?? ""}</small></a>`).join("")}`).join("")}`;
   panel.parentElement.scrollTop = 0;
   markNav(null);
@@ -420,9 +436,9 @@ route();
 const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const searchIndex = [
   ...topics.map((t) => ({ href: t.href, title: t.title, sub: `${t.subject.code} ${t.subject.name} · ${t.chapter.title}`, text: norm(`${t.title} ${t.chapter.title} ${t.keywords ?? ""} ${t.html.replace(/<[^>]+>/g, " ")}`), head: norm(t.title) })),
-  ...COMPONENTS.map((c) => ({ href: `#/composant/${c.id}`, title: c.name, sub: `ATA ${c.ata} · ${ATA[c.ata]} · ${KIND_LABELS[c.kind] ?? ""}`, text: norm(`${c.name} ${c.en} ${c.role} ${c.how} ${KIND_LABELS[c.kind] ?? ""} ata ${c.ata} ${ATA[c.ata]}`), head: norm(`${c.name} ${c.en}`) })),
-  ...Object.entries(ATA).map(([k, v]) => ({ href: `#/catalogue/${k}`, title: `ATA ${k} · ${v}`, sub: "Chapitre d'équipements", text: norm(`ata ${k} ${v}`), head: norm(`ata ${k} ${v}`) })),
-  ...[...new Map(allParts.map((id) => [id.replace(/-(l|r)$/, ""), id])).values()].map((id) => ({ href: `#/piece/${id}`, title: groupLabel(id)[1], sub: "Pièce de l'avion", text: norm(viewer.partLabel(id)), head: norm(viewer.partLabel(id)) })),
+  ...COMPONENTS.map((c) => ({ href: `#/composant/${c.id}`, title: c.name, sub: `ATA ${c.ata} · ${ATA[c.ata]} · ${KIND_LABELS[c.kind] ?? ""}`, text: norm(`${c.name} ${c.alt ?? ""} ${c.role} ${c.how} ${KIND_LABELS[c.kind] ?? ""} ata ${c.ata} ${ATA[c.ata]}`), head: norm(`${c.name} ${c.alt ?? ""}`) })),
+  ...Object.entries(ATA).map(([k, v]) => ({ href: `#/catalogue/${k}`, title: `ATA ${k} · ${v}`, sub: T("Chapitre d'équipements", "Equipment chapter"), text: norm(`ata ${k} ${v}`), head: norm(`ata ${k} ${v}`) })),
+  ...[...new Map(allParts.map((id) => [id.replace(/-(l|r)$/, ""), id])).values()].map((id) => ({ href: `#/piece/${id}`, title: groupLabel(id)[1], sub: T("Pièce de l'avion", "Aircraft part"), text: norm(viewer.partLabel(id)), head: norm(viewer.partLabel(id)) })),
 ];
 const input = $("#search");
 const results = $("#search-results");
@@ -438,7 +454,7 @@ input.addEventListener("input", () => {
     .filter((x) => x.score)
     .sort((a, b) => b.score - a.score)
     .slice(0, 14);
-  results.innerHTML = found.length ? found.map(({ e }) => `<li><a href="${e.href}">${e.title}<small>${e.sub}</small></a></li>`).join("") : `<li style="padding:8px;color:var(--muted)">Aucun résultat</li>`;
+  results.innerHTML = found.length ? found.map(({ e }) => `<li><a href="${e.href}">${e.title}<small>${e.sub}</small></a></li>`).join("") : `<li style="padding:8px;color:var(--muted)">${T("Aucun résultat", "No results")}</li>`;
   results.hidden = false;
 });
 results.addEventListener("click", () => {
@@ -452,6 +468,25 @@ input.addEventListener("keydown", (e) => {
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".search")) results.hidden = true;
 });
+
+// language switch in the header
+{
+  const box = document.createElement("div");
+  box.className = "lang";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", T("Langue", "Language"));
+  box.innerHTML = ["fr", "en"].map((l) => `<button type="button" data-lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join("");
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang);
+  });
+  $(".top").appendChild(box);
+  $("#toggle-nav").setAttribute("aria-label", T("Matières", "Subjects"));
+  $("#search").placeholder = T("Rechercher un sujet, une pièce…", "Search a topic, a part…");
+  $("#layers-toggle").textContent = T("Systèmes ▾", "Systems ▾");
+  $("#nav").setAttribute("aria-label", T("Matières et chapitres", "Subjects and chapters"));
+  if (LANG === "en") document.title = "A350-900 · ATPL 3D";
+}
 
 window.__app = { runway, viewer, topics, byPart, SUBJECTS, COMPONENTS };
 const lt = $("#layers-toggle");

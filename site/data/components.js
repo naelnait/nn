@@ -1,6 +1,8 @@
 // Catalogue des équipements, classés par chapitre ATA. Positions en mètres (repère du modèle : x vers l'avant, y vers le haut, z vers la droite).
 // Les positions indiquent la zone d'implantation ; elles sont approximatives quand l'emplacement exact n'est pas documenté publiquement.
 import { wingPoint, wingStation } from "../js/a350.js";
+import { LANG } from "../js/i18n.js";
+import { ATA_EN, COMP_EN } from "./components.en.js";
 
 const st = wingStation(9.9);
 const E = { x: st.le.x + 4.6, y: st.le.y - 2.15, z: 9.9 }; // avant de l'entrée d'air, moteur n°2
@@ -26,7 +28,7 @@ const pair = (x, y, z) => [
 ];
 const one = (x, y, z) => [[x, y, z]];
 
-export const ATA = {
+const ATA_FR = {
   21: "Conditionnement d'air et pressurisation",
   22: "Pilote automatique",
   23: "Communications",
@@ -226,4 +228,11 @@ const RAW = [
   ["core", 70, "moteur", "fan", "Corps du moteur : compresseurs, chambre, turbines", "Engine core", eng(-4.2, 0, 0), "Produit l'énergie qui entraîne la soufflante.", "Compression (IP puis HP), combustion à pression quasi constante, détente dans les turbines HP, IP puis BP. La soufflante produit l'essentiel de la poussée (taux de dilution élevé, ≈ 9 à 10 pour 1)."],
 ];
 
-export const COMPONENTS = RAW.map(([id, ata, layer, kind, name, en, positions, role, how, opts = {}]) => ({ id, ata, layer, kind, name, en, positions, role, how, ...opts }));
+export const ATA = LANG === "fr" ? ATA_FR : ATA_EN;
+// name: display name in the current language; alt: the name in the other language.
+export const COMPONENTS = RAW.map(([id, ata, layer, kind, name, en, positions, role, how, opts = {}]) => {
+  const [roleEn, howEn] = COMP_EN[id] ?? [role, how];
+  return LANG === "fr"
+    ? { id, ata, layer, kind, name, alt: en, en, positions, role, how, ...opts }
+    : { id, ata, layer, kind, name: en, alt: name, en, positions, role: roleEn, how: howEn, ...opts };
+});
