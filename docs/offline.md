@@ -25,3 +25,12 @@ The claude.ai artifact runs in a sandboxed frame where service workers are not a
 mode needs the site hosted on its own origin (for example GitHub Pages serving `site/`).
 
 Rebuild both after any change to `site/`.
+
+## Languages
+
+The site is bilingual (French and English). The language comes from `?lang=fr|en`, then the last
+choice saved by the FR | EN switch, then the browser language. The course text lives in
+`site/data/*.js` (French) and `site/data/en/*.js` (English); both sets share the same ids, views,
+parts and components. The English hydraulics page `site/pages/hydraulique.en.html` is generated
+from the French one with `python3 tools/hyd-en.py` (figure and code unchanged, text replaced;
+the English course is in `tools/hyd-en-article.html`). The offline file embeds both pages.

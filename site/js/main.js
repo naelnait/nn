@@ -297,7 +297,8 @@ function groupLabel(id) {
       .replace(/ · (aile (droite|gauche)|(left|right) wing)$/, "")
       .replace(/ (droite?|gauche|left|right)$/, "")
       .replace(/ (droite?|gauche|left|right) /, " ")
-      .replace(/^(Left|Right) /, "");
+      .replace(/^(Left|Right) /, "")
+      .replace(/^\p{Ll}/u, (c) => c.toUpperCase());
     groupCache.set(key, [id, label]);
   }
   return groupCache.get(key);

@@ -24,17 +24,20 @@ const js = await build({
 });
 const code = js.outputFiles[0].text;
 const css = readFileSync(join(site, "css/app.css"), "utf8");
-const hydraulics = readFileSync(join(site, "pages/hydraulique.html"), "utf8");
+const embed = (id, file) =>
+  `<script type="application/json" id="${id}">${JSON.stringify(readFileSync(join(site, file), "utf8")).replace(/</g, "\\u003c")}</script>`;
 
-// The hydraulics figure is a separate page in the hosted site. Offline it travels inside this
-// file and is opened from a Blob URL; the browser's Back button returns to the 3D viewer.
-const pages = `<script type="application/json" id="page-hydraulique">${JSON.stringify(hydraulics).replace(/</g, "\\u003c")}</script>
+// The hydraulics figure is a separate page in the hosted site, in French and in English. Offline both
+// travel inside this file and are opened from a Blob URL; the browser's Back button returns to the viewer.
+const pages = `${embed("page-hydraulique", "pages/hydraulique.html")}
+${embed("page-hydraulique-en", "pages/hydraulique.en.html")}
 <script>
 document.addEventListener("click", (e) => {
-  const a = e.target.closest && e.target.closest('a[href$="pages/hydraulique.html"]');
+  const a = e.target.closest && e.target.closest('a[href*="pages/hydraulique."]');
   if (!a) return;
   e.preventDefault();
-  const html = JSON.parse(document.getElementById("page-hydraulique").textContent);
+  const id = /\.en\.html$/.test(a.getAttribute("href")) ? "page-hydraulique-en" : "page-hydraulique";
+  const html = JSON.parse(document.getElementById(id).textContent);
   location.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
 });
 </script>`;

@@ -1,0 +1,203 @@
+<article class="agk" lang="en">
+<h1>Hydraulic systems — AGK</h1>
+<p class="agk-lead">Aircraft General Knowledge · Airframe and systems. Full course: physical principle, fluids, each component in turn, real architectures (A320, B737), emergency systems, failures and exam points.</p>
+
+<ol class="toc">
+<li>Physical principle</li>
+<li>Advantages and limitations</li>
+<li>Hydraulic fluids</li>
+<li>Circuit architecture</li>
+<li>Reservoir</li>
+<li>Pumps</li>
+<li>Filters</li>
+<li>Valves</li>
+<li>Accumulator</li>
+<li>Actuators and motors</li>
+<li>Aircraft architectures</li>
+<li>Emergency systems</li>
+<li>Indications and failures</li>
+<li>Key points for the exam</li>
+</ol>
+
+<h2><span class="n">01</span>Physical principle</h2>
+<p><strong>Pascal's law</strong>: a pressure applied to a confined fluid is transmitted undiminished and in all directions. Because the liquid is practically <strong>incompressible</strong>, it transmits a force over a distance without loss of travel, through simple pipes.</p>
+<div class="box"><span class="t">Formulas</span>
+<ul>
+<li><span class="f">P = F / S</span> → <span class="f">F = P × S</span>: the force of an actuator is the pressure multiplied by the piston area.</li>
+<li><span class="f">V = S × stroke</span>: the volume of fluid used.</li>
+<li><span class="f">Q = S × v</span>: flow sets the <strong>speed</strong>, pressure sets the <strong>force</strong>.</li>
+<li>Hydraulic power: <span class="f">W = P × Q</span>.</li>
+</ul></div>
+<p><strong>Force multiplication</strong>: with a small 1 cm² piston and a large 10 cm² one, 10 daN on the small piston gives 100 daN on the large one. There is no gain in energy: the large piston moves 10 times less (work = F × d is conserved, apart from losses).</p>
+<p>Units: 1 bar = 10⁵ Pa ≈ 14.5 psi. <strong>3,000 psi ≈ 207 bar</strong> (standard airliner pressure); <strong>5,000 psi ≈ 345 bar</strong> (A380, B787), which reduces cross-sections and therefore the weight of pipes and actuators.</p>
+<p><strong>Differential actuator</strong> (double-acting, single rod): at equal pressure, the extension force (full area S) is greater than the retraction force (annular area S − s, the rod takes up s). At equal flow, retraction is faster. The figure shows this: 0.25 L to extend, 0.15 L to retract.</p>
+
+<h2><span class="n">02</span>Advantages and limitations</h2>
+<div class="tw"><table>
+<tr><th>Advantages</th><th>Drawbacks</th></tr>
+<tr><td>Very high power-to-weight ratio; large forces from compact actuators</td><td>Risk of leaks and fire (except with fire-resistant fluids), contamination</td></tr>
+<tr><td>Fast, precise response; fine control of speed (flow) and force (pressure)</td><td>Weight of pipes, fluid and reservoirs; maintenance</td></tr>
+<tr><td>Incompressible fluid: stiff control, little elasticity</td><td>Sensitive to temperature (viscosity) and to air ("spongy" controls)</td></tr>
+<tr><td>The fluid lubricates and cools the components</td><td>Pressure losses in long lines</td></tr>
+</table></div>
+
+<h2><span class="n">03</span>Hydraulic fluids</h2>
+<p>Required qualities: incompressibility, stable viscosity over a wide temperature range, high flash point, good lubricity, chemical stability, compatibility with the seals, low foaming.</p>
+<div class="tw"><table>
+<tr><th>Type</th><th>Colour</th><th>Compatible seals</th><th>Remarks</th></tr>
+<tr><td><strong>Vegetable</strong> (castor oil + alcohol)</td><td>Blue (formerly)</td><td>Natural rubber</td><td>Obsolete. Flammable.</td></tr>
+<tr><td><strong>Mineral</strong> (DTD 585 / MIL-H-5606)</td><td>Red</td><td>Neoprene, nitrile (Buna-N)</td><td>Flammable; light aircraft, helicopters, some secondary systems.</td></tr>
+<tr><td><strong>Phosphate ester</strong> (Skydrol, Hyjet)</td><td>Purple / violet (sometimes green or amber)</td><td>Butyl, EPR (ethylene-propylene), Teflon</td><td>Transport aircraft. Fire resistant (self-extinguishing, not non-flammable). Attacks paint, plastics and natural rubber. Irritates eyes and skin: goggles and gloves.</td></tr>
+</table></div>
+<div class="box"><span class="t">Absolute rule</span><p>Fluids are <strong>never mixed</strong>: the wrong fluid destroys the seals. A system contaminated with the wrong fluid must be fully drained and flushed, and its seals replaced. Use only the fluid and seals specified by the manufacturer.</p></div>
+
+<h2><span class="n">04</span>Circuit architecture</h2>
+<p>Basic chain, from upstream to downstream: <strong>reservoir → pump → filter → check valve → (accumulator, relief valve, pressure gauge) → selector valve → actuator → return to the reservoir</strong>. The figure follows exactly this order.</p>
+<h3>Open-centre system</h3>
+<p>When no service is selected, the selector valves are in series and the pump's fluid flows freely back to the reservoir at low pressure. Pressure rises only when a selector is operated. Simple and light, but only one service at a time and a slower response. Constant-flow pump. Light and older aircraft.</p>
+<h3>Closed-centre / constant-pressure system</h3>
+<p>The selector valves are in parallel and the whole system is held at nominal pressure (3,000 psi). Pressure is immediately available for several services at once. This requires either a <strong>variable-displacement pump</strong> (which reduces its flow to almost zero at nominal pressure) or a constant-flow pump with an <strong>automatic cut-out valve (ACOV)</strong> that offloads the pump to the reservoir when the accumulator is charged. This is the architecture of all modern transport aircraft, and that of the figure.</p>
+<h3>Passive / active system</h3>
+<p>Passive: pressure is generated only on demand (hand pump, open centre). Active: the system is kept pressurised at all times.</p>
+
+<h2><span class="n">05</span>Reservoir</h2>
+<p>Functions: store the fluid, absorb <strong>thermal expansion</strong> and the volume changes caused by rod actuators (the volume of an extended rod is no longer in the reservoir), <strong>de-aerate</strong> the return fluid (baffles, deflectors), provide an emergency reserve.</p>
+<ul>
+<li><strong>Pressurisation</strong>: to avoid <strong>cavitation</strong> at the pump inlet at altitude and limit foaming. By reduced bleed air, by gas, or by system pressure itself (<strong>bootstrap reservoir</strong>: a small high-pressure piston pushes a large piston onto the fluid).</li>
+<li><strong>Stand-pipe</strong>: the main pump draws above a stand-pipe, the emergency pump draws from the bottom. If there is a leak in the main pump's circuit, a reserve remains for the emergency pump.</li>
+<li><strong>Equipment</strong>: sight glass or level gauge (with marks for the system state), filler cap with strainer, pressure and vacuum relief valve, drain, low-level and temperature sensors.</li>
+<li><strong>Level check</strong>: the level varies with the accumulators' state of charge and the actuators' positions (gear, flaps, reversers). It is read in the specified conditions (often system pressurised, accumulators charged, control surfaces neutral). In the figure, the sight-glass level drops as the accumulator charges and as the rod extends.</li>
+</ul>
+
+<h2><span class="n">06</span>Pumps</h2>
+<p>A pump does not create pressure: it creates <strong>flow</strong>. Pressure comes from the resistance that this flow meets (load, restriction, accumulator filling up).</p>
+<h3>Hand pump</h3>
+<p>Usually <strong>double-acting</strong> (it delivers on both strokes of the handle). Used in emergencies, on the ground (cargo doors, re-pressurising the brakes, tests) and to fill the reservoir.</p>
+<h3>Engine-driven pumps (EDP)</h3>
+<ul>
+<li><strong>Constant flow</strong> (gear, vane or fixed-angle piston pump): flow is proportional to engine speed. It needs an ACOV or a regulator, and a relief valve as the last resort.</li>
+<li><strong>Variable displacement</strong> (<strong>axial piston pump with a swash plate</strong>): the compensator senses the outlet pressure and reduces the swash plate angle as pressure approaches the nominal value. Flow falls almost to zero at 3,000 psi and the pump no longer heats the fluid needlessly. A small internal leakage flow remains to lubricate and cool the pump, returned to the reservoir through the <strong>case drain line</strong>. A filter is often fitted on this line, and its temperature is used to monitor pump wear. The figure shows this line.</li>
+<li><strong>Depressurisation / disconnection</strong>: a depressurisation solenoid valve (EDP OFF) puts the pump at zero flow; if it seizes, a shear shaft or a disconnect coupling (operated from the flight deck on some aircraft) protects the engine accessory gearbox.</li>
+</ul>
+<h3>Other sources</h3>
+<ul>
+<li><strong>Electric pump</strong> (EMP / ACMP, AC motor pump): backup, extra flow for take-off and landing, ground use.</li>
+<li><strong>RAT</strong> (ram air turbine): a turbine deployed into the airflow if the engines or generators are lost; it drives a hydraulic pump and/or a generator.</li>
+<li><strong>PTU</strong> (power transfer unit): a hydraulic motor mechanically coupled to a pump. It transfers <strong>power</strong> from one system to another <strong>without exchanging fluid</strong>. On the A320 it operates automatically between the green and yellow systems when their pressure difference exceeds 500 psi, in either direction.</li>
+<li><strong>Air-driven pump</strong> (ADP): a turbine driven by bleed air (B747, B767).</li>
+<li><strong>Ground connection</strong>: self-sealing quick-disconnect couplings for a hydraulic ground cart (shown to the right of the manifold in the figure).</li>
+</ul>
+
+<h2><span class="n">07</span>Filters</h2>
+<ul>
+<li>Locations: <strong>high pressure</strong> (at the pump outlet, protects the servo controls), <strong>return</strong> (before the reservoir), <strong>case drain</strong>, and a strainer at the suction.</li>
+<li>Rating in microns (µm), 3 to 15 µm on modern HP filters; paper elements (disposable) or wire mesh (cleanable).</li>
+<li><strong>Clogging indicator (ΔP)</strong>: a button (often red) pops out when the pressure difference between the element inlet and outlet exceeds a threshold. It is often locked out by a thermal device so that it does not trip when cold, with viscous fluid. It is reset by hand after the element is replaced.</li>
+<li><strong>Bypass valve</strong>: if the element is clogged, the fluid goes round it and the flow is kept, but the fluid is no longer filtered. HP filters generally have none, to protect the components downstream.</li>
+</ul>
+
+<h2><span class="n">08</span>Valves</h2>
+<div class="tw"><table>
+<tr><th>Component</th><th>Function</th></tr>
+<tr><td><strong>Check valve (NRV, non-return valve)</strong></td><td>Allows flow in one direction only. Isolates a stopped pump and stops the accumulator emptying back into it.</td></tr>
+<tr><td><strong>Relief valve</strong></td><td>Protects the system against overpressure by returning fluid to the reservoir. Set above normal pressure (about 3,400 to 3,500 psi for a 3,000 psi system). It acts only if the regulation fails.</td></tr>
+<tr><td><strong>Thermal relief valve</strong></td><td>Relieves the overpressure caused by expansion of fluid trapped in an isolated line (in the sun, for example).</td></tr>
+<tr><td><strong>Pressure reducing valve (PRV)</strong></td><td>Supplies a reduced pressure to a sub-system (brakes, for example).</td></tr>
+<tr><td><strong>Priority valve</strong></td><td>Cuts off non-essential users when pressure drops, to keep the fluid for the flight controls.</td></tr>
+<tr><td><strong>Selector valve</strong></td><td>Directs the fluid to one side of the actuator and connects the other side to return. Rotary, spool or poppet type; open or closed centre at neutral. Operated by hand, by solenoid valve or by servo valve.</td></tr>
+<tr><td><strong>Restrictor / flow limiter</strong></td><td>Limits the speed of an actuator. A <strong>one-way restrictor</strong> slows one direction only (e.g. gear extension under its own weight, flap retraction under air load).</td></tr>
+<tr><td><strong>Hydraulic fuse</strong></td><td>Closes when an abnormal flow (or an excessive volume) passes through it, which indicates a rupture downstream. It prevents the whole system from draining.</td></tr>
+<tr><td><strong>Shuttle valve</strong></td><td>Automatically selects the source with the higher pressure (normal or emergency) to supply a service, for example the brakes.</td></tr>
+<tr><td><strong>Sequence valve</strong></td><td>Enforces an order: the gear doors open before the leg extends, then close again.</td></tr>
+<tr><td><strong>Automatic cut-out valve (ACOV)</strong></td><td>With a constant-flow pump: offloads the pump to the reservoir when the accumulator is charged, then reconnects it when pressure has dropped.</td></tr>
+</table></div>
+
+<h2><span class="n">09</span>Accumulator</h2>
+<p>A store of fluid under pressure: one side holds fluid, the other <strong>nitrogen</strong> (dry and inert gas: no moisture, no risk of ignition with the oil), separated by a <strong>piston</strong>, a <strong>diaphragm</strong> or a <strong>bladder</strong>.</p>
+<ul>
+<li><strong>Functions</strong>: damp pressure surges and pump ripple, add to the pump flow during high demand, provide an emergency energy reserve (parking brake and emergency braking, for example), make up for small leaks and expansion.</li>
+<li><strong>Precharge</strong>: the accumulator is charged with nitrogen with the system depressurised, typically around 1,000 psi. Fluid enters only when system pressure exceeds the precharge.</li>
+<li><strong>Boyle's law</strong> (<span class="f">P × V = constant</span>, at constant temperature): with 1 L at 1,000 psi, at 3,000 psi the gas occupies only 0.33 L and the accumulator holds <strong>0.67 L</strong> of usable fluid. As this fluid is used, the pressure falls to the precharge, then collapses.</li>
+<li><strong>Reading the nitrogen gauge</strong>: with the system pressurised, it reads system pressure (gas and fluid are at the same pressure). <strong>With the system depressurised and the accumulator emptied of fluid, it reads the precharge.</strong> This is the only condition in which the precharge is checked and corrected.</li>
+<li><strong>Precharge too low</strong>: pressure falls quickly and the system cycles often (frequent ACOV cycling). <strong>Precharge too high</strong>: little fluid stored. <strong>Ruptured diaphragm</strong>: nitrogen enters the system; rapid pressure fluctuations and air in the fluid are seen.</li>
+</ul>
+
+<h2><span class="n">10</span>Actuators and motors</h2>
+<ul>
+<li><strong>Single-acting actuator</strong>: pressure on one side only, return by spring or by the load.</li>
+<li><strong>Double-acting actuator</strong>: pressure on either side depending on the direction. The most common has a single rod (differential); with a through rod (balanced), force and speed are equal both ways (servo controls).</li>
+<li><strong>Locking actuator</strong>: fingers or balls lock the rod at the end of travel (gear up or down); unlocking pressure is applied before movement.</li>
+<li><strong>End-of-stroke cushioning</strong>: a restriction slows the piston over the last few millimetres.</li>
+<li><strong>Hydraulic lock</strong>: with the selector at neutral, both chambers are isolated and the incompressible fluid holds the piston.</li>
+<li><strong>Hydraulic motor</strong>: turns flow into rotation (screw-jack flaps, PTU, winches).</li>
+<li><strong>Servo control (PFCU)</strong>: a spool valve follows the pilot's or computer's command and the actuator follows it. The feedback loop makes the pilot's effort independent of the aerodynamic load (artificial feel needed).</li>
+</ul>
+<p><strong>Typical users</strong>: landing gear (extension, retraction, nosewheel steering), brakes and anti-skid, primary and secondary flight controls (flaps, slats, spoilers), thrust reversers, cargo doors, windshield wipers (older aircraft).</p>
+
+<h2><span class="n">11</span>Aircraft architectures</h2>
+<p>Principle: <strong>redundancy</strong>. Several independent systems (no fluid exchange), with each primary flight control supplied by at least two systems.</p>
+<h3>Airbus A320: three 3,000 psi systems</h3>
+<div class="tw"><table>
+<tr><th>System</th><th>Sources</th></tr>
+<tr><td><strong>Green</strong></td><td>Engine 1 EDP; PTU (from yellow)</td></tr>
+<tr><td><strong>Blue</strong></td><td>Electric pump; RAT as backup</td></tr>
+<tr><td><strong>Yellow</strong></td><td>Engine 2 EDP; electric pump; hand pump (cargo doors); PTU (from green)</td></tr>
+</table></div>
+<p>The PTU is bidirectional between green and yellow and starts automatically above a 500 psi difference. The RAT deploys automatically if main AC power (AC BUS 1 and 2) is lost and pressurises the blue system. The alternate brakes have an accumulator (yellow system) that guarantees several full applications.</p>
+<h3>Boeing 737: systems A, B and standby</h3>
+<ul>
+<li><strong>A</strong>: engine 1 EDP + electric pump (ACMP).</li>
+<li><strong>B</strong>: engine 2 EDP + electric pump.</li>
+<li><strong>Standby</strong>: one electric pump; supplies the rudder, the leading-edge devices in alternate mode and the thrust reversers; armed automatically or by selection.</li>
+<li>A PTU (driven by system A) supplies the flow needed by the slats and leading-edge devices if system B's EDP is lost.</li>
+</ul>
+<p>Recent wide-bodies: A380 and B787 at 5,000 psi; the A380 has only two hydraulic systems, supplemented by electro-hydrostatic actuators (EHA), following the "2H + 2E" concept.</p>
+
+<h2><span class="n">12</span>Emergency systems</h2>
+<ul>
+<li><strong>Standby system</strong> or PTU, RAT, electric pump.</li>
+<li><strong>Brake accumulator</strong>: emergency braking and parking brake without any pump.</li>
+<li><strong>Gravity gear extension</strong> (free fall): a crank or handle mechanically releases the doors and legs; the gear falls under its own weight and the air load helps it lock.</li>
+<li><strong>Emergency nitrogen / air bottle</strong> on some aircraft to extend the gear or brake.</li>
+<li><strong>Hand pump</strong>.</li>
+</ul>
+
+<h2><span class="n">13</span>Indications and failures</h2>
+<div class="tw"><table>
+<tr><th>Indication / symptom</th><th>Likely cause</th></tr>
+<tr><td>Pump LO PRESS</td><td>Failed pump, pump switched off, low reservoir level, cavitation</td></tr>
+<tr><td>Low reservoir level (LO LEVEL)</td><td>External leak; fuse closed; the level also drops normally as the accumulator charges</td></tr>
+<tr><td>OVHT (overheat)</td><td>Fluid too hot, often measured in the pump case drain: internal wear, excessive leakage flow; switch the pump off</td></tr>
+<tr><td>Pressure fluctuations, pump noise</td><td>Cavitation (insufficient reservoir pressurisation, blocked suction), air in the fluid</td></tr>
+<tr><td>Spongy controls, jerky movement</td><td>Air in the system: bleed it</td></tr>
+<tr><td>Rapid ACOV cycling, rapid pressure drop</td><td>Accumulator precharge too low or ruptured diaphragm</td></tr>
+<tr><td>Red filter button popped</td><td>Clogged element: replace the element and find the source of contamination</td></tr>
+<tr><td>Darkened fluid, particles</td><td>Wear or thermal breakdown; fluid analysis</td></tr>
+</table></div>
+<p><strong>Contamination</strong>: solid particles (wear), water (hydrolysis of the phosphate ester, forming corrosive acids), air, wrong fluid. Skydrol is <strong>hygroscopic</strong>: it absorbs moisture; cans are closed again immediately.</p>
+
+<h2><span class="n">14</span>Key points for the exam</h2>
+<ul>
+<li>F = P × S; pressure is the same everywhere in a fluid at rest (Pascal); flow sets the speed.</li>
+<li>Mineral: red, neoprene/nitrile seals. Phosphate ester (Skydrol): purple, butyl/EPR seals, fire resistant, attacks paint. Never mix.</li>
+<li>Pressurised reservoir: against cavitation and foaming. Stand-pipe: reserve for the emergency pump.</li>
+<li>Variable-displacement pump: almost zero flow at nominal pressure, no ACOV needed. Constant-flow pump: ACOV or regulator required.</li>
+<li>The relief valve protects against a regulation failure; it does not regulate pressure in normal operation.</li>
+<li>Check valve at the pump outlet: isolates the pump and protects the accumulator.</li>
+<li>Accumulator: nitrogen, precharge checked with the system depressurised; gauge with empty system = precharge; P × V = constant.</li>
+<li>Differential actuator: greater extension force, faster retraction.</li>
+<li>PTU: transfers power without transferring fluid.</li>
+<li>Hydraulic fuse: closes on excessive flow or volume (rupture downstream).</li>
+<li>Shuttle valve: automatically selects the source with the higher pressure.</li>
+<li>A320: green (EDP 1), blue (electric + RAT), yellow (EDP 2 + electric + hand); PTU green ↔ yellow at a 500 psi difference.</li>
+<li>B737: A, B, standby; 3,000 psi.</li>
+</ul>
+
+<h3>Review questions</h3>
+<details><summary>Why does the reservoir level drop when the pump is started?</summary><p>The fluid fills the accumulator (0.67 L in the figure's example) and actuators with extended rods hold the volume of their rod. That fluid is no longer in the reservoir.</p></details>
+<details><summary>The nitrogen gauge reads 1,000 psi with the system depressurised and 3,000 psi with the pump running. What do you conclude?</summary><p>Normal operation: 1,000 psi is the precharge, and under pressure the gas is compressed to system pressure.</p></details>
+<details><summary>An actuator has a 20 cm² piston and an 8 cm² rod. Forces at 207 bar?</summary><p>207 bar = 2,070 N/cm². Extension: 2,070 × 20 = 41,400 N (≈ 4,140 daN). Retraction: 2,070 × (20 − 8) = 24,840 N (≈ 2,480 daN).</p></details>
+<details><summary>With the pump off, how much fluid can the accumulator deliver between 3,000 psi and 1,500 psi (1 L, 1,000 psi precharge)?</summary><p>Gas volume: 1,000/3,000 = 0.333 L at 3,000 psi, 1,000/1,500 = 0.667 L at 1,500 psi. Fluid delivered: 0.333 L.</p></details>
+<details><summary>What happens if an HP filter without a bypass clogs?</summary><p>The ΔP indicator pops out. If clogging gets worse, flow decreases and the actuators slow down: without a bypass, the system gives priority to fluid cleanliness.</p></details>
+<details><summary>Why use nitrogen rather than air in an accumulator?</summary><p>Nitrogen is dry and inert: no corrosion from moisture and no risk of combustion (diesel effect) in contact with the fluid under high compression.</p></details>
+</article>
