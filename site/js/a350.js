@@ -2,6 +2,7 @@
 // Cotes : longueur 66,8 m, envergure 64,75 m, hauteur 17,05 m, fuselage 5,96 m de large.
 import * as THREE from "three";
 import { buildCockpitWindows } from "./flightdeck-ext.js";
+import { NOSE, noseSection } from "./nose-geometry.js";
 
 const DEG = Math.PI / 180;
 export const DIM = { length: 66.8, span: 64.75, height: 17.05, fuseW: 5.96, fuseH: 6.09, ground: -5.9 };
@@ -26,6 +27,8 @@ export const MAT = {
   rim: new THREE.MeshStandardMaterial({ color: 0xc4c9cf, roughness: 0.3, metalness: 0.85 }),
   lip: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.12, metalness: 1 }),
   metal: new THREE.MeshStandardMaterial({ color: 0xa3aab3, roughness: 0.3, metalness: 0.9 }),
+  seam: new THREE.MeshStandardMaterial({ color: 0xc9ced4, roughness: 0.5, metalness: 0.05 }),
+  marking: new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.55 }),
   darkMetal: new THREE.MeshStandardMaterial({ color: 0x3e444c, roughness: 0.4, metalness: 0.8 }),
   tyre: new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.85, metalness: 0 }),
   inlet: new THREE.MeshStandardMaterial({ color: 0x23272d, roughness: 0.55, metalness: 0.5, side: THREE.DoubleSide }),
@@ -134,17 +137,10 @@ function downSign(A, axis, P) {
 // ---------------------------------------------------------------- fuselage
 const R_W = DIM.fuseW / 2;
 const R_H = DIM.fuseH / 2;
-// u : distance depuis le nez (0 → 66,8). Renvoie demi-largeur, demi-hauteur, centre vertical.
+// u: distance aft of the nose tip (0 -> 66.8). Returns half-width, half-height and vertical centre.
+// The nose (u <= 10.6 m) is the reverse-engineered geometry of nose-geometry.js.
 export function fuselageSection(u) {
-  if (u <= 7.6) {
-    // nez : crête haute jusqu'au pare-brise puis plongeante, dessous plus tendu, pointe à ~1/3 de hauteur
-    const k = Math.max(0, u / 7.6);
-    const tip = -0.75;
-    const top = tip + (R_H - tip) * Math.sqrt(1 - (1 - k) ** 2.3);
-    const bot = tip - (R_H + tip) * Math.sqrt(1 - (1 - k) ** 1.9);
-    const w = R_W * Math.sqrt(1 - (1 - k) ** 1.25);
-    return { w, h: (top - bot) / 2, cy: (top + bot) / 2 };
-  }
+  if (u <= NOSE.length) return noseSection(u);
   if (u <= 45.5) return { w: R_W, h: R_H, cy: 0 };
   const k = Math.min(1, (u - 45.5) / (DIM.length - 45.5));
   const upper = R_H - 1.05 * k ** 1.8;
@@ -623,8 +619,8 @@ export function buildA350() {
   const N = 48;
   const us = [];
   us.push(0, 0.01, 0.04, 0.1);
-  for (let u = 0.2; u < 7.6; u += 0.2) us.push(u);
-  for (let u = 7.6; u < 45.5; u += 1.5) us.push(u);
+  for (let u = 0.2; u < NOSE.length; u += 0.15) us.push(u);
+  for (let u = NOSE.length; u < 45.5; u += 1.5) us.push(u);
   for (let u = 45.5; u <= DIM.length; u += 0.6) us.push(Math.min(u, DIM.length));
   for (const u of us) rings.push(Array.from({ length: N }, (_, j) => fuselagePoint(u, (j / N) * Math.PI * 2)));
   const fuse = mesh(outward(geometryFromRings(rings)), MAT.skin);
@@ -641,8 +637,8 @@ export function buildA350() {
   // poste de pilotage : 6 glaces et masque noir, projetés sur la peau du nez
   const { group: cockpit } = buildCockpitWindows({
     fuselageSection,
-    eye: new THREE.Vector3(-4.7, 0.8, 0),
-    materials: { mask: MAT.mask, rim: MAT.rim, glass: MAT.glass, wiper: MAT.darkMetal },
+    eye: new THREE.Vector3(-5.4, 0.75, 0),
+    materials: { mask: MAT.mask, rim: MAT.rim, glass: MAT.glass, wiper: MAT.darkMetal, probe: MAT.metal, plate: MAT.metal, seam: MAT.seam, marking: MAT.marking },
   });
   root.add(cockpit);
   reg.add("cockpit", "Poste de pilotage (pare-brise, glaces latérales)", cockpit, { group: "cabine" });
