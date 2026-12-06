@@ -11,13 +11,37 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0e1116);
-  scene.fog = new THREE.Fog(0x0e1116, 140, 320);
+  const HORIZON = new THREE.Color(0x3b4a5e);
+  scene.background = HORIZON.clone();
+  scene.fog = new THREE.Fog(HORIZON, 160, 520);
+
+  // ciel : dôme en dégradé (zénith bleu nuit → horizon clair, lueur côté soleil)
+  const SUN_DIR = new THREE.Vector3(30, 60, 40).normalize();
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: { sun: { value: SUN_DIR }, zen: { value: new THREE.Color(0x0b1526) }, hor: { value: HORIZON }, glow: { value: new THREE.Color(0xc9a27a) } },
+    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform vec3 sun; uniform vec3 zen; uniform vec3 hor; uniform vec3 glow; varying vec3 vDir;
+      void main(){
+        float h = clamp(vDir.y, -0.2, 1.0);
+        vec3 c = mix(hor, zen, pow(clamp(h, 0.0, 1.0), 0.55));
+        float s = max(dot(normalize(vDir), normalize(sun)), 0.0);
+        c += glow * (0.35 * pow(s, 6.0) + 0.6 * pow(s, 64.0)) * (1.0 - 0.6 * clamp(h, 0.0, 1.0));
+        c = mix(c, hor * 0.9, smoothstep(0.02, -0.2, h));
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), skyMat); // suit la caméra (voir boucle)
+  sky.renderOrder = -10;
+  scene.add(sky);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.3, 900);
   const controls = new OrbitControls(camera, canvas);
@@ -27,14 +51,36 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   controls.maxDistance = 220;
   controls.maxPolarAngle = Math.PI * 0.94;
 
+  // éclairage d'environnement : le même ciel, plus deux « softbox », filtré en PMREM pour les reflets
+  {
+    const envScene = new THREE.Scene();
+    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat));
+    const box = (w, h, pos, intensity, color = 0xffffff) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+      m.position.copy(pos);
+      m.lookAt(0, 0, 0);
+      envScene.add(m);
+    };
+    box(30, 12, SUN_DIR.clone().multiplyScalar(40), 6, 0xfff1dc);
+    box(60, 8, new THREE.Vector3(-30, 25, -25), 1.4, 0xbcd4ff);
+    box(80, 30, new THREE.Vector3(0, -38, 0), 0.25, 0x6b6f76); // sol réfléchi
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(envScene, 0.03).texture;
+    scene.environmentIntensity = 0.85;
+    pm.dispose();
+  }
+
   // lumières
-  scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x20242b, 1.25));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.3);
-  sun.position.set(30, 60, 40);
+  scene.add(new THREE.HemisphereLight(0xcfdcf0, 0x2a2d33, 0.45));
+  const sun = new THREE.DirectionalLight(0xfff4e6, 2.6);
+  sun.position.copy(SUN_DIR).multiplyScalar(80);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50, near: 1, far: 200 });
-  sun.shadow.bias = -0.0004;
+  const bigShadow = Math.min(window.innerWidth, window.innerHeight) > 700;
+  sun.shadow.mapSize.set(bigShadow ? 4096 : 2048, bigShadow ? 4096 : 2048);
+  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 220 });
+  sun.shadow.bias = -0.0002;
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.radius = 3;
   scene.add(sun);
   scene.add(sun.target);
   const rim = new THREE.DirectionalLight(0x9fc4ff, 0.7);
@@ -49,15 +95,78 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   scene.add(world);
   sun.target.position.set(0, 0, 0);
 
-  // sol
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(600, 64), new THREE.MeshStandardMaterial({ color: 0x151920, roughness: 0.95 }));
+  // sol : aire de stationnement en dalles de béton, ligne axiale jaune, ombre de contact
+  const apron = (() => {
+    const S = 1024;
+    const c = document.createElement("canvas");
+    c.width = c.height = S;
+    const g = c.getContext("2d");
+    g.fillStyle = "#4a4f57";
+    g.fillRect(0, 0, S, S);
+    // grain du béton
+    for (let i = 0; i < 26000; i++) {
+      const v = 60 + Math.random() * 30;
+      g.fillStyle = `rgba(${v},${v + 3},${v + 8},${0.05 + Math.random() * 0.08})`;
+      g.fillRect(Math.random() * S, Math.random() * S, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+    // dalles 4 × 4 (une dalle = 5 m) avec teinte légèrement variable et joints
+    const n = 4;
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        g.fillStyle = `rgba(${Math.random() < 0.5 ? "255,255,255" : "0,0,0"},${Math.random() * 0.018})`;
+        g.fillRect((i * S) / n, (j * S) / n, S / n, S / n);
+      }
+    g.strokeStyle = "rgba(24,26,30,0.4)";
+    g.lineWidth = 2;
+    for (let i = 0; i <= n; i++) {
+      g.beginPath();
+      g.moveTo((i * S) / n, 0);
+      g.lineTo((i * S) / n, S);
+      g.moveTo(0, (i * S) / n);
+      g.lineTo(S, (i * S) / n);
+      g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(1200 / 20, 1200 / 20);
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  })();
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(600, 96), new THREE.MeshStandardMaterial({ map: apron, roughness: 0.92, metalness: 0, envMapIntensity: 0.4 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = DIM.ground;
   ground.receiveShadow = true;
   scene.add(ground);
-  const grid = new THREE.GridHelper(200, 100, 0x2a313c, 0x1d232c);
-  grid.position.y = DIM.ground + 0.01;
-  scene.add(grid);
+  // marquages : axe de roulage jaune (sous le train avant) et barre d'arrêt
+  const paint = new THREE.MeshStandardMaterial({ color: 0xd8a422, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(240, 0.3), paint);
+  line.rotation.x = -Math.PI / 2;
+  line.position.set(-20, DIM.ground + 0.005, 0);
+  line.receiveShadow = true;
+  scene.add(line);
+  const stop = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 6), paint);
+  stop.rotation.x = -Math.PI / 2;
+  stop.position.set(DIM.length / 2 - 4.2, DIM.ground + 0.006, 0);
+  stop.receiveShadow = true;
+  scene.add(stop);
+  // ombre de contact douce sous le fuselage
+  const ao = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, "rgba(0,0,0,0.55)");
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(78, 22), new THREE.MeshBasicMaterial({ map: ao, transparent: true, depthWrite: false, fog: false }));
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.set(0, DIM.ground + 0.01, 0);
+  blob.renderOrder = 1;
+  scene.add(blob);
 
   // couches de systèmes (remplies par systems.js)
   const layers = new Map();
@@ -253,6 +362,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
       hoverQueued = null;
     }
     controls.update();
+    sky.position.copy(camera.position);
     renderer.render(scene, camera);
   });
 
@@ -274,6 +384,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     },
     setGhost(on) {
       ghost = on;
+      line.visible = stop.visible = !on; // marquages au sol masqués en transparence (lisibilité des circuits)
       repaint();
     },
     setLayers(ids = []) {
