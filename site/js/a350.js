@@ -140,9 +140,9 @@ export function fuselageSection(u) {
     // nez : crête haute jusqu'au pare-brise puis plongeante, dessous plus tendu, pointe à ~1/3 de hauteur
     const k = Math.max(0, u / 7.6);
     const tip = -0.75;
-    const top = tip + (R_H - tip) * Math.sqrt(1 - (1 - k) ** 3.3);
+    const top = tip + (R_H - tip) * Math.sqrt(1 - (1 - k) ** 2.3);
     const bot = tip - (R_H + tip) * Math.sqrt(1 - (1 - k) ** 1.9);
-    const w = R_W * Math.sqrt(1 - (1 - k) ** 1.35);
+    const w = R_W * Math.sqrt(1 - (1 - k) ** 1.25);
     return { w, h: (top - bot) / 2, cy: (top + bot) / 2 };
   }
   if (u <= 45.5) return { w: R_W, h: R_H, cy: 0 };
