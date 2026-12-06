@@ -5,6 +5,7 @@ import { COMPONENTS, ATA } from "../data/components.js";
 import { KIND_LABELS } from "./components3d.js";
 import { SUBJECTS } from "../data/index.js";
 import { PART_INFO } from "../data/parts.js";
+import { createRunway } from "./runway.js";
 
 const $ = (s) => document.querySelector(s);
 const canvas = $("#view");
@@ -43,6 +44,7 @@ const viewer = createViewer(canvas, {
 });
 buildSystems(viewer);
 buildOverlays(viewer);
+const runway = createRunway(viewer, $("#hud"));
 $("#loading").classList.add("done");
 
 const allParts = viewer.partIds();
@@ -209,6 +211,7 @@ const relatedHtml = (list, exclude) => {
 };
 
 const reset = () => {
+  runway.exit();
   viewer.setLoop(null);
   viewer.select([]);
   focusComponent(null);
@@ -239,15 +242,17 @@ const showTopic = (t) => {
   reset();
   const compLayers = (t.components ?? []).map((id) => COMP_OBJECTS.get(id)?.data.layer).filter(Boolean);
   const tl = [...(t.layers ?? []).map((l) => l.split(":")[0]), ...compLayers].filter((v, i, a) => a.indexOf(v) === i);
-  setLayers([...tl, ...(t.overlays ?? [])]);
-  setGhost(!!t.ghost || tl.length > 0);
-  focusComponent(t.components ?? []);
+  // scénario de piste : avion opaque, sans couches ni halos (on regarde la trajectoire)
+  setLayers(t.scene ? [] : [...tl, ...(t.overlays ?? [])]);
+  setGhost(!t.scene && (!!t.ghost || tl.length > 0));
+  focusComponent(t.scene ? [] : t.components ?? []);
   viewer.select(t.partIds);
   renderControls(t.controls ?? []);
   const base = { slats: 0, flaps: 0, gear: 1, speedbrake: 0, spoilers: 0, aileron: 0, elevator: 0, rudder: 0, ths: 0, reverser: 0, fan: 0.35 };
   viewer.animateTo({ ...base, ...(t.anim ?? {}) });
   if (t.loop) setTimeout(() => viewer.setLoop(LOOPS[t.loop]), 1650);
-  if (t.view) viewer.setView(t.view);
+  if (t.scene) runway.enter(t.scene);
+  else if (t.view) viewer.setView(t.view);
   else if (t.partIds.length) viewer.frameParts(t.partIds);
   const list = t.chapter.topics;
   const i = list.indexOf(t);
@@ -448,7 +453,7 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".search")) results.hidden = true;
 });
 
-window.__app = { viewer, topics, byPart, SUBJECTS, COMPONENTS };
+window.__app = { runway, viewer, topics, byPart, SUBJECTS, COMPONENTS };
 const lt = $("#layers-toggle");
 lt.addEventListener("click", () => {
   const on = !layersEl.classList.contains("open");

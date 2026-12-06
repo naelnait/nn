@@ -7,7 +7,7 @@ const HL = new THREE.Color(0x4cc2ff);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function createViewer(canvas, { onPick, onHover } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -25,6 +25,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
+    depthTest: false,
     fog: false,
     uniforms: { sun: { value: SUN_DIR }, zen: { value: new THREE.Color(0x0b1526) }, hor: { value: HORIZON }, glow: { value: new THREE.Color(0xc9a27a) } },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -89,10 +90,15 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
 
   // modèle (recentré sur le milieu du fuselage)
   const model = buildA350();
+  // rig : pivot au contact de l'essieu arrière du train principal (rotation au décollage, arrondi)
+  const PIVOT = new THREE.Vector3(-2.2, DIM.ground, 0);
+  const rig = new THREE.Group();
+  rig.position.copy(PIVOT);
   const world = new THREE.Group();
-  world.position.x = DIM.length / 2;
+  world.position.set(DIM.length / 2 - PIVOT.x, -PIVOT.y, 0);
   world.add(model.root);
-  scene.add(world);
+  rig.add(world);
+  scene.add(rig);
   sun.target.position.set(0, 0, 0);
 
   // sol : aire de stationnement en dalles de béton, ligne axiale jaune, ombre de contact
@@ -137,19 +143,21 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = DIM.ground;
   ground.receiveShadow = true;
-  scene.add(ground);
+  const apronGroup = new THREE.Group();
+  scene.add(apronGroup);
+  apronGroup.add(ground);
   // marquages : axe de roulage jaune (sous le train avant) et barre d'arrêt
   const paint = new THREE.MeshStandardMaterial({ color: 0xd8a422, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
   const line = new THREE.Mesh(new THREE.PlaneGeometry(240, 0.3), paint);
   line.rotation.x = -Math.PI / 2;
   line.position.set(-20, DIM.ground + 0.005, 0);
   line.receiveShadow = true;
-  scene.add(line);
+  apronGroup.add(line);
   const stop = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 6), paint);
   stop.rotation.x = -Math.PI / 2;
   stop.position.set(DIM.length / 2 - 4.2, DIM.ground + 0.006, 0);
   stop.receiveShadow = true;
-  scene.add(stop);
+  apronGroup.add(stop);
   // ombre de contact douce sous le fuselage
   const ao = (() => {
     const c = document.createElement("canvas");
@@ -166,7 +174,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   blob.rotation.x = -Math.PI / 2;
   blob.position.set(0, DIM.ground + 0.01, 0);
   blob.renderOrder = 1;
-  scene.add(blob);
+  apronGroup.add(blob);
 
   // couches de systèmes (remplies par systems.js)
   const layers = new Map();
@@ -363,10 +371,43 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     }
     controls.update();
     sky.position.copy(camera.position);
+    // ombres : la caméra d'ombre suit l'avion
+    sun.target.position.copy(rig.position);
+    sun.position.copy(rig.position).addScaledVector(SUN_DIR, 80);
     renderer.render(scene, camera);
   });
 
+  // environnements : aire de stationnement (défaut) ou grand décor de piste
+  const ENV = {
+    apron: { fogFar: 520, far: 900, sky: 1 },
+    runway: { fogFar: 16000, far: 20000, sky: 36 },
+  };
+  let envName = "apron";
+  const setEnvironment = (name) => {
+    const e = ENV[name] ?? ENV.apron;
+    envName = name;
+    apronGroup.visible = name === "apron";
+    scene.fog.far = e.fogFar;
+    scene.fog.near = name === "apron" ? 160 : 3000;
+    camera.far = e.far;
+    camera.updateProjectionMatrix();
+    sky.scale.setScalar(e.sky);
+    controls.maxDistance = name === "apron" ? 220 : 12000;
+  };
+  const resetRig = () => {
+    rig.position.copy(PIVOT);
+    rig.rotation.set(0, 0, 0);
+  };
+
   return {
+    rig,
+    PIVOT,
+    resetRig,
+    setEnvironment,
+    get environment() {
+      return envName;
+    },
+    flyTo,
     model,
     camera,
     controls,

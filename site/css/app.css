@@ -147,3 +147,10 @@ details.q p{margin:7px 0 2px}
   .chip{white-space:nowrap}
 }
 .tag.comp{border-style:dashed}
+
+/* bandeau de scénario (piste) */
+.hud{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:6;pointer-events:none;background:rgba(10,14,20,.82);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 14px;text-align:center;max-width:min(92%,560px);backdrop-filter:blur(6px)}
+.hud b{display:block;font-size:14px;font-weight:600;color:#fff}
+.hud span{display:block;margin-top:2px;font:12px var(--mono);color:#a9b6c6}
+@media (max-width:900px){.hud{bottom:auto;top:52px;padding:6px 10px}.hud b{font-size:12.5px}.hud span{font-size:11px}}
+.rwy-fig{margin:12px 0}.rwy-fig svg{width:100%;height:auto;display:block}.rwy-fig figcaption{font-size:12px;color:var(--muted);margin-top:4px}
