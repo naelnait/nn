@@ -1,0 +1,11 @@
+{
+  "name": "a350-atpl-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "offline": "node build-offline.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
