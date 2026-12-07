@@ -95,14 +95,14 @@ $("#toggle-nav").addEventListener("click", () => toggleNav(!nav.classList.contai
 
 // ------------------------------------------------------------ barre d'outils
 const VIEW_LABELS = LANG === "fr"
-  ? { overview: "Ensemble", front: "Avant", side: "Profil", top: "Dessus", below: "Dessous", wing: "Aile", engine: "Moteur", tail: "Empennage", gear: "Train", cockpit: "Poste" }
-  : { overview: "Overview", front: "Front", side: "Side", top: "Top", below: "Below", wing: "Wing", engine: "Engine", tail: "Tail", gear: "Gear", cockpit: "Flight deck" };
+  ? { overview: "Ensemble", front: "Avant", side: "Profil", top: "Dessus", below: "Dessous", wing: "Aile", engine: "Moteur", tail: "Empennage", gear: "Train", cockpit: "Nez" }
+  : { overview: "Overview", front: "Front", side: "Side", top: "Top", below: "Below", wing: "Wing", engine: "Engine", tail: "Tail", gear: "Gear", cockpit: "Nose" };
 let ghostOn = false;
 const toolbar = $("#toolbar");
 toolbar.innerHTML =
   Object.entries(VIEW_LABELS)
     .map(([k, v]) => `<button class="chip" data-view="${k}">${v}</button>`)
-    .join("") + `<button class="chip" id="ghost" aria-pressed="false">${T("Transparence", "X-ray")}</button>`;
+    .join("") + `<button class="chip" id="ghost" aria-pressed="false">${T("Transparence", "X-ray")}</button><a class="chip ck-chip" href="#/poste">✈ ${T("Entrer dans le poste de pilotage", "Enter the flight deck")}</a>`;
 toolbar.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -236,6 +236,7 @@ const showHome = () => {
   `<h1>Airbus A350-900 · ATPL course in 3D</h1>
   <p>An A350-900 modelled to its real dimensions (length 66.8 m, span 64.75 m, height 17.05 m) and linked to the EASA ATPL theory syllabus. Choose a <strong>subject</strong>, then a <strong>chapter</strong> on the left: each topic highlights the parts concerned on the aircraft, animates them and shows the course.</p>
   <p>Click any part of the aircraft to see every topic that refers to it, across all subjects: a flap leads to AGK (how it works), to POF (high-lift devices), to Performance (takeoff configurations)…</p>`)}
+  <a class="ck-cta" href="#/poste"><b>✈ ${T("Poste de pilotage en 3D", "3D flight deck")}</b><span>${T("PFD, ND, ECAM et FCU animés par un modèle de vol, avec pannes et légendes : idéal pour l'instrumentation.", "PFD, ND, ECAM and FCU driven by a flight model, with failures and call-outs: ideal for instrumentation.")}</span></a>
   <div class="home-grid">${SUBJECTS.map((s) => `<a href="${s.chapters[0]?.topics[0]?.href ?? "#/"}"><b>${s.code}</b>${s.name}</a>`).join("")}</div>
   ${T(`<div class="box"><span class="t">Commandes</span><ul>
   <li>Glisser : tourner · molette ou pincement : zoom · clic droit ou deux doigts : déplacer.</li>
@@ -487,6 +488,12 @@ document.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (b && b.dataset.lang !== LANG) setLang(b.dataset.lang);
   });
+  const ckBtn = document.createElement("a");
+  ckBtn.className = "ck-top";
+  ckBtn.href = "#/poste";
+  ckBtn.innerHTML = `✈ <span>${T("Poste de pilotage", "Flight deck")}</span>`;
+  ckBtn.title = T("Poste de pilotage en 3D", "3D flight deck");
+  $(".top").insertBefore(ckBtn, $(".search"));
   $(".top").appendChild(box);
   $("#toggle-nav").setAttribute("aria-label", T("Matières", "Subjects"));
   $("#search").placeholder = T("Rechercher un sujet, une pièce…", "Search a topic, a part…");

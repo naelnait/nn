@@ -183,3 +183,15 @@ details.q p{margin:7px 0 2px}
 .du-zoom-in{position:relative;max-width:100%;max-height:100%}
 .du-zoom canvas{display:block;max-width:min(100%,calc(100dvh - 120px));max-height:calc(100dvh - 120px);width:auto;height:auto;border:1px solid var(--line2);border-radius:6px;background:#000}
 .du-zoom .chip{position:absolute;top:8px;right:8px}
+.ck-top{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:var(--accent);color:#06131f;font-weight:600;font-size:13px;white-space:nowrap}
+.ck-top:hover{text-decoration:none;background:var(--accent2)}
+@media (max-width:640px){.ck-top span{display:none}.ck-top{padding:6px 10px;font-size:15px}}
+.chip.ck-chip{background:#4cc2ff33;border-color:var(--accent);color:var(--strong);font-weight:600}
+.chip.ck-chip:hover{text-decoration:none;background:#4cc2ff55}
+.ck-cta{display:block;margin:14px 0;padding:14px 16px;border:1px solid var(--accent);border-radius:12px;background:#4cc2ff18;color:var(--text)}
+.ck-cta:hover{text-decoration:none;background:#4cc2ff28}
+.ck-cta b{display:block;color:var(--strong);font-size:16px;margin-bottom:4px}
+.ck-cta span{font-size:13px}
+.ck-exit{position:absolute;top:12px;left:12px;z-index:3;display:none}
+.stage.cockpit-mode .ck-exit{display:inline-flex}
+.ck-exit:hover{text-decoration:none}

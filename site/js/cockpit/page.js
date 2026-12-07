@@ -197,6 +197,13 @@ export function mountCockpit({ stage, panel, viewer, crumbs, tip }) {
       const key = DU_OF[id] ?? id;
       current = DISPLAYS[key] ? key : null;
       stage.classList.add("cockpit-mode");
+      if (!stage.querySelector(".ck-exit")) {
+        const ex = document.createElement("a");
+        ex.className = "chip ck-exit";
+        ex.href = "#/";
+        ex.textContent = T("‹ Retour à l'avion", "‹ Back to the aircraft");
+        stage.appendChild(ex);
+      }
       viewer.pause?.(true);
       ck.start();
       if (current) {
