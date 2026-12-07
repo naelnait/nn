@@ -335,7 +335,9 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   };
   let last = performance.now();
   const tickers = [];
+  let paused = false;
   renderer.setAnimationLoop(() => {
+    if (paused) return;
     const now = performance.now();
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
@@ -400,6 +402,11 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   };
 
   return {
+    pause(on) {
+      paused = !!on;
+      canvas.style.visibility = on ? "hidden" : "";
+      if (!on) last = performance.now();
+    },
     rig,
     PIVOT,
     resetRig,

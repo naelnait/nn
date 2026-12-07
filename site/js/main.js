@@ -7,6 +7,8 @@ import { KIND_LABELS } from "./components3d.js";
 import { SUBJECTS } from "../data/index.js";
 import { PART_INFO } from "../data/parts.js";
 import { createRunway } from "./runway.js";
+import { mountCockpit } from "./cockpit/page.js";
+import { TOPIC_DISPLAY } from "./cockpit/notes.js";
 
 const $ = (s) => document.querySelector(s);
 const canvas = $("#view");
@@ -73,7 +75,7 @@ const partInfo = (id) => {
 
 // ------------------------------------------------------------ navigation latérale
 const nav = $("#nav");
-nav.innerHTML = `<a class="nav-cat" href="#/catalogue"><b>ATA</b>${T("Équipements par système", "Equipment by system")}</a>` + SUBJECTS.map(
+nav.innerHTML = `<a class="nav-cat" href="#/catalogue"><b>ATA</b>${T("Équipements par système", "Equipment by system")}</a><a class="nav-cat" href="#/poste"><b>3D</b>${T("Poste de pilotage", "Flight deck")}</a>` + SUBJECTS.map(
   (s) => `<div class="subj" data-s="${s.id}">
   <button type="button"><span class="code">${s.code}</span><span class="name">${s.name}</span><span class="count">${s.chapters.reduce((n, c) => n + c.topics.length, 0)}</span></button>
   <div class="chapters">${s.chapters
@@ -281,6 +283,7 @@ const showTopic = (t) => {
   ${t.partIds.length ? `<div class="tags">${[...new Set(t.partIds.map((id) => groupLabel(id)))].map(([id, label]) => `<a class="tag" href="#/piece/${id}">${label}</a>`).join("")}</div>` : ""}
   ${(t.components ?? []).length ? `<div class="tags">${t.components.map((id) => COMP_OBJECTS.get(id)).filter(Boolean).map((c) => `<a class="tag comp" href="#/composant/${c.data.id}">${c.data.name}</a>`).join("")}</div>` : ""}
   ${t.html}
+  ${t.subject.id === "instruments" ? `<div class="box"><span class="t">${T("Poste de pilotage", "Flight deck")}</span><p style="margin:0">${T("Voir ces informations sur les écrans d'un poste de pilotage en 3D, alimentés par un modèle de vol :", "See this information on the displays of a 3D flight deck driven by a flight model:")} <a href="#/poste/${TOPIC_DISPLAY[t.id] ?? "pfd"}">${T("ouvrir le poste", "open the flight deck")} ›</a></p></div>` : ""}
   ${relatedHtml([...shared], t)}
   <div class="nextprev">${prev ? `<a href="${prev.href}"><small>‹ ${T("Précédent", "Previous")}</small>${prev.title}</a>` : "<span></span>"}${next ? `<a class="n" href="${next.href}"><small>${T("Suivant", "Next")} ›</small>${next.title}</a>` : ""}</div>`;
   panel.parentElement.scrollTop = 0;
@@ -418,6 +421,8 @@ const markNav = (t) => {
 const route = () => {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
   const [a, b, c] = h.split("/");
+  if (a === "poste") return cockpit.show(b);
+  cockpit.hide();
   if (a === "piece" && b) return showPart(b);
   if (a === "systeme" && b) return showSystem(b);
   if (a === "composant" && b) return showComponent(b);
@@ -430,6 +435,7 @@ const route = () => {
   }
   showHome();
 };
+const cockpit = mountCockpit({ stage: $(".stage"), panel, viewer, crumbs, tip });
 addEventListener("hashchange", route);
 route();
 
