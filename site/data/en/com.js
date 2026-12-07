@@ -74,6 +74,58 @@ ${quiz(
 ${quiz(
   q("While taxiing, the ATIS changes from \"Kilo\" to \"Lima\". What do you do?", "Listen to the new information (runway change, QNH…) and take it into account; confirm it to the controller if asked."),
 )}` },
+      { id: "vfr", title: "VFR phraseology, aerodrome circuit and special VFR", parts: ["cockpit"], components: ["vhf-ant", "xpdr-ant"], layers: ["sondes"], view: "overview",
+        keywords: "VFR circuit downwind base final number two touch and go go-around low approach orbit entry point special VFR 1500 m 140 kt 7000",
+        html: `<p>A VFR flight in controlled airspace follows the same logic as IFR: a complete first contact, readback of safety items, then reports at the requested points.</p>
+<h2>First contact of a VFR flight</h2><p>Usual order: station called, call sign, aircraft type, departure and destination, position, altitude, intentions, ATIS information received. Example: "Lyon Approach, F-GKXY, DR400, from Valence to Lyon Bron, overhead VOR VLC, 3000 ft QNH, information Delta, request transit through the CTR."</p>
+<h2>Aerodrome circuit</h2>
+<div class="tw"><table><thead><tr><th>Position</th><th>Typical report</th></tr></thead><tbody>
+<tr><td>Downwind</td><td>"F-XY, downwind runway 27, full stop" (or "touch and go")</td></tr>
+<tr><td>Base leg</td><td>"F-XY, base" (if requested)</td></tr>
+<tr><td>Final</td><td>"F-XY, final"; "long final" beyond about 4 NM</td></tr></tbody></table></div>
+<ul><li>Sequencing: "number two, follow the Cessna on short final"; the pilot must report the traffic in sight.</li>
+<li>Holding or spacing instructions: "orbit right", "extend downwind", "make short approach".</li>
+<li>Landing types: <strong>full stop</strong>, <strong>touch and go</strong>, <strong>low approach</strong> / <strong>low pass</strong> (low pass without touching down), <strong>stop and go</strong>.</li>
+<li>Wake turbulence warning: "caution wake turbulence"; it is not an instruction but must be taken into account.</li></ul>
+<h2>Entry points and transit</h2><p>CTRs publish <strong>VFR reporting points</strong> (letters or geographic names). ATC asks "report N", "report leaving the CTR". A transit clearance often sets a maximum altitude: "not above 2000 ft".</p>
+<h2>Special VFR (SERA.5010)</h2><p>A clearance allowing a VFR flight in a CTR when the zone's VMC are not met. Main conditions, to be checked in the current rules:</p>
+<ul><li>clear of cloud and with the surface in sight;</li><li>flight visibility of at least <strong>1,500 m</strong> (800 m for helicopters);</li><li>indicated airspeed of <strong>140 kt</strong> or less;</li><li>for take-off or landing, ground visibility of at least 1,500 m (or RVR);</li><li>issued by ATC only, at the pilot's request, and by day unless the authority permits otherwise.</li></ul>
+<p>Transponder: in Europe the conventional VFR code is <strong>7000</strong> unless instructed otherwise; mode C on.</p>
+${exam(`<ul><li>Special VFR: 1,500 m, clear of cloud, surface in sight, 140 kt max, ATC clearance.</li><li>"Number two" means following the designated aircraft: report the traffic in sight.</li><li>VFR code in Europe: 7000.</li></ul>`)}
+${quiz(
+  q("The tower says \"number two, follow the A320 on final, caution wake turbulence\". What do you reply?", "\"Number two, traffic in sight, F-XY\" (or \"looking out\" if the traffic is not in sight); then adapt the path to stay above and behind its flight path."),
+  q("Difference between touch and go and low approach?", "Touch and go: the wheels touch the runway then the aircraft takes off again without stopping. Low approach: a low pass over the runway without touching it."),
+  q("Can you request special VFR with a visibility of 1,000 m?", "Not in an aeroplane: at least 1,500 m flight visibility is required (800 m for a helicopter)."),
+)}` },
+      { id: "radar", title: "Radar phraseology, transponder and TCAS", components: ["xpdr-ant", "vhf-ant", "fms"], layers: ["sondes"], view: "cockpit",
+        keywords: "radar contact identified squawk ident mode C check altimeter vectors resume own navigation expedite when ready stop climb TCAS RA clear of conflict speed",
+        html: `<h2>Identification and transponder</h2>
+<div class="tw"><table><tbody>
+<tr><td><strong>SQUAWK (code)</strong></td><td>Set this code.</td></tr>
+<tr><td><strong>SQUAWK IDENT</strong></td><td>Press IDENT (special identification pulse).</td></tr>
+<tr><td><strong>RESET SQUAWK</strong></td><td>Reselect the assigned code.</td></tr>
+<tr><td><strong>SQUAWK STANDBY</strong></td><td>Set the transponder to standby.</td></tr>
+<tr><td><strong>RADAR CONTACT / IDENTIFIED</strong></td><td>The aircraft is identified; the surveillance service starts. It is not a clearance.</td></tr>
+<tr><td><strong>CHECK ALTIMETER SETTING AND CONFIRM LEVEL</strong></td><td>The transmitted altitude (mode C/S) differs from the reported one beyond the tolerance (often ±300 ft).</td></tr>
+<tr><td><strong>RADAR SERVICE TERMINATED</strong></td><td>End of the surveillance service (often followed by a frequency change).</td></tr></tbody></table></div>
+<p>Special codes: <strong>7500</strong> unlawful interference, <strong>7600</strong> communication failure, <strong>7700</strong> distress or urgency. The pilot sets 7500 only if they judge it necessary; if ATC asks for confirmation, leaving the code unchanged confirms the situation.</p>
+<h2>Vectoring</h2><ul><li>"Turn left heading 270": the direction of turn is imposed; "fly heading 270" leaves the choice of the shorter way.</li>
+<li>"Continue present heading", "report heading", "turn left 30 degrees" (no absolute heading, for example after a compass failure).</li>
+<li>The controller gives the purpose of the vectoring ("vectoring for ILS approach runway 27", "due traffic").</li>
+<li>"Resume own navigation, direct X": end of vectoring, the pilot resumes their own navigation.</li></ul>
+<h2>Levels and speeds</h2><ul><li>"Climb FL240", "descend to altitude 4000 ft QNH 1008"; the setting always comes with an altitude below the transition level.</li>
+<li>"When ready": level change at the pilot's discretion; the pilot reports starting it ("leaving FL350").</li>
+<li>"Expedite climb": maximum practicable rate; "climb at 2000 ft per minute or greater"; "stop climb at FL200" (read back).</li>
+<li>Speed: "reduce speed to 210 kt", "maintain 250 kt or greater", "no ATC speed restrictions" (back to normal speeds, 250 kt limit below FL100 unless stated otherwise).</li></ul>
+<h2>TCAS RA</h2><ol><li>The pilot follows the RA and reports it as soon as possible: "<strong>TCAS RA</strong>"; ATC stops giving instructions to that aircraft.</li>
+<li>If ATC gives a contrary instruction: "<strong>Unable, TCAS RA</strong>".</li>
+<li>End of the conflict: "<strong>Clear of conflict, returning to</strong> (clearance)" then "clear of conflict, (clearance) resumed".</li></ol>
+${exam(`<ul><li>Radar contact ≠ clearance.</li><li>"Turn left heading" imposes the direction; "fly heading" does not.</li><li>TCAS RA: follow the RA, report it; ATC is no longer responsible for separation of that aircraft until "clear of conflict".</li></ul>`)}
+${quiz(
+  q("ATC says \"radar contact\". Can you climb to the level filed in the flight plan?", "No: radar contact is not a clearance. A level instruction is needed."),
+  q("\"Climb FL280, when ready\". What do you do?", "You choose when to start the climb and you report it (\"leaving FL240 for FL280\")."),
+  q("During a \"descend\" RA, ATC asks you to climb. Your reply?", "Follow the RA and reply \"Unable, TCAS RA\"."),
+)}` },
     ] },
     { id: "radio", title: "Means of communication", topics: [
       { id: "vhf", title: "VHF, HF, SELCAL and SATCOM", components: ["vhf-ant", "hf", "satcom"], layers: ["sondes"], view: "side",
@@ -139,6 +191,31 @@ ${exam(`<ul><li>7600; VMC → land at the nearest suitable aerodrome; IMC → 7 
 ${quiz(
   q("In flight, the tower shows you a flashing green light. Meaning?", "Return for landing (the landing clearance will be a steady green)."),
   q("Radio failure in IMC under radar vectors, assigned level reached. How long do you hold it?", "7 minutes (after setting 7600 or reaching the level, whichever is later), then follow the flight plan."),
+)}` },
+      { id: "interception", title: "Interception of civil aircraft and unlawful interference", components: ["xpdr-ant", "vhf-ant"], layers: ["sondes", "feux"], view: "overview",
+        keywords: "interception 121.5 243 7700 7500 rock wings signals FOLLOW DESCEND YOU LAND PROCEED CANNOT AM LOST HIJACK SERA.11015",
+        html: `<p>A civil aircraft may be intercepted by a military aircraft (unauthorised entry, no radio contact, identification). The signals and phrases are standardised (ICAO Annex 2, SERA.11015) and every pilot must know them.</p>
+<h2>Actions of the intercepted aircraft</h2><ol><li>Immediately follow the interceptor's instructions (visual or radio).</li><li>Notify the ATS unit if possible.</li><li>Try to contact the interceptor on <strong>121.5 MHz</strong> (and 243 MHz if equipped), giving identity and nature of the flight.</li><li>Set <strong>7700</strong> on the transponder unless instructed otherwise by ATS.</li></ol>
+<p>If a radio instruction from another source conflicts with the interceptor's, the intercepted aircraft follows the interceptor and requests clarification.</p>
+<h2>Interceptor signals</h2><div class="tw"><table><thead><tr><th>Signal</th><th>Meaning</th><th>Intercepted aircraft response</th></tr></thead><tbody>
+<tr><td>Rocking wings ahead and normally to the left of the intercepted aircraft (at night, lights flashing at irregular intervals), then slow level turn</td><td>You have been intercepted, follow me</td><td>Rock wings (at night, navigation lights flashing at irregular intervals) and follow</td></tr>
+<tr><td>Abrupt climbing breakaway of 90° or more, without crossing the intercepted aircraft's path</td><td>You may proceed</td><td>Rock wings</td></tr>
+<tr><td>Gear down (if possible), landing lights on, overflying the runway</td><td>Land at this aerodrome</td><td>Lower the gear, landing lights on, follow and land if the runway is considered safe</td></tr></tbody></table></div>
+<h2>Intercepted aircraft signals</h2><ul><li>Raising the gear while passing over the runway between 1,000 and 2,000 ft, then circling the runway: <strong>the designated aerodrome is inadequate</strong>.</li><li>Switching all lights on and off at regular intervals: <strong>cannot comply</strong>.</li><li>Irregular flashing of all available lights: <strong>in distress</strong>.</li></ul>
+<h2>Radio phrases</h2><div class="tw"><table><thead><tr><th>Interceptor</th><th>Meaning</th><th>Intercepted</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>CALL SIGN</td><td>What is your call sign?</td><td>CALL SIGN (call sign)</td><td>My call sign is…</td></tr>
+<tr><td>FOLLOW</td><td>Follow me</td><td>WILCO</td><td>Understood, will comply</td></tr>
+<tr><td>DESCEND</td><td>Descend for landing</td><td>CAN NOT</td><td>Unable to comply</td></tr>
+<tr><td>YOU LAND</td><td>Land at this aerodrome</td><td>REPEAT</td><td>Repeat your instruction</td></tr>
+<tr><td>PROCEED</td><td>You may proceed</td><td>AM LOST</td><td>Position unknown</td></tr>
+<tr><td></td><td></td><td>MAYDAY / HIJACK</td><td>I am in distress / I have been hijacked</td></tr>
+<tr><td></td><td></td><td>LAND (place) / DESCEND</td><td>I request to land at… / I require descent</td></tr></tbody></table></div>
+<h2>Unlawful interference</h2><p>Transponder <strong>7500</strong> if the situation allows; the pilot tries to inform ATC (position, level, nature of the event) and to continue to the nearest suitable aerodrome or the one the situation dictates. ATC may ask "confirm squawk 7500"; not replying or keeping the code confirms the situation.</p>
+${exam(`<ul><li>Intercepted: follow, 121.5 MHz, 7700, notify ATS.</li><li>Gear raised over the runway + circling: aerodrome inadequate.</li><li>Lights on/off at regular intervals: cannot comply; irregular flashing: distress.</li></ul>`)}
+${quiz(
+  q("A fighter positions ahead of you on the left and rocks its wings. What do you do?", "Rock your wings to acknowledge and follow the interceptor; call on 121.5 MHz; set 7700 unless instructed otherwise; notify ATS."),
+  q("What does an abrupt climbing breakaway by the interceptor, without crossing your path, mean?", "You may proceed with your flight."),
+  q("How do you tell the interceptor that the designated aerodrome is inadequate?", "Raise the gear while passing over the runway between 1,000 and 2,000 ft, then keep circling the runway."),
 )}` },
     ] },
   ],

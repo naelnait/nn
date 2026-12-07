@@ -74,6 +74,58 @@ ${quiz(
 ${quiz(
   q("Pendant le roulage, l'ATIS passe de « Kilo » à « Lima ». Que faire ?", "Écouter la nouvelle information (changement de piste, de QNH…) et en tenir compte ; l'annoncer au contrôleur si demandé."),
 )}` },
+      { id: "vfr", title: "Phraséologie VFR, circuit d'aérodrome et VFR spécial", parts: ["cockpit"], components: ["vhf-ant", "xpdr-ant"], layers: ["sondes"], view: "overview",
+        keywords: "VFR circuit vent arrière base finale numéro deux touch and go remise des gaz basse hauteur orbit point d'entrée VFR spécial 1500 m 140 kt 7000",
+        html: `<p>Un vol VFR en espace contrôlé suit la même logique que l'IFR : premier contact complet, collationnement des éléments de sécurité, puis comptes rendus aux points demandés.</p>
+<h2>Premier contact d'un VFR</h2><p>Ordre usuel : station appelée, indicatif, type d'avion, provenance et destination, position, altitude, intentions, information ATIS reçue. Exemple : « Lyon Approach, F-GKXY, DR400, from Valence to Lyon Bron, overhead VOR VLC, 3000 ft QNH, information Delta, request transit through the CTR. »</p>
+<h2>Circuit d'aérodrome</h2>
+<div class="tw"><table><thead><tr><th>Position</th><th>Compte rendu typique</th></tr></thead><tbody>
+<tr><td>Vent arrière</td><td>« F-XY, downwind runway 27, full stop » (ou « touch and go »)</td></tr>
+<tr><td>Étape de base</td><td>« F-XY, base » (si demandé)</td></tr>
+<tr><td>Finale</td><td>« F-XY, final » ; « long final » au-delà d'environ 4 NM</td></tr></tbody></table></div>
+<ul><li>Séquencement : « number two, follow the Cessna on short final » ; le pilote doit annoncer qu'il a le trafic en vue.</li>
+<li>Instructions d'attente ou d'espacement : « orbit right », « extend downwind », « make short approach ».</li>
+<li>Types d'atterrissage : <strong>full stop</strong> (complet), <strong>touch and go</strong>, <strong>low approach</strong> / <strong>low pass</strong> (passage bas sans toucher), <strong>stop and go</strong>.</li>
+<li>Avertissement de turbulence de sillage : « caution wake turbulence » ; il n'est pas une instruction mais doit être pris en compte.</li></ul>
+<h2>Points d'entrée et transit</h2><p>Les CTR publient des <strong>points de compte rendu VFR</strong> (lettres ou noms géographiques). L'ATC demande « report N », « report leaving the CTR ». Une clairance de transit fixe souvent l'altitude maximale : « not above 2000 ft ».</p>
+<h2>VFR spécial (SERA.5010)</h2><p>Clairance qui permet un vol VFR dans une CTR quand les conditions VMC de la zone ne sont pas réunies. Conditions principales, à vérifier dans les règles en vigueur :</p>
+<ul><li>hors des nuages et en vue du sol ;</li><li>visibilité en vol d'au moins <strong>1 500 m</strong> (800 m pour les hélicoptères) ;</li><li>vitesse indiquée de <strong>140 kt</strong> au plus ;</li><li>pour décoller ou atterrir, visibilité au sol d'au moins 1 500 m (ou RVR) ;</li><li>délivrée par l'ATC uniquement, à la demande du pilote, et de jour sauf autorisation de l'autorité.</li></ul>
+<p>Transpondeur : en Europe, le code VFR conventionnel est <strong>7000</strong> hors indication contraire ; mode C activé.</p>
+${exam(`<ul><li>VFR spécial : 1 500 m, hors nuages, sol en vue, 140 kt max, clairance ATC.</li><li>« Number two » implique de suivre l'avion désigné : annoncer le trafic en vue.</li><li>Code VFR en Europe : 7000.</li></ul>`)}
+${quiz(
+  q("La tour vous dit « number two, follow the A320 on final, caution wake turbulence ». Que répondez-vous ?", "« Number two, traffic in sight, F-XY » (ou « looking out » si le trafic n'est pas en vue) ; puis adapter la trajectoire pour rester au-dessus et en arrière de sa trajectoire."),
+  q("Différence entre touch and go et low approach ?", "Touch and go : les roues touchent la piste puis on redécolle sans s'arrêter. Low approach : passage bas au-dessus de la piste sans la toucher."),
+  q("Peut-on demander un VFR spécial avec une visibilité de 1 000 m ?", "Non pour un avion : il faut au moins 1 500 m de visibilité en vol (800 m pour un hélicoptère)."),
+)}` },
+      { id: "radar", title: "Phraséologie radar, transpondeur et TCAS", components: ["xpdr-ant", "vhf-ant", "fms"], layers: ["sondes"], view: "cockpit",
+        keywords: "radar contact identified squawk ident mode C check altimeter guidage vectors resume own navigation expedite when ready stop climb TCAS RA clear of conflict vitesse",
+        html: `<h2>Identification et transpondeur</h2>
+<div class="tw"><table><tbody>
+<tr><td><strong>SQUAWK (code)</strong></td><td>Affichez ce code.</td></tr>
+<tr><td><strong>SQUAWK IDENT</strong></td><td>Appuyez sur IDENT (impulsion spéciale d'identification).</td></tr>
+<tr><td><strong>RESET SQUAWK</strong></td><td>Réafficher le code assigné.</td></tr>
+<tr><td><strong>SQUAWK STANDBY</strong></td><td>Passer le transpondeur en attente.</td></tr>
+<tr><td><strong>RADAR CONTACT / IDENTIFIED</strong></td><td>L'avion est identifié ; le service de surveillance commence. Ce n'est pas une clairance.</td></tr>
+<tr><td><strong>CHECK ALTIMETER SETTING AND CONFIRM LEVEL</strong></td><td>L'altitude transmise (mode C/S) diffère de celle annoncée au-delà de la tolérance (souvent ±300 ft).</td></tr>
+<tr><td><strong>RADAR SERVICE TERMINATED</strong></td><td>Fin du service de surveillance (souvent suivi d'un changement de fréquence).</td></tr></tbody></table></div>
+<p>Codes spéciaux : <strong>7500</strong> intervention illicite, <strong>7600</strong> panne de communications, <strong>7700</strong> détresse ou urgence. Le pilote n'affiche 7500 que s'il le juge nécessaire ; si l'ATC demande de confirmer, l'absence de changement confirme la situation.</p>
+<h2>Guidage</h2><ul><li>« Turn left heading 270 » : le sens du virage est imposé ; « fly heading 270 » laisse le choix du plus court.</li>
+<li>« Continue present heading », « report heading », « turn left 30 degrees » (sans cap absolu, en cas de panne de compas par exemple).</li>
+<li>Le contrôleur indique le but du guidage (« vectoring for ILS approach runway 27 », « due traffic »).</li>
+<li>« Resume own navigation, direct X » : fin du guidage, le pilote reprend sa navigation.</li></ul>
+<h2>Niveaux et vitesses</h2><ul><li>« Climb FL240 », « descend to altitude 4000 ft QNH 1008 » ; le calage accompagne toujours une altitude sous le niveau de transition.</li>
+<li>« When ready » : changement de niveau à la discrétion du pilote ; le pilote annonce le début (« leaving FL350 »).</li>
+<li>« Expedite climb » : taux maximal possible ; « climb at 2000 ft per minute or greater » ; « stop climb at FL200 » (collationner).</li>
+<li>Vitesse : « reduce speed to 210 kt », « maintain 250 kt or greater », « no ATC speed restrictions » (retour aux vitesses normales, limite de 250 kt sous FL100 hors indication contraire).</li></ul>
+<h2>TCAS RA</h2><ol><li>Le pilote suit le RA et l'annonce dès que possible : « <strong>TCAS RA</strong> » ; l'ATC cesse de donner des instructions à cet avion.</li>
+<li>Si l'ATC donne une instruction contraire : « <strong>Unable, TCAS RA</strong> ».</li>
+<li>Fin du conflit : « <strong>Clear of conflict, returning to</strong> (clairance) » puis « clear of conflict, (clairance) resumed ».</li></ol>
+${exam(`<ul><li>Radar contact ≠ clairance.</li><li>« Turn left heading » impose le sens ; « fly heading » non.</li><li>TCAS RA : suivre le RA, l'annoncer, l'ATC n'est plus responsable de la séparation pour cet avion jusqu'au « clear of conflict ».</li></ul>`)}
+${quiz(
+  q("L'ATC vous dit « radar contact ». Pouvez-vous monter au niveau demandé dans le plan de vol ?", "Non : radar contact n'est pas une clairance. Il faut une instruction de niveau."),
+  q("« Climb FL280, when ready ». Que faites-vous ?", "Vous choisissez le moment du début de montée et vous l'annoncez (« leaving FL240 for FL280 »)."),
+  q("En RA « descend », l'ATC demande de monter. Votre réponse ?", "Suivre le RA et répondre « Unable, TCAS RA »."),
+)}` },
     ] },
     { id: "radio", title: "Moyens de communication", topics: [
       { id: "vhf", title: "VHF, HF, SELCAL et SATCOM", components: ["vhf-ant", "hf", "satcom"], layers: ["sondes"], view: "side",
@@ -139,6 +191,31 @@ ${exam(`<ul><li>7600 ; VMC → atterrir au plus proche ; IMC → 7 min (radar) /
 ${quiz(
   q("En vol, la tour vous montre un feu vert clignotant. Signification ?", "Revenez pour atterrir (l'autorisation d'atterrir sera un vert fixe)."),
   q("Panne radio en IMC sous guidage radar, niveau assigné atteint. Combien de temps le maintenir ?", "7 minutes (après le passage en 7600 ou l'atteinte du niveau, le plus tardif), puis suivre le plan de vol."),
+)}` },
+      { id: "interception", title: "Interception d'aéronefs civils et intervention illicite", components: ["xpdr-ant", "vhf-ant"], layers: ["sondes", "feux"], view: "overview",
+        keywords: "interception 121,5 243 7700 7500 balancer les ailes signaux FOLLOW DESCEND YOU LAND PROCEED CANNOT AM LOST HIJACK SERA.11015",
+        html: `<p>Un aéronef civil peut être intercepté par un appareil militaire (pénétration non autorisée, absence de contact radio, identification). Les signaux et phrases sont normalisés (OACI Annexe 2, SERA.11015) et doivent être connus de tout pilote.</p>
+<h2>Actions de l'aéronef intercepté</h2><ol><li>Suivre immédiatement les instructions de l'intercepteur (visuelles ou radio).</li><li>Prévenir l'organisme ATS si possible.</li><li>Tenter le contact avec l'intercepteur sur <strong>121,5 MHz</strong> (et 243 MHz si équipé), en donnant l'identité et la nature du vol.</li><li>Afficher <strong>7700</strong> au transpondeur, sauf instruction contraire de l'ATS.</li></ol>
+<p>Si une instruction radio d'une autre source contredit celle de l'intercepteur, l'aéronef intercepté suit l'intercepteur et demande des éclaircissements.</p>
+<h2>Signaux de l'intercepteur</h2><div class="tw"><table><thead><tr><th>Signal</th><th>Sens</th><th>Réponse de l'intercepté</th></tr></thead><tbody>
+<tr><td>Balancement des ailes devant et normalement à gauche de l'intercepté (de nuit, feux clignotant irrégulièrement), puis virage lent en palier</td><td>Vous avez été intercepté, suivez-moi</td><td>Balancer les ailes (de nuit, feux de navigation clignotant irrégulièrement) et suivre</td></tr>
+<tr><td>Dégagement brusque en montée de 90° ou plus, sans couper la trajectoire de l'intercepté</td><td>Vous pouvez continuer</td><td>Balancer les ailes</td></tr>
+<tr><td>Train sorti (si possible), phares allumés, survol de la piste</td><td>Atterrissez sur cet aérodrome</td><td>Sortir le train, phares allumés, suivre et atterrir si la piste est jugée sûre</td></tr></tbody></table></div>
+<h2>Signaux de l'intercepté</h2><ul><li>Rentrer le train en survolant la piste entre 1 000 et 2 000 ft, puis tourner autour de la piste : <strong>l'aérodrome désigné ne convient pas</strong>.</li><li>Allumer et éteindre régulièrement tous les feux : <strong>impossible d'obéir</strong>.</li><li>Faire clignoter irrégulièrement tous les feux disponibles : <strong>en détresse</strong>.</li></ul>
+<h2>Phrases radio</h2><div class="tw"><table><thead><tr><th>Intercepteur</th><th>Sens</th><th>Intercepté</th><th>Sens</th></tr></thead><tbody>
+<tr><td>CALL SIGN</td><td>Quel est votre indicatif ?</td><td>CALL SIGN (indicatif)</td><td>Mon indicatif est…</td></tr>
+<tr><td>FOLLOW</td><td>Suivez-moi</td><td>WILCO</td><td>Compris, j'obéis</td></tr>
+<tr><td>DESCEND</td><td>Descendez pour atterrir</td><td>CAN NOT</td><td>Impossible d'obéir</td></tr>
+<tr><td>YOU LAND</td><td>Atterrissez sur cet aérodrome</td><td>REPEAT</td><td>Répétez</td></tr>
+<tr><td>PROCEED</td><td>Vous pouvez continuer</td><td>AM LOST</td><td>Position inconnue</td></tr>
+<tr><td></td><td></td><td>MAYDAY / HIJACK</td><td>Je suis en détresse / J'ai été détourné</td></tr>
+<tr><td></td><td></td><td>LAND (lieu) / DESCEND</td><td>Je demande à atterrir à… / Je demande à descendre</td></tr></tbody></table></div>
+<h2>Intervention illicite</h2><p>Transpondeur <strong>7500</strong> si la situation le permet ; le pilote essaie d'informer l'ATC (position, niveau, nature de l'événement) et de poursuivre vers l'aérodrome approprié le plus proche ou celui qu'impose la situation. L'ATC peut demander « confirm squawk 7500 » ; ne pas répondre ou garder le code confirme la situation.</p>
+${exam(`<ul><li>Intercepté : suivre, 121,5 MHz, 7700, prévenir l'ATS.</li><li>Train rentré au-dessus de la piste + tour de piste : aérodrome inadapté.</li><li>Feux allumés/éteints régulièrement : impossible d'obéir ; clignotement irrégulier : détresse.</li></ul>`)}
+${quiz(
+  q("Un chasseur se place devant vous à gauche et balance les ailes. Que faites-vous ?", "Balancer les ailes pour accuser réception et suivre l'intercepteur ; appeler sur 121,5 MHz ; afficher 7700 sauf instruction contraire ; prévenir l'ATS."),
+  q("Que signifie un dégagement brusque en montée de l'intercepteur, sans croiser votre trajectoire ?", "Vous pouvez poursuivre votre vol."),
+  q("Comment signaler à l'intercepteur que l'aérodrome désigné ne convient pas ?", "Rentrer le train en survolant la piste entre 1 000 et 2 000 ft, puis continuer à tourner autour de la piste."),
 )}` },
     ] },
   ],
