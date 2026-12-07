@@ -59,6 +59,8 @@ ${f("QDM = MH + RB     ;     QDR = QDM ± 180°     ;     QUJ = TH + RB")}
 <tr><td><strong>Quadrantal error</strong></td><td>Distortion of the field by the metal airframe; compensated at installation.</td></tr>
 <tr><td>Station interference</td><td>Mainly at night; protected range published.</td></tr>
 <tr><td>Bank error</td><td>In a turn the antenna is tilted: false bearing.</td></tr></tbody></table></div>
+<h2>VDF (VHF direction finding)</h2>
+<p>The ground station measures the direction from which the aircraft's VHF transmission arrives: the aircraft only needs its radio. The controller gives a QDM, QDR, QTE or QUJ; several stations give a fix. Accuracy classes: <strong>A</strong> ±2°, <strong>B</strong> ±5°, <strong>C</strong> ±10°, <strong>D</strong> worse than C. Line-of-sight range; useful for homing or for a lost pilot.</p>
 <p>Accuracy required for an NDB approach: ±5°. Wind is not compensated: inbound, the needle drifts if heading is held; drift must be corrected to hold a QDM.</p>
 ${a350(`<p>NDB procedures are now generally flown with FMS-computed guidance along the database path, the ADF needle (if fitted) serving as a cross-check.</p>`)}
 ${exam(`<ul><li>QDM = MH + RB; variation at the aircraft for the ADF, at the station for the VOR.</li><li>Night effect worst at dawn and dusk; coastal refraction at an acute angle.</li></ul>`)}

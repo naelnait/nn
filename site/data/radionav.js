@@ -59,6 +59,8 @@ ${f("QDM = Cm + RB     ;     QDR = QDM ± 180°     ;     QUJ = Cv + RB")}
 <tr><td><strong>Erreur quadrantale</strong></td><td>Déformation du champ par la cellule métallique ; compensée à l'installation.</td></tr>
 <tr><td>Interférences entre stations</td><td>Surtout la nuit ; portée protégée publiée.</td></tr>
 <tr><td>Erreur d'inclinaison</td><td>En virage, l'antenne est inclinée : relèvement faussé.</td></tr></tbody></table></div>
+<h2>VDF (radiogoniométrie VHF)</h2>
+<p>La station sol mesure la direction d'où vient l'émission VHF de l'avion : l'avion n'a besoin que de sa radio. Le contrôleur donne un QDM, QDR, QTE ou QUJ ; plusieurs stations permettent un point. Classes de précision : <strong>A</strong> ±2°, <strong>B</strong> ±5°, <strong>C</strong> ±10°, <strong>D</strong> moins bonne que C. Portée optique ; service utile en ralliement (homing) ou pour un pilote égaré.</p>
 <p>Précision exigée pour une approche NDB : ±5°. Le vent n'est pas compensé : en rapprochement, l'aiguille dérive si l'on garde le cap ; il faut corriger la dérive pour tenir un QDM.</p>
 ${a350(`<p>Les procédures NDB sont désormais généralement volées avec le guidage calculé par le FMS sur la trajectoire de la base de données, l'aiguille de l'ADF (si installé) servant de contrôle.</p>`)}
 ${exam(`<ul><li>QDM = Cm + RB ; déclinaison à l'avion pour l'ADF, à la station pour le VOR.</li><li>Effet de nuit maximal à l'aube et au crépuscule ; réfraction côtière à angle aigu.</li></ul>`)}
