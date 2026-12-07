@@ -15,6 +15,8 @@ export default {
 <tr><td><strong>Additional</strong></td><td>If the rest is not enough for: engine failure or depressurisation at the most critical point (ETOPS), isolated aerodrome, etc.</td></tr>
 <tr><td><strong>Extra / discretionary</strong></td><td>Commander's or operator's decision (weather, traffic, tankering)</td></tr></tbody></table></div>
 ${f("Block fuel = taxi + trip + contingency + alternate + final reserve + additional + extra")}
+<h2>Current regulatory framework</h2>
+<p>Since 30 October 2022 (Regulation (EU) 2021/1296), the operator's fuel policy has three levels: the <strong>basic fuel scheme</strong> (values above), the <strong>basic fuel scheme with variations</strong> (reduced contingency, en-route alternate, decision point, isolated aerodrome… subject to approval) and the <strong>individual fuel scheme</strong> (values derived from the operator's monitored fuel-consumption data, subject to approval and a fuel risk management system). Older course material describes the previous scheme, very close to the basic scheme.</p>
 <h2>Special cases</h2>
 <ul><li><strong>No alternate</strong>: alternate fuel replaced by 15 min holding at 1500 ft above destination (specific conditions: two separate runways, good weather).</li>
 <li><strong>Isolated aerodrome</strong>: instead of alternate fuel and final reserve, fuel for 2 h of normal cruise above the destination (final reserve included).</li>
@@ -91,6 +93,82 @@ ${exam(`<ul><li>PET = D·H/(O+H), moves into wind.</li><li>PSR: t = E·H/(O+H); 
 ${quiz(
   q("D = 1200 NM, O = 400 kt, H = 500 kt. Distance to PET?", "1200 × 500 / 900 ≈ <strong>667 NM</strong> from departure."),
   q("Safe endurance 5 h, O = 450 kt, H = 450 kt (no wind). Distance to PSR?", "t = 5 × 450 / 900 = 2.5 h; distance = <strong>1125 NM</strong>."),
+)}` },
+    ] },
+    { id: "navigation", title: "Navigation planning", topics: [
+      { id: "nav-vfr", title: "VFR navigation: airspace, routes and levels", view: "top",
+        keywords: "chart 1:500,000 Lambert airspace classes A B C D E F G P R D areas VFR semicircular rule 3000 ft ASFC odd levels +500 minimum heights 1000 ft 600 m 500 ft minimum grid altitude true track magnetic track variation isogonal plotter scale",
+        html: `<h2>Chart and route selection</h2>
+<ul><li>Aeronautical chart at <strong>1:500,000</strong> (Lambert conformal conic projection, WGS-84 coordinates): terrain, obstacles, airspace, restricted areas, radio aids, flight information frequencies.</li>
+<li>At 1:500,000, 1 cm on the chart = 5 km = 2.7 NM. On a meridian, <strong>1 minute of latitude = 1 NM</strong>: a measured distance can be read off it.</li>
+<li>Reporting points: clearly visible landmarks (motorways, railways, towns, lakes) or radio beacons, spaced well apart to limit workload.</li></ul>
+<h2>Airspace and areas</h2>
+<div class="tw"><table><thead><tr><th>Class</th><th>Flights allowed</th><th>Separation provided</th><th>Clearance</th></tr></thead><tbody>
+<tr><td>A</td><td>IFR only</td><td>All flights from each other</td><td>Yes</td></tr>
+<tr><td>B</td><td>IFR and VFR</td><td>All flights from each other</td><td>Yes</td></tr>
+<tr><td>C</td><td>IFR and VFR</td><td>IFR/IFR and IFR/VFR; traffic information VFR/VFR</td><td>Yes</td></tr>
+<tr><td>D</td><td>IFR and VFR</td><td>IFR/IFR; traffic information for the others</td><td>Yes</td></tr>
+<tr><td>E</td><td>IFR and VFR</td><td>IFR/IFR</td><td>IFR only</td></tr>
+<tr><td>F, G</td><td>IFR and VFR</td><td>No separation (advisory in F, information in G)</td><td>No</td></tr></tbody></table></div>
+<ul><li><strong>P</strong> (prohibited), <strong>R</strong> (restricted: access under conditions, often depending on activity hours) and <strong>D</strong> (danger: no clearance required, but hazardous activity) areas. Their identifier starts with the country's ICAO prefix (LF for France, ED for Germany). Many are activated by NOTAM: always check before flight.</li></ul>
+<h2>Heights and levels</h2>
+<ul><li>VFR minimum heights (except take-off and landing): <strong>1,000 ft</strong> above the highest obstacle within <strong>600 m</strong> over congested areas and gatherings; <strong>500 ft</strong> above ground or water elsewhere.</li>
+<li><strong>Minimum grid altitude</strong> (VFR chart): 1,000 ft above the highest terrain or obstacle in the quadrangle. Otherwise: highest obstacle in a corridor 5 NM either side of track + a 1,000 to 2,000 ft margin + altimeter corrections.</li>
+<li><strong>VFR semicircular rule</strong>, above 3,000 ft ASFC, based on <strong>magnetic track</strong> (not heading): 000 to 179°, odd levels + 500 (FL35, 55, 75…); 180 to 359°, even levels + 500 (FL45, 65, 85…).</li></ul>
+<h2>True, magnetic and compass</h2>
+${f(`TR(M) = TR(T) − variation   ·   HDG(M) = HDG(T) − variation   ·   HDG(C) = HDG(M) − deviation   (East positive, West negative)`)}
+<p>True track is measured with a plotter from a meridian; variation is read from the isogonals. Forecast wind is given relative to true north (ATIS wind relative to magnetic north).</p>
+${exam(`<ul><li>1:500,000: 1 cm = 2.7 NM; 1' of latitude = 1 NM.</li><li>VFR above 3,000 ft ASFC: odd + 500 for magnetic track 000 to 179°.</li><li>West variation: TR(M) = TR(T) + |variation|.</li></ul>`)}
+${quiz(
+  q("True track 352°, variation 8° W, VFR above 3,000 ft ASFC. Possible levels?", "TR(M) = 352 + 8 = 000°: odd levels + 500 (FL55, 75, 95…)."),
+  q("Summit at 5,800 ft, QNH 995 hPa (1 hPa = 30 ft), margin 2,000 ft, magnetic track 200°. Lowest VFR level?", "Summit altitude referred to 1013: 5,800 + 18 × 30 = 6,340 ft; + 2,000 = 8,340 ft, so at least FL84; even levels + 500: <strong>FL85</strong>."),
+  q("Magnetic heading 095°, deviation 2° E. Compass heading?", "095 − 2 = <strong>093°</strong>."),
+)}` },
+      { id: "toc-tod", title: "Altimetry, climb, descent and navigation log", view: "side",
+        keywords: "pressure altitude true altitude QNH correction 30 ft/hPa temperature correction 4 % per 10 °C ISA time to climb distance to climb gradient ground speed TOC TOD navigation log drift ground speed computer",
+        html: `<h2>Altimeter corrections</h2>
+<ul><li><strong>Pressure</strong>: altitude (QNH) ≈ pressure altitude + (QNH − 1013.25) × 30 ft. Example: pressure altitude 8,000 ft, QNH 1003 → ≈ 7,700 ft.</li>
+<li><strong>Temperature</strong>: true altitude differs from indicated altitude by about <strong>4 % per 10 °C</strong> of ISA deviation, of the height above the setting source. Colder than ISA: the aircraft is lower than indicated.</li></ul>
+${f(`True altitude ≈ indicated altitude × (1 + 4 × ΔISA / 1000)   (ΔISA in °C)`)}
+<p>Example: pressure altitude 6,000 ft, QNH 1013, temperature −13 °C. ISA at 6,000 ft = 15 − 12 = 3 °C; ΔISA = −16; true altitude ≈ 6,000 × (1 − 0.064) ≈ 5,620 ft.</p>
+<h2>Climb and descent</h2>
+${f(`time = height change / vertical speed   ·   ground distance = time (h) × GS   ·   ground distance (NM) ≈ height (ft) / (gradient × 6076) × GS / TAS`)}
+<ul><li>Climb example: 7,000 ft at 700 ft/min = 10 min; average GS 120 kt → 20 NM to top of climb (<strong>TOC</strong>).</li>
+<li>Descent example: from FL110 to 2,000 ft (9,000 ft) at 1,000 ft/min = 9 min; GS 180 kt → 27 NM; to be at 2,000 ft 5 NM before a beacon, start descent (<strong>TOD</strong>) at 32 NM.</li>
+<li>Rule of thumb on a 3° path: 300 ft per NM (height in ft / 300 = distance in NM); vertical speed ≈ GS × 5.</li></ul>
+<h2>Navigation log</h2>
+<ul><li>For each leg: true and magnetic track, distance, level, safety altitude, frequencies and identifiers, forecast wind, TAS, drift angle, heading, ground speed, estimated time, fuel.</li>
+<li>The navigation computer (or FMS) gives <strong>drift</strong> and <strong>ground speed</strong> from true track, wind and TAS. Example: true track 020°, wind 350°/30 kt, TAS 400 kt: wind from the left, correction ≈ −2°, GS ≈ 374 kt.</li></ul>
+${exam(`<ul><li>30 ft per hPa; 4 % per 10 °C.</li><li>Time = height / vertical speed; distance = time × GS.</li><li>3°: 300 ft/NM, vertical speed ≈ 5 × GS.</li></ul>`)}
+${quiz(
+  q("Pressure altitude 10,000 ft, QNH 1023. Altitude above sea level (ISA)?", "≈ 10,000 + 10 × 30 = <strong>10,300 ft</strong>."),
+  q("Climb from 3,000 ft to FL100 at 1,500 ft/min, average GS 300 kt. Distance?", "7,000 / 1,500 ≈ 4.7 min; 300 × 4.7 / 60 ≈ <strong>23 NM</strong>."),
+  q("Descent from FL350 to 3,000 ft on a 3° path. Distance?", "32,000 / 300 ≈ <strong>107 NM</strong>."),
+)}` },
+      { id: "cartes-ifr", title: "IFR charts: en route, departures, arrivals, approaches", components: ["fms"], view: "cockpit",
+        keywords: "en-route chart low high altitude E(LO) E(HI) magnetic track leg distance MEA MOCA MORA polar chart grid track west longitude SID STAR approach chart plan view profile minima MSA OCA OCH DA MDA MAPt missed approach transition altitude frequencies",
+        html: `<h2>En-route charts</h2>
+<ul><li>Low-altitude (<strong>E(LO)</strong>) and high-altitude (<strong>E(HI)</strong>) charts: airways with designators, magnetic track from each point, distances between reporting points (and total distance between aids), MEA, MOCA or grid altitudes, airspace boundaries, FIRs, frequencies, compulsory (filled triangle) or on-request (hollow triangle) reporting points.</li>
+<li>Total distance of a segment: sum of the partial distances shown along the airway.</li></ul>
+<h2>Polar charts and grid track</h2>
+<ul><li>At high latitudes, variation changes quickly and meridians converge: navigation uses <strong>grid track</strong>, relative to a grid north parallel to a reference meridian (often Greenwich).</li></ul>
+${f(`Grid track = true track + West longitude (or − East longitude)`)}
+<ul><li>Approximate distance between two points: north-south = Δlatitude × 60 NM; east-west = Δlongitude × 60 × cos(mean latitude); distance ≈ √(x² + y²).</li></ul>
+<h2>Departures and arrivals</h2>
+<ul><li><strong>SID</strong> (standard instrument departure): links the runway to the en-route network; altitude ("at", "at or above", "at or below") and speed constraints, published minimum climb gradient (in % or ft/NM) to be checked against performance.</li>
+<li><strong>STAR</strong> (standard arrival): links the route to the start of the approach (initial approach fix), with constraints, holdings and minimum altitudes.</li>
+<li>Required climb gradient as vertical speed: VS (ft/min) ≈ gradient (%) × GS (kt) (for example 5 % at 160 kt ≈ 800 ft/min; more exactly 5 % × 101.3 × 160 ≈ 810 ft/min).</li></ul>
+<h2>Approach charts</h2>
+<ul><li><strong>Heading</strong>: frequencies (ATIS, approach, tower), identification and frequency of the approach aid, final approach track, transition altitude, minimum sector altitude (<strong>MSA</strong>, 25 NM).</li>
+<li><strong>Plan view</strong>: initial, intermediate and final procedure, holding, obstacles, missed approach.</li>
+<li><strong>Profile</strong>: final approach fix/point (FAF/FAP), path angle (usually 3°) and altitude/distance table, missed approach point (<strong>MAPt</strong>), missed approach procedure.</li>
+<li><strong>Minima</strong>: OCA/OCH published per aircraft category; the operator derives the <strong>DA/DH</strong> (approach with vertical guidance) or <strong>MDA/MDH</strong> (non-precision approach) and the required visibility or RVR; circling minima.</li></ul>
+${a350(`<p>SIDs, STARs and approaches are loaded from the FMS navigation database; the crew checks the FMS flight plan against the charts (waypoints, constraints, distances) before departure and before the approach.</p>`)}
+${exam(`<ul><li>Grid track = TR(T) + longitude W (− longitude E).</li><li>East-west distance = Δlong × 60 × cos lat.</li><li>Published OCA/H → operator's DA/H or MDA/H.</li><li>Gradient % × GS ≈ VS.</li></ul>`)}
+${quiz(
+  q("True track 150°, longitude 40° W. Grid track?", "150 + 40 = <strong>190°</strong>."),
+  q("Distance between 62° N 020° W and 58° N 004° E?", "y = 4 × 60 = 240 NM; x = 24 × 60 × cos 60° = 720 NM; d ≈ √(720² + 240²) ≈ <strong>760 NM</strong>."),
+  q("A SID requires a 6 % gradient; climb GS 180 kt. Minimum vertical speed?", "≈ 6 × 180 ≈ 1,080 ft/min (6 % × 101.3 × 180 ≈ 1,090 ft/min)."),
 )}` },
     ] },
     { id: "plan", title: "Flight plan and documentation", topics: [

@@ -15,6 +15,8 @@ export default {
 <tr><td><strong>Supplémentaire</strong> (additional)</td><td>Si le reste ne suffit pas pour : panne moteur ou dépressurisation au point le plus critique (ETOPS), aérodrome isolé, etc.</td></tr>
 <tr><td><strong>Extra / discrétionnaire</strong></td><td>Décision du commandant ou de l'exploitant (météo, trafic, emport économique)</td></tr></tbody></table></div>
 ${f("Carburant au bloc = roulage + étape + contingence + dégagement + réserve finale + supplémentaire + extra")}
+<h2>Cadre réglementaire actuel</h2>
+<p>Depuis le 30 octobre 2022 (règlement UE 2021/1296), la politique carburant de l'exploitant repose sur trois niveaux : le <strong>schéma de base</strong> (valeurs ci-dessus), le <strong>schéma de base avec variantes</strong> (contingence réduite, dégagement en route, point de décision, aérodrome isolé… sous approbation) et le <strong>schéma individuel</strong> (valeurs calculées à partir des données de consommation suivies de l'exploitant, sous approbation et avec un système de gestion du risque carburant). Les supports de cours antérieurs décrivent l'ancien schéma, très proche du schéma de base.</p>
 <h2>Cas particuliers</h2>
 <ul><li><strong>Sans dégagement</strong> : dégagement remplacé par 15 min d'attente à 1500 ft au-dessus de la destination (conditions particulières : deux pistes séparées, météo favorable).</li>
 <li><strong>Aérodrome isolé</strong> : au lieu du carburant de dégagement et de la réserve finale, carburant pour 2 h de croisière normale au-dessus de la destination (réserve finale incluse).</li>
@@ -91,6 +93,82 @@ ${exam(`<ul><li>PET = D·H/(O+H), se déplace vers le vent.</li><li>PSR : t = E�
 ${quiz(
   q("D = 1200 NM, O = 400 kt, H = 500 kt. Distance au PET ?", "1200 × 500 / 900 ≈ <strong>667 NM</strong> du départ."),
   q("Autonomie sûre 5 h, O = 450 kt, H = 450 kt (sans vent). Distance au PSR ?", "t = 5 × 450 / 900 = 2,5 h ; distance = <strong>1125 NM</strong>."),
+)}` },
+    ] },
+    { id: "navigation", title: "Préparation de la navigation", topics: [
+      { id: "nav-vfr", title: "Navigation VFR : espaces, routes et niveaux", view: "top",
+        keywords: "carte 1/500 000 Lambert classes d'espace A B C D E F G zones P R D règle semi-circulaire VFR 3000 ft ASFC niveaux impairs +500 hauteurs minimales 1000 ft 600 m 500 ft altitude minimale de quadrillage route vraie route magnétique déclinaison isogone rapporteur échelle",
+        html: `<h2>Carte et choix de la route</h2>
+<ul><li>Carte aéronautique au <strong>1/500 000</strong> (projection conique conforme de Lambert, coordonnées WGS-84) : relief, obstacles, espaces aériens, zones réglementées, moyens radio, fréquences d'information de vol.</li>
+<li>À l'échelle 1/500 000, 1 cm sur la carte = 5 km = 2,7 NM. Sur un méridien, <strong>1 minute de latitude = 1 NM</strong> : on peut y reporter une distance mesurée.</li>
+<li>Points de report : repères visuels bien visibles (autoroutes, voies ferrées, villes, lacs) ou balises radio, assez espacés pour limiter la charge de travail.</li></ul>
+<h2>Espaces aériens et zones</h2>
+<div class="tw"><table><thead><tr><th>Classe</th><th>Vols admis</th><th>Séparation assurée</th><th>Clairance</th></tr></thead><tbody>
+<tr><td>A</td><td>IFR seulement</td><td>Tous les vols entre eux</td><td>Oui</td></tr>
+<tr><td>B</td><td>IFR et VFR</td><td>Tous les vols entre eux</td><td>Oui</td></tr>
+<tr><td>C</td><td>IFR et VFR</td><td>IFR/IFR et IFR/VFR ; information de trafic VFR/VFR</td><td>Oui</td></tr>
+<tr><td>D</td><td>IFR et VFR</td><td>IFR/IFR ; information de trafic pour les autres</td><td>Oui</td></tr>
+<tr><td>E</td><td>IFR et VFR</td><td>IFR/IFR</td><td>IFR seulement</td></tr>
+<tr><td>F, G</td><td>IFR et VFR</td><td>Pas de séparation (avis en F, information en G)</td><td>Non</td></tr></tbody></table></div>
+<ul><li>Zones <strong>P</strong> (interdite), <strong>R</strong> (réglementée : accès sous conditions, souvent selon des horaires d'activité), <strong>D</strong> (dangereuse : pas d'autorisation requise, mais activité dangereuse). Leur identifiant commence par le préfixe OACI du pays (LF pour la France, ED pour l'Allemagne). Beaucoup sont activées par NOTAM : toujours vérifier avant le vol.</li></ul>
+<h2>Hauteurs et niveaux</h2>
+<ul><li>Hauteurs minimales VFR (hors décollage et atterrissage) : <strong>1000 ft</strong> au-dessus de l'obstacle le plus élevé dans un rayon de <strong>600 m</strong> au-dessus des agglomérations et rassemblements ; <strong>500 ft</strong> au-dessus du sol ou de l'eau ailleurs.</li>
+<li><strong>Altitude minimale de quadrillage</strong> (carte VFR) : 1000 ft au-dessus du plus haut relief ou obstacle du quadrilatère. À défaut : plus haut obstacle dans un couloir de 5 NM de part et d'autre de la route + marge de 1000 à 2000 ft + corrections altimétriques.</li>
+<li><strong>Règle semi-circulaire VFR</strong>, au-dessus de 3000 ft ASFC, selon la <strong>route magnétique</strong> (pas le cap) : de 000 à 179°, niveaux impairs + 500 (FL35, 55, 75…) ; de 180 à 359°, niveaux pairs + 500 (FL45, 65, 85…).</li></ul>
+<h2>Route vraie, magnétique, compas</h2>
+${f(`Rm = Rv − déclinaison   ·   Cm = Cv − déclinaison   ·   Cc = Cm − déviation   (Est positif, Ouest négatif)`)}
+<p>La route vraie se mesure au rapporteur à partir d'un méridien ; la déclinaison se lit sur les isogones. Le vent des prévisions est donné par rapport au nord vrai (le vent de l'ATIS par rapport au nord magnétique).</p>
+${exam(`<ul><li>1/500 000 : 1 cm = 2,7 NM ; 1' de latitude = 1 NM.</li><li>VFR au-dessus de 3000 ft ASFC : impair + 500 de 000 à 179° de route magnétique.</li><li>Déclinaison Ouest : Rm = Rv + |déclinaison|.</li></ul>`)}
+${quiz(
+  q("Route vraie 352°, déclinaison 8° W, VFR au-dessus de 3000 ft ASFC. Niveaux possibles ?", "Rm = 352 + 8 = 000° : niveaux impairs + 500 (FL55, 75, 95…)."),
+  q("Sommet à 5800 ft, QNH 995 hPa (1 hPa = 30 ft), marge 2000 ft, route magnétique 200°. Plus bas niveau VFR ?", "Altitude du sommet rapportée à 1013 : 5800 + 18 × 30 = 6340 ft ; + 2000 = 8340 ft, soit FL84 au minimum ; niveaux pairs + 500 : <strong>FL85</strong>."),
+  q("Cap magnétique 095°, déviation 2° E. Cap compas ?", "095 − 2 = <strong>093°</strong>."),
+)}` },
+      { id: "toc-tod", title: "Altimétrie, montée, descente et journal de navigation", view: "side",
+        keywords: "altitude pression altitude vraie correction QNH 30 ft/hPa correction de température 4 % par 10 °C ISA temps de montée distance de montée pente vitesse sol TOC TOD journal de navigation dérive vitesse sol calculateur",
+        html: `<h2>Corrections altimétriques</h2>
+<ul><li><strong>Pression</strong> : altitude (QNH) ≈ altitude pression + (QNH − 1013,25) × 30 ft. Exemple : altitude pression 8000 ft, QNH 1003 → ≈ 7700 ft.</li>
+<li><strong>Température</strong> : l'altitude vraie s'écarte de l'altitude indiquée d'environ <strong>4 % par 10 °C</strong> d'écart à l'ISA, de la hauteur au-dessus de la source du calage. Plus froid que l'ISA : l'avion est plus bas qu'indiqué.</li></ul>
+${f(`Altitude vraie ≈ altitude indiquée × (1 + 4 × ΔISA / 1000)   (ΔISA en °C)`)}
+<p>Exemple : altitude pression 6000 ft, QNH 1013, température −13 °C. ISA à 6000 ft = 15 − 12 = 3 °C ; ΔISA = −16 ; altitude vraie ≈ 6000 × (1 − 0,064) ≈ 5620 ft.</p>
+<h2>Montée et descente</h2>
+${f(`temps = dénivelé / vitesse verticale   ·   distance sol = temps (h) × GS   ·   distance sol (NM) ≈ dénivelé (ft) / (pente × 6076) × GS / TAS`)}
+<ul><li>Exemple de montée : 7000 ft à 700 ft/min = 10 min ; GS moyenne 120 kt → 20 NM jusqu'au sommet de montée (<strong>TOC</strong>).</li>
+<li>Exemple de descente : de FL110 à 2000 ft (9000 ft) à 1000 ft/min = 9 min ; GS 180 kt → 27 NM ; pour être à 2000 ft à 5 NM d'une balise, commencer la descente (<strong>TOD</strong>) à 32 NM.</li>
+<li>Règle pratique en descente sur un plan de 3° : 300 ft par NM (dénivelé en ft / 300 = distance en NM) ; vitesse verticale ≈ GS × 5.</li></ul>
+<h2>Journal de navigation</h2>
+<ul><li>Pour chaque tronçon : route vraie et magnétique, distance, niveau, altitude de sécurité, fréquences et indicatifs, vent prévu, TAS, angle de dérive, cap, vitesse sol, temps estimé, carburant.</li>
+<li>Le calculateur de navigation (ou le FMS) donne la <strong>dérive</strong> et la <strong>vitesse sol</strong> à partir de la route vraie, du vent et de la TAS. Exemple : route vraie 020°, vent 350°/30 kt, TAS 400 kt : vent venant de la gauche, correction ≈ −2°, GS ≈ 374 kt.</li></ul>
+${exam(`<ul><li>30 ft par hPa ; 4 % par 10 °C.</li><li>Temps = dénivelé / Vz ; distance = temps × GS.</li><li>3° : 300 ft/NM, Vz ≈ 5 × GS.</li></ul>`)}
+${quiz(
+  q("Altitude pression 10 000 ft, QNH 1023. Altitude au-dessus du niveau de la mer (ISA) ?", "≈ 10 000 + 10 × 30 = <strong>10 300 ft</strong>."),
+  q("Montée de 3000 ft à FL100 à 1500 ft/min, GS moyenne 300 kt. Distance ?", "7000 / 1500 ≈ 4,7 min ; 300 × 4,7 / 60 ≈ <strong>23 NM</strong>."),
+  q("Descente de FL350 vers 3000 ft sur un plan de 3°. Distance ?", "32 000 / 300 ≈ <strong>107 NM</strong>."),
+)}` },
+      { id: "cartes-ifr", title: "Cartes IFR : en route, départs, arrivées, approches", components: ["fms"], view: "cockpit",
+        keywords: "carte en route basse haute altitude E(LO) E(HI) route magnétique distance tronçon MEA MOCA MORA carte polaire grille route grille longitude ouest SID STAR carte d'approche vue en plan profil minima MSA OCA OCH DA MDA MAPt remise de gaz altitude de transition fréquences",
+        html: `<h2>Cartes en route</h2>
+<ul><li>Cartes basse altitude (<strong>E(LO)</strong>) et haute altitude (<strong>E(HI)</strong>) : routes avec désignateur, route magnétique au départ de chaque point, distances entre points de report (et distance totale entre moyens), MEA, MOCA ou altitudes de grille, limites d'espaces, FIR, fréquences, points obligatoires (triangle plein) ou sur demande (triangle vide).</li>
+<li>Distance totale d'un tronçon : somme des distances partielles indiquées le long de la route.</li></ul>
+<h2>Cartes polaires et route grille</h2>
+<ul><li>Aux hautes latitudes, la déclinaison varie vite et les méridiens convergent : on navigue en <strong>route grille</strong>, par rapport à un nord grille parallèle à un méridien de référence (souvent celui de Greenwich).</li></ul>
+${f(`Route grille = route vraie + longitude Ouest (ou − longitude Est)`)}
+<ul><li>Distance approchée entre deux points : écart Nord-Sud = Δlatitude × 60 NM ; écart Est-Ouest = Δlongitude × 60 × cos(latitude moyenne) ; distance ≈ √(x² + y²).</li></ul>
+<h2>Départs et arrivées</h2>
+<ul><li><strong>SID</strong> (départ normalisé) : relie la piste au réseau en route ; contraintes d'altitude (« at », « at or above », « at or below ») et de vitesse, pente minimale de montée publiée (en % ou en ft/NM) à vérifier par rapport aux performances.</li>
+<li><strong>STAR</strong> (arrivée normalisée) : relie la route au début de l'approche (point d'approche initiale), avec contraintes, circuits d'attente et altitudes minimales.</li>
+<li>Pente de montée requise convertie en vitesse verticale : Vz (ft/min) ≈ pente (%) × GS (kt) (par exemple 5 % à 160 kt ≈ 800 ft/min ; plus exactement 5 % × 101,3 × 160 ≈ 810 ft/min).</li></ul>
+<h2>Cartes d'approche</h2>
+<ul><li><strong>En-tête</strong> : fréquences (ATIS, approche, tour), identification et fréquence du moyen d'approche, route finale, altitude de transition, altitude minimale de secteur (<strong>MSA</strong>, 25 NM).</li>
+<li><strong>Vue en plan</strong> : procédure initiale, intermédiaire et finale, attente, obstacles, remise de gaz.</li>
+<li><strong>Profil</strong> : point d'approche finale (FAF/FAP), pente (3° en général) et table altitude/distance, point d'approche interrompue (<strong>MAPt</strong>), procédure de remise de gaz.</li>
+<li><strong>Minima</strong> : OCA/OCH publiées par catégorie d'avion ; l'exploitant en déduit la <strong>DA/DH</strong> (approche avec guidage vertical) ou la <strong>MDA/MDH</strong> (approche classique) et la visibilité ou RVR requises ; minima de manœuvres à vue (circling).</li></ul>
+${a350(`<p>Les procédures SID, STAR et approches sont chargées depuis la base de navigation du FMS ; l'équipage vérifie le plan de vol FMS contre les cartes (points, contraintes, distances) avant le départ et avant l'approche.</p>`)}
+${exam(`<ul><li>Route grille = Rv + longitude W (− longitude E).</li><li>Écart E-W = Δlong × 60 × cos lat.</li><li>OCA/H publiée → DA/H ou MDA/H de l'exploitant.</li><li>Pente % × GS ≈ Vz.</li></ul>`)}
+${quiz(
+  q("Route vraie 150°, longitude 40° W. Route grille ?", "150 + 40 = <strong>190°</strong>."),
+  q("Distance entre 62° N 020° W et 58° N 004° E ?", "y = 4 × 60 = 240 NM ; x = 24 × 60 × cos 60° = 720 NM ; d ≈ √(720² + 240²) ≈ <strong>760 NM</strong>."),
+  q("Une SID exige 6 % de pente ; GS de montée 180 kt. Vitesse verticale minimale ?", "≈ 6 × 180 ≈ 1080 ft/min (6 % × 101,3 × 180 ≈ 1090 ft/min)."),
 )}` },
     ] },
     { id: "plan", title: "Plan de vol et documentation", topics: [
