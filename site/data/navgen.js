@@ -127,6 +127,23 @@ ${quiz(
   q("Sur une carte au 1:500 000, deux points sont distants de 18 cm. Distance en NM ?", "18 × 5 km = 90 km ≈ 48,6 NM."),
   q("Pourquoi mesurer une route au méridien du milieu sur une carte Lambert ?", "La droite tracée est ≈ une orthodromie dont la route vraie change ; la valeur au milieu approche la route loxodromique moyenne."),
 )}` },
+      { id: "grille", title: "Navigation en grille et régions polaires", components: ["adiru", "fms", "compass"], layers: ["sondes"], view: "top",
+        keywords: "nord grille méridien de référence grivation convergence stéréographique polaire cap grille zone polaire cap vrai référence TRUE",
+        html: `<p>Près des pôles, les méridiens convergent si vite que la route vraie d'une ligne droite change de plusieurs degrés en quelques minutes, et la déclinaison magnétique devient grande et instable. On remplace alors le nord vrai par un <strong>nord grille</strong> fixe.</p>
+<h2>Principe</h2><ul><li>On trace sur la carte un quadrillage parallèle à un <strong>méridien de référence</strong> (souvent Greenwich). Le nord grille est la direction de ce méridien, la même partout sur la carte.</li>
+<li>Une ligne droite sur une stéréographique polaire (≈ orthodromie) garde une <strong>route grille constante</strong>, alors que sa route vraie varie.</li>
+<li>L'angle entre nord vrai et nord grille en un point est la <strong>convergence</strong> entre le méridien local et le méridien de référence : ch.long × n (n = 1 en stéréographique polaire, n = sin du parallèle d'origine en Lambert).</li></ul>
+${f("Hémisphère nord, référence Greenwich : route grille = route vraie + longitude Ouest (− longitude Est) × n")}
+<p>Exemple : point à 80° N 060° W, stéréographique polaire, route vraie 030° → route grille = 030 + 60 = <strong>090°</strong>.</p>
+<h2>Grivation</h2><p>La <strong>grivation</strong> est l'angle entre le nord grille et le nord magnétique : elle combine la déclinaison et la convergence. Des lignes d'égale grivation (isogrives) figurent sur les cartes polaires. Dans l'exemple précédent, avec une déclinaison de 20° W, la route magnétique est 050° et la route grille 090° : la grivation vaut 40° W.</p>
+<h2>Pratique en vol</h2><ul><li>Les centrales inertielles fournissent cap vrai et cap grille ; le compas magnétique n'est plus fiable dans la zone où la composante horizontale du champ est faible.</li>
+<li>L'équipage passe la référence de cap en <strong>TRUE</strong> à l'entrée dans la zone polaire publiée, puis revient en magnétique à la sortie.</li>
+<li>Points d'attention : choix des aérodromes de dégagement, température du carburant (risque de gel), communications HF/SATCOM, rayonnement cosmique et activité solaire.</li></ul>
+${exam(`<ul><li>Route grille constante sur une droite ; route vraie variable.</li><li>Convergence = ch.long × n par rapport au méridien de référence.</li><li>Grivation = angle nord grille / nord magnétique.</li></ul>`)}
+${quiz(
+  q("80° N 030° E, carte stéréographique polaire, référence Greenwich, route vraie 120°. Route grille ?", "Longitude Est : grille = 120 − 30 = 090°."),
+  q("Pourquoi n'utilise-t-on pas le cap magnétique près du pôle nord magnétique ?", "La composante horizontale du champ y est trop faible et la déclinaison varie très vite : le compas devient lent, imprécis puis inutilisable."),
+)}` },
     ] },
     { id: "estime", title: "Navigation à l'estime", topics: [
       { id: "triangle", title: "Triangle des vitesses et composantes de vent", components: ["adiru", "pitot"], layers: ["sondes"], view: "top",
@@ -164,6 +181,43 @@ ${a350(`<p>Le FMS calcule le point de début de descente (T/D) et un profil vert
 ${quiz(
   q("Pente de 5 % à GS 200 kt : vitesse verticale ?", "≈ 5 × 200 = 1000 ft/min."),
   q("Perdre 9000 ft sur un plan de 3° : quelle distance ?", "≈ 30 NM."),
+)}` },
+      { id: "calculs", title: "Calculs de navigation : TAS, Mach, temps et carburant", components: ["adiru", "pitot", "tat", "fms"], layers: ["sondes"], view: "cockpit",
+        keywords: "calculateur TAS CAS Mach vitesse du son température temps distance carburant consommation horaire ETA vent calculé",
+        html: `<p>Les questions de calcul reposent sur quelques relations, que l'on fait au calculateur de navigation ou de tête.</p>
+<h2>Vitesses</h2>
+${f("TAS ≈ CAS × (1 + 0,02 × altitude en milliers de ft)   (approximation, conditions standard)")}
+${f("Vitesse du son a (kt) = 38,94 × √T (T en kelvins)   ;   TAS = M × a")}
+<ul><li>Au niveau de la mer ISA (15 °C, 288,15 K) : a ≈ 661 kt.</li><li>Au FL350 ISA (−54,3 °C) : a ≈ 576 kt ; M 0,85 donne une TAS ≈ 490 kt.</li><li>À Mach constant, la TAS augmente avec la température : à ISA +10 au FL350, a ≈ 589 kt et M 0,85 ≈ 501 kt.</li><li>Exemple de la règle des 2 % : CAS 280 kt au FL350 → ≈ 280 × 1,70 ≈ 476 kt (valeur réelle ≈ 472 kt).</li></ul>
+<h2>Temps, distance, carburant</h2>
+${f("Temps = distance / GS   ;   carburant = consommation horaire × temps   ;   distance franchissable = carburant / consommation × GS")}
+<p>Exemple : 540 NM à GS 450 kt → 1,2 h = <strong>72 min</strong> ; à 6 t/h il faut 7,2 t. Avec 20 kt de vent de face en plus (GS 430 kt), le temps passe à ≈ 75 min et le carburant à ≈ 7,5 t.</p>
+<h2>Trouver le vent</h2><p>En comparant le vecteur air (cap vrai, TAS) et le vecteur sol (route, GS) observés, on reconstruit le triangle des vitesses : la différence des deux vecteurs est le vent. C'est ce que fait en continu le système de navigation (ADR + IR/GNSS).</p>
+<h2>Conversions utiles</h2><ul><li>1 NM = 1,852 km ; 1 ft = 0,3048 m ; 1 kt ≈ 0,514 m/s.</li><li>Carburant : masse = volume × masse volumique (≈ 0,8 kg/L pour le kérosène) ; 1 USG = 3,785 L ; 1 lb = 0,4536 kg.</li></ul>
+${exam(`<ul><li>a = 38,94 √T ; TAS = M × a.</li><li>À Mach constant, plus chaud = TAS plus grande.</li><li>Vérifier les unités (kg/L, USG, lb) avant tout calcul carburant.</li></ul>`)}
+${quiz(
+  q("Vitesse du son à −40 °C ?", "T = 233,15 K ; √T ≈ 15,27 ; a ≈ 38,94 × 15,27 ≈ 595 kt."),
+  q("Distance 900 NM, GS 480 kt, consommation 5,6 t/h. Carburant d'étape ?", "Temps = 1,875 h (1 h 52 min 30 s) ; carburant = 5,6 × 1,875 = 10,5 t."),
+)}` },
+      { id: "position", title: "Lignes de position, recalage et relèvements", components: ["mmr", "adiru", "fms"], layers: ["sondes"], view: "top",
+        keywords: "ligne de position point estimé fix relèvement QDM QDR gisement relatif DME distance oblique recalage transport de ligne running fix",
+        html: `<p>Une <strong>ligne de position</strong> est le lieu des points où l'avion peut se trouver d'après une mesure. Deux lignes qui se coupent donnent un <strong>fix</strong> ; sans mesure, on ne dispose que d'une position <strong>estimée</strong> (DR), calculée avec le cap, la TAS, le vent prévu et le temps.</p>
+<h2>Lignes de position classiques</h2>
+<div class="tw"><table><thead><tr><th>Mesure</th><th>Ligne de position</th></tr></thead><tbody>
+<tr><td>Radiale VOR (QDR)</td><td>Droite issue de la station ; la déclinaison à appliquer est celle de la <strong>station</strong></td></tr>
+<tr><td>Relèvement NDB</td><td>Droite passant par la station ; mesurée à bord : déclinaison au niveau de l'<strong>avion</strong></td></tr>
+<tr><td>Distance DME</td><td>Cercle centré sur la station</td></tr>
+<tr><td>Altitude radar, relief</td><td>Utile pour confirmer une position, pas pour un fix horizontal</td></tr></tbody></table></div>
+${f("QDM = cap magnétique + gisement relatif (modulo 360)   ;   QDR = QDM ± 180")}
+<p>Exemple : cap magnétique 060°, gisement relatif ADF 330° → QDM 030°, l'avion est sur le QDR 210° de la balise.</p>
+<h2>Distance DME oblique</h2>
+${f("Distance sol ≈ √(DME² − h²)   (h en NM : 1 NM ≈ 6076 ft)")}
+<p>Exemple : 10 NM DME au FL360 (h ≈ 5,9 NM) → distance sol ≈ 8,1 NM. L'écart est négligeable loin de la station, important à la verticale (le DME y indique la hauteur en NM).</p>
+<h2>Qualité d'un fix</h2><ul><li>Angle de coupe idéal de 90° ; en dessous de 30° la position est très imprécise.</li><li>Trois lignes donnent un triangle d'erreur (« chapeau ») qui indique la qualité.</li><li><strong>Fix transporté</strong> (running fix) : une première ligne est déplacée parallèlement du chemin parcouru (route et distance) jusqu'à la seconde mesure.</li></ul>
+<p>Sur un avion moderne, le FMS mélange IRS, GNSS et DME/DME ; l'équipage contrôle la précision (EPU/ANP comparée au RNP) et recoupe avec les aides radio en cas de doute.</p>
+${quiz(
+  q("Cap magnétique 300°, gisement relatif 090°. QDM et QDR ?", "QDM = 300 + 90 = 030° ; QDR = 210°."),
+  q("Pourquoi un VOR et un DME co-implantés donnent-ils un bon fix ?", "La radiale (droite) et l'arc DME (cercle centré au même point) se coupent toujours à 90°."),
 )}` },
     ] },
   ],

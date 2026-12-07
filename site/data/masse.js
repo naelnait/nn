@@ -114,6 +114,26 @@ ${exam(`<ul><li>Devis signé par le commandant avant le départ.</li><li>LMC dan
 ${quiz(
   q("Cinq passagers supplémentaires embarquent après l'édition du devis. Que faire ?", "Les inscrire comme changement de dernière minute si l'on reste dans la limite LMC de l'exploitant et dans les limites de masse et de centrage ; sinon, refaire le devis."),
 )}` },
+      { id: "exemple", title: "Exemple complet de calcul en indices", parts: ["fuselage", "cargo-doors"], layers: ["carburant"], view: "side",
+        keywords: "indice DOI exemple calcul zones cabine soutes ZFM TOM %MAC bras indice carburant enveloppe",
+        html: `<p>Exemple fictif, chiffres arrondis, pour suivre toute la chaîne d'un devis en indices.</p>
+${f("Indice = masse (kg) × (bras − 25,0 m) / 2000 + 50   ;   LEMAC = 24,0 m ; MAC = 7,0 m")}
+<h2>Données</h2><div class="tw"><table><thead><tr><th>Élément</th><th>Masse (kg)</th><th>Bras (m)</th><th>Δ indice</th></tr></thead><tbody>
+<tr><td>DOM (DOI = 60)</td><td>130 000</td><td>25,15</td><td>—</td></tr>
+<tr><td>Cabine A : 60 adultes</td><td>5 040</td><td>15</td><td>−25,2</td></tr>
+<tr><td>Cabine B : 150 adultes</td><td>12 600</td><td>30</td><td>+31,5</td></tr>
+<tr><td>Cabine C : 80 adultes</td><td>6 720</td><td>40</td><td>+50,4</td></tr>
+<tr><td>Soute avant</td><td>6 000</td><td>18</td><td>−21,0</td></tr>
+<tr><td>Soute arrière</td><td>4 000</td><td>36</td><td>+22,0</td></tr></tbody></table></div>
+<h2>Sans carburant</h2><p>ZFM = 164 360 kg ; indice = 60 − 25,2 + 31,5 + 50,4 − 21,0 + 22,0 = <strong>117,7</strong>.</p>
+${f("Bras = 25,0 + (indice − 50) × 2000 / masse")}
+<p>Bras ZF = 25,0 + 67,7 × 2000 / 164 360 ≈ 25,82 m → %MAC = (25,82 − 24,0) / 7,0 ≈ <strong>26,1 %</strong>.</p>
+<h2>Au décollage</h2><p>Carburant au décollage 60 000 kg, indice carburant lu dans la table : −8,0. TOM = 224 360 kg ; indice = 109,7 ; bras = 25,0 + 59,7 × 2000 / 224 360 ≈ 25,53 m → <strong>21,9 % MAC</strong>. Le carburant, placé en avant du CG sans carburant, avance le centrage.</p>
+<h2>Contrôles</h2><ul><li>Chaque masse (ZFM, TOM, LM) sous sa limite ; chaque point (masse, indice) dans l'enveloppe correspondante.</li><li>Le centrage au décollage sert à régler le stabilisateur.</li><li>Si un point sort de l'enveloppe : déplacer du fret ou des passagers (Δx = m·d/M), ou réduire la charge.</li></ul>
+${quiz(
+  q("Dans l'exemple, on déplace les 4 000 kg de la soute arrière vers la soute avant (18 m). Nouvel indice ZF ?", "Δ = 4000 × (18 − 36) / 2000 = −36 → indice 81,7 ; bras ≈ 25,0 + 31,7 × 2000 / 164 360 ≈ 25,39 m, soit ≈ 19,8 % MAC."),
+  q("Pourquoi utiliser des indices plutôt que des moments ?", "Les moments sont de très grands nombres ; l'indice (réduit et décalé) se manipule facilement et se reporte directement sur l'enveloppe du devis."),
+)}` },
     ] },
   ],
 };

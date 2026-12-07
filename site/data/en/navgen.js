@@ -127,6 +127,23 @@ ${quiz(
   q("On a 1:500,000 chart two points are 18 cm apart. Distance in NM?", "18 × 5 km = 90 km ≈ 48.6 NM."),
   q("Why measure a track at the mid meridian on a Lambert chart?", "The straight line drawn is ≈ a great circle whose true track changes; the mid value approximates the mean rhumb line track."),
 )}` },
+      { id: "grille", title: "Grid navigation and polar regions", components: ["adiru", "fms", "compass"], layers: ["sondes"], view: "top",
+        keywords: "grid north datum meridian grivation convergence polar stereographic grid heading polar area true heading TRUE reference",
+        html: `<p>Near the poles, meridians converge so fast that the true track of a straight line changes by several degrees within minutes, and magnetic variation becomes large and unstable. True north is then replaced by a fixed <strong>grid north</strong>.</p>
+<h2>Principle</h2><ul><li>A grid is drawn on the chart parallel to a <strong>datum meridian</strong> (often Greenwich). Grid north is the direction of that meridian, the same everywhere on the chart.</li>
+<li>A straight line on a polar stereographic chart (≈ great circle) keeps a <strong>constant grid track</strong>, while its true track varies.</li>
+<li>The angle between true north and grid north at a point is the <strong>convergence</strong> between the local meridian and the datum meridian: ch.long × n (n = 1 for polar stereographic, n = sine of the parallel of origin for Lambert).</li></ul>
+${f("Northern hemisphere, Greenwich datum: grid track = true track + West longitude (− East longitude) × n")}
+<p>Example: point at 80° N 060° W, polar stereographic, true track 030° → grid track = 030 + 60 = <strong>090°</strong>.</p>
+<h2>Grivation</h2><p><strong>Grivation</strong> is the angle between grid north and magnetic north: it combines variation and convergence. Lines of equal grivation (isogrivs) are shown on polar charts. In the previous example, with a variation of 20° W, the magnetic track is 050° and the grid track 090°: grivation is 40° W.</p>
+<h2>In flight</h2><ul><li>Inertial reference systems provide true and grid heading; the magnetic compass is no longer reliable where the horizontal component of the field is weak.</li>
+<li>The crew switches the heading reference to <strong>TRUE</strong> on entering the published polar area, then back to magnetic on leaving it.</li>
+<li>Points of attention: choice of alternates, fuel temperature (freezing risk), HF/SATCOM communications, cosmic radiation and solar activity.</li></ul>
+${exam(`<ul><li>Constant grid track on a straight line; varying true track.</li><li>Convergence = ch.long × n relative to the datum meridian.</li><li>Grivation = angle between grid north and magnetic north.</li></ul>`)}
+${quiz(
+  q("80° N 030° E, polar stereographic chart, Greenwich datum, true track 120°. Grid track?", "East longitude: grid = 120 − 30 = 090°."),
+  q("Why is magnetic heading not used near the north magnetic pole?", "The horizontal component of the field is too weak there and variation changes very quickly: the compass becomes sluggish, inaccurate, then unusable."),
+)}` },
     ] },
     { id: "estime", title: "Dead reckoning", topics: [
       { id: "triangle", title: "Triangle of velocities and wind components", components: ["adiru", "pitot"], layers: ["sondes"], view: "top",
@@ -164,6 +181,43 @@ ${a350(`<p>The FMS computes the top of descent (T/D) and a managed vertical prof
 ${quiz(
   q("5 % gradient at GS 200 kt: vertical speed?", "≈ 5 × 200 = 1000 ft/min."),
   q("Losing 9000 ft on a 3° path: what distance?", "≈ 30 NM."),
+)}` },
+      { id: "calculs", title: "Navigation computations: TAS, Mach, time and fuel", components: ["adiru", "pitot", "tat", "fms"], layers: ["sondes"], view: "cockpit",
+        keywords: "computer TAS CAS Mach speed of sound temperature time distance fuel fuel flow ETA computed wind",
+        html: `<p>Computation questions rely on a few relations, worked on a navigation computer or mentally.</p>
+<h2>Speeds</h2>
+${f("TAS ≈ CAS × (1 + 0.02 × altitude in thousands of ft)   (approximation, standard conditions)")}
+${f("Speed of sound a (kt) = 38.94 × √T (T in kelvin)   ;   TAS = M × a")}
+<ul><li>At ISA sea level (15 °C, 288.15 K): a ≈ 661 kt.</li><li>At FL350 ISA (−54.3 °C): a ≈ 576 kt; M 0.85 gives a TAS ≈ 490 kt.</li><li>At constant Mach, TAS increases with temperature: at ISA +10 at FL350, a ≈ 589 kt and M 0.85 ≈ 501 kt.</li><li>Example of the 2 % rule: CAS 280 kt at FL350 → ≈ 280 × 1.70 ≈ 476 kt (actual value ≈ 472 kt).</li></ul>
+<h2>Time, distance, fuel</h2>
+${f("Time = distance / GS   ;   fuel = fuel flow × time   ;   range = fuel / fuel flow × GS")}
+<p>Example: 540 NM at GS 450 kt → 1.2 h = <strong>72 min</strong>; at 6 t/h, 7.2 t is needed. With an extra 20 kt headwind (GS 430 kt), time becomes ≈ 75 min and fuel ≈ 7.5 t.</p>
+<h2>Finding the wind</h2><p>By comparing the observed air vector (true heading, TAS) and ground vector (track, GS), the triangle of velocities is rebuilt: the difference between the two vectors is the wind. The navigation system does this continuously (ADR + IR/GNSS).</p>
+<h2>Useful conversions</h2><ul><li>1 NM = 1.852 km; 1 ft = 0.3048 m; 1 kt ≈ 0.514 m/s.</li><li>Fuel: mass = volume × density (≈ 0.8 kg/L for kerosene); 1 USG = 3.785 L; 1 lb = 0.4536 kg.</li></ul>
+${exam(`<ul><li>a = 38.94 √T; TAS = M × a.</li><li>At constant Mach, warmer = higher TAS.</li><li>Check units (kg/L, USG, lb) before any fuel computation.</li></ul>`)}
+${quiz(
+  q("Speed of sound at −40 °C?", "T = 233.15 K; √T ≈ 15.27; a ≈ 38.94 × 15.27 ≈ 595 kt."),
+  q("Distance 900 NM, GS 480 kt, fuel flow 5.6 t/h. Trip fuel?", "Time = 1.875 h (1 h 52 min 30 s); fuel = 5.6 × 1.875 = 10.5 t."),
+)}` },
+      { id: "position", title: "Position lines, fixes and bearings", components: ["mmr", "adiru", "fms"], layers: ["sondes"], view: "top",
+        keywords: "position line DR position fix bearing QDM QDR relative bearing DME slant range running fix",
+        html: `<p>A <strong>position line</strong> is the locus of points where the aircraft can be according to a measurement. Two crossing lines give a <strong>fix</strong>; without a measurement, only a <strong>dead reckoning</strong> (DR) position is available, computed from heading, TAS, forecast wind and time.</p>
+<h2>Classic position lines</h2>
+<div class="tw"><table><thead><tr><th>Measurement</th><th>Position line</th></tr></thead><tbody>
+<tr><td>VOR radial (QDR)</td><td>Straight line from the station; apply the variation at the <strong>station</strong></td></tr>
+<tr><td>NDB bearing</td><td>Straight line through the station; measured on board: variation at the <strong>aircraft</strong></td></tr>
+<tr><td>DME distance</td><td>Circle centred on the station</td></tr>
+<tr><td>Radio altitude, terrain</td><td>Useful to confirm a position, not for a horizontal fix</td></tr></tbody></table></div>
+${f("QDM = magnetic heading + relative bearing (modulo 360)   ;   QDR = QDM ± 180")}
+<p>Example: magnetic heading 060°, ADF relative bearing 330° → QDM 030°, the aircraft is on the beacon's QDR 210°.</p>
+<h2>DME slant range</h2>
+${f("Ground distance ≈ √(DME² − h²)   (h in NM: 1 NM ≈ 6076 ft)")}
+<p>Example: 10 NM DME at FL360 (h ≈ 5.9 NM) → ground distance ≈ 8.1 NM. The difference is negligible far from the station, large overhead (the DME then reads the height in NM).</p>
+<h2>Fix quality</h2><ul><li>Ideal cut angle 90°; below 30° the position is very inaccurate.</li><li>Three lines form an error triangle ("cocked hat") that shows the quality.</li><li><strong>Running fix</strong>: a first line is moved parallel to itself by the path flown (track and distance) up to the second measurement.</li></ul>
+<p>On a modern aircraft the FMS blends IRS, GNSS and DME/DME; the crew monitors accuracy (EPU/ANP compared with RNP) and cross-checks with radio aids when in doubt.</p>
+${quiz(
+  q("Magnetic heading 300°, relative bearing 090°. QDM and QDR?", "QDM = 300 + 90 = 030°; QDR = 210°."),
+  q("Why do a co-located VOR and DME give a good fix?", "The radial (straight line) and the DME arc (circle centred at the same point) always cross at 90°."),
 )}` },
     ] },
   ],

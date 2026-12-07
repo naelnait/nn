@@ -114,6 +114,26 @@ ${exam(`<ul><li>Load sheet signed by the commander before departure.</li><li>LMC
 ${quiz(
   q("Five extra passengers board after the load sheet has been issued. What do you do?", "Enter them as a last minute change if within the operator's LMC limit and the mass and balance limits; otherwise issue a new load sheet."),
 )}` },
+      { id: "exemple", title: "Complete worked example using indices", parts: ["fuselage", "cargo-doors"], layers: ["carburant"], view: "side",
+        keywords: "index DOI worked example cabin zones holds ZFM TOM %MAC arm fuel index envelope",
+        html: `<p>Fictitious example, rounded figures, to follow the whole chain of an index-based load sheet.</p>
+${f("Index = mass (kg) × (arm − 25.0 m) / 2000 + 50   ;   LEMAC = 24.0 m ; MAC = 7.0 m")}
+<h2>Data</h2><div class="tw"><table><thead><tr><th>Item</th><th>Mass (kg)</th><th>Arm (m)</th><th>Δ index</th></tr></thead><tbody>
+<tr><td>DOM (DOI = 60)</td><td>130,000</td><td>25.15</td><td>—</td></tr>
+<tr><td>Cabin A: 60 adults</td><td>5,040</td><td>15</td><td>−25.2</td></tr>
+<tr><td>Cabin B: 150 adults</td><td>12,600</td><td>30</td><td>+31.5</td></tr>
+<tr><td>Cabin C: 80 adults</td><td>6,720</td><td>40</td><td>+50.4</td></tr>
+<tr><td>Forward hold</td><td>6,000</td><td>18</td><td>−21.0</td></tr>
+<tr><td>Aft hold</td><td>4,000</td><td>36</td><td>+22.0</td></tr></tbody></table></div>
+<h2>Zero fuel</h2><p>ZFM = 164,360 kg; index = 60 − 25.2 + 31.5 + 50.4 − 21.0 + 22.0 = <strong>117.7</strong>.</p>
+${f("Arm = 25.0 + (index − 50) × 2000 / mass")}
+<p>ZF arm = 25.0 + 67.7 × 2000 / 164,360 ≈ 25.82 m → %MAC = (25.82 − 24.0) / 7.0 ≈ <strong>26.1 %</strong>.</p>
+<h2>At take-off</h2><p>Take-off fuel 60,000 kg, fuel index read from the table: −8.0. TOM = 224,360 kg; index = 109.7; arm = 25.0 + 59.7 × 2000 / 224,360 ≈ 25.53 m → <strong>21.9 % MAC</strong>. The fuel, located forward of the zero-fuel CG, moves the CG forward.</p>
+<h2>Checks</h2><ul><li>Each mass (ZFM, TOM, LM) below its limit; each point (mass, index) inside the corresponding envelope.</li><li>The take-off CG is used to set the stabiliser.</li><li>If a point is outside the envelope: move cargo or passengers (Δx = m·d/M), or reduce the load.</li></ul>
+${quiz(
+  q("In the example, the 4,000 kg in the aft hold are moved to the forward hold (18 m). New ZF index?", "Δ = 4000 × (18 − 36) / 2000 = −36 → index 81.7; arm ≈ 25.0 + 31.7 × 2000 / 164,360 ≈ 25.39 m, i.e. ≈ 19.8 % MAC."),
+  q("Why use indices rather than moments?", "Moments are very large numbers; the index (scaled and offset) is easy to handle and is plotted directly on the load sheet envelope."),
+)}` },
     ] },
   ],
 };
