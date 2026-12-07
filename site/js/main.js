@@ -9,6 +9,7 @@ import { PART_INFO } from "../data/parts.js";
 import { createRunway } from "./runway.js";
 import { mountCockpit } from "./cockpit/page.js";
 import { TOPIC_DISPLAY } from "./cockpit/notes.js";
+import { mountFlows } from "./flow.js";
 
 const $ = (s) => document.querySelector(s);
 const canvas = $("#view");
@@ -419,7 +420,7 @@ const markNav = (t) => {
 };
 
 // ------------------------------------------------------------ routage
-const route = () => {
+const routeTo = () => {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
   const [a, b, c] = h.split("/");
   if (a === "poste") return cockpit.show(b);
@@ -435,6 +436,11 @@ const route = () => {
     if (t) return showTopic(t);
   }
   showHome();
+};
+// Animated airflow figures embedded in the course text are (re)mounted after every page change.
+const route = () => {
+  routeTo();
+  mountFlows(panel);
 };
 const cockpit = mountCockpit({ stage: $(".stage"), panel, viewer, crumbs, tip });
 addEventListener("hashchange", route);

@@ -431,6 +431,7 @@ export function buildOverlays(viewer) {
   viewer.addLayer("forces", forces);
 
   const vortex = new THREE.Group();
+  const vortexTracers = [];
   const mat = new THREE.MeshBasicMaterial({ color: 0x8fd8ff, transparent: true, opacity: 0.85 });
   for (const s of [1, -1]) {
     const tip = wingPoint(31.5, 0.9, 0);
@@ -441,7 +442,16 @@ export function buildOverlays(viewer) {
       const r = 0.35 + 1.4 * Math.min(1, k * 3);
       pts.push(new THREE.Vector3(tip.x - k * 70, tip.y + 0.2 + r * Math.sin(a) - k * 4, s * tip.z - s * 0.8 * k + r * Math.cos(a)));
     }
-    vortex.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 600, 0.14, 6, false), mat));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    vortex.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 600, 0.14, 6, false), mat));
+    // tracer particles running down the vortex core, so the rotation and drift can be seen
+    const n = 160;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    const dots = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xe8f6ff, size: 0.45, transparent: true, opacity: 0.95, depthWrite: false }));
+    dots.frustumCulled = false;
+    vortex.add(dots);
+    vortexTracers.push({ curve, geo, n });
   }
   // déflexion vers le bas derrière l'aile (downwash)
   for (let z = -24; z <= 24; z += 6) {
@@ -453,6 +463,18 @@ export function buildOverlays(viewer) {
   let t = 0;
   viewer.tickers.push((dt) => {
     t += dt;
-    mat.opacity = 0.55 + 0.25 * Math.sin(t * 3);
+    mat.opacity = 0.35 + 0.15 * Math.sin(t * 3);
+    if (!vortex.visible) return;
+    const p = new THREE.Vector3();
+    for (const { curve, geo, n } of vortexTracers) {
+      const arr = geo.attributes.position.array;
+      for (let i = 0; i < n; i++) {
+        curve.getPointAt((i / n + t * 0.035) % 1, p);
+        arr[i * 3] = p.x;
+        arr[i * 3 + 1] = p.y;
+        arr[i * 3 + 2] = p.z;
+      }
+      geo.attributes.position.needsUpdate = true;
+    }
   });
 }

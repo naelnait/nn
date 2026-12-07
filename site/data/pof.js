@@ -1,5 +1,5 @@
 // 081 — Principes du vol (avion)
-import { exam, a350, f, q, quiz } from "./_h.js";
+import { exam, a350, f, q, quiz, flow } from "./_h.js";
 export default {
   code: "081", id: "pof", name: "Principes du vol",
   chapters: [
@@ -75,6 +75,10 @@ ${quiz(
 <li><strong>Interférence</strong> : aux jonctions (aile/fuselage, mâts, empennages) ; réduite par des carénages (karman) et des congés de raccordement.</li>
 <li>La traînée parasite croît comme <strong>V²</strong> (à EAS) ; elle domine à grande vitesse.</li>
 <li>Train sorti, volets, aérofreins : forte augmentation. Les carénages de rails de volets et de train réduisent la traînée.</li></ul>
+<h2>Voir l'écoulement</h2>
+${flow("friction")}
+${flow("form")}
+${flow("interference")}
 ${exam(`<p>Traînée parasite ∝ V² ; traînée induite ∝ 1/V². À vitesse double : parasite ×4, induite ÷4.</p>`)}
 ${quiz(
   q("Quelles sont les trois composantes de la traînée parasite ?", "Frottement, forme (pression) et interférence."),
@@ -86,6 +90,7 @@ ${f("CDi = CL² / (π·A·e)   ·   Di ∝ W² / (ρ·V²·b²)")}
 <ul><li>Maximale à <strong>basse vitesse</strong> (CL élevé), en 1/V² ; elle augmente avec la masse (W²) et le facteur de charge.</li>
 <li>Elle diminue avec l'<strong>allongement</strong> et une <strong>répartition elliptique</strong> de la portance (e = 1) ; les winglets et réservoirs de bout d'aile réduisent les tourbillons.</li>
 <li>Pour une même portance, une aile à fort allongement a moins de traînée induite (planeurs).</li></ul>
+${flow("induced")}
 <h2>Turbulence de sillage</h2>
 <p>Les tourbillons sont les plus forts derrière un avion <strong>lourd, lent et lisse</strong> (CL élevé, volets rentrés). Ils descendent (de l'ordre de 300 à 500 ft/min) et dérivent avec le vent ; près du sol ils s'écartent latéralement et peuvent rester sur la piste par vent traversier faible.</p>
 <h2>Effet de sol</h2>
@@ -250,6 +255,7 @@ ${quiz(
 <li>Derrière le choc, la couche limite peut décoller : <strong>buffet haute vitesse</strong>, perte de portance, efficacité réduite des gouvernes.</li>
 <li><strong>Mach de divergence de traînée</strong> (MDD), juste au-dessus de Mcrit : la traînée d'onde fait croître la traînée rapidement.</li>
 <li>Le centre de poussée recule vers mi-corde et le downwash sur l'empennage diminue : tendance à piquer (<strong>Mach tuck</strong>), compensée par le Mach trim.</li></ul>
+${flow("wave")}
 ${exam(`<ul><li>a ne dépend que de T.</li><li>Choc normal : derrière, subsonique, P, T, ρ ↑, pression totale ↓.</li><li>Mcrit ↓ si incidence ↑.</li><li>Mach tuck : CP recule.</li></ul>`)}
 ${quiz(
   q("Au FL350 en ISA (−54,3 °C), quelle est la vitesse du son ?", "38,94 × √218,85 ≈ 576 kt."),

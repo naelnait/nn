@@ -7,3 +7,5 @@ export const f = (s) => `<div class="formula">${s}</div>`;
 export const q = (question, answer) => `<details class="q"><summary>${question}</summary><p>${answer}</p></details>`;
 // Group of self-check questions under a heading.
 export const quiz = (...items) => `<h2>${tx("Questions de contrôle", "Review questions")}</h2>${items.join("")}`;
+// Animated airflow figure (see js/flow.js), mounted when the topic is shown.
+export const flow = (id) => `<div class="flow" data-flow="${id}"></div>`;

@@ -1,5 +1,5 @@
 // 081 — Principles of flight (aeroplane)
-import { exam, a350, f, q, quiz } from "../_h.js";
+import { exam, a350, f, q, quiz, flow } from "../_h.js";
 export default {
   code: "081", id: "pof", name: "Principles of Flight",
   chapters: [
@@ -75,6 +75,10 @@ ${quiz(
 <li><strong>Interference</strong>: at junctions (wing/fuselage, pylons, tail); reduced by fairings and fillets.</li>
 <li>Parasite drag grows with <strong>V²</strong> (at EAS); it dominates at high speed.</li>
 <li>Gear down, flaps, speedbrakes: large increase. Flap track and gear fairings reduce drag.</li></ul>
+<h2>See the airflow</h2>
+${flow("friction")}
+${flow("form")}
+${flow("interference")}
 ${exam(`<p>Parasite drag ∝ V²; induced drag ∝ 1/V². At twice the speed: parasite ×4, induced ÷4.</p>`)}
 ${quiz(
   q("What are the three components of parasite drag?", "Skin friction, form (pressure) and interference."),
@@ -86,6 +90,7 @@ ${f("CDi = CL² / (π·A·e)   ·   Di ∝ W² / (ρ·V²·b²)")}
 <ul><li>Greatest at <strong>low speed</strong> (high CL), as 1/V²; it increases with mass (W²) and load factor.</li>
 <li>It decreases with <strong>aspect ratio</strong> and an <strong>elliptical lift distribution</strong> (e = 1); winglets and tip tanks reduce the vortices.</li>
 <li>For the same lift, a high-aspect-ratio wing has less induced drag (gliders).</li></ul>
+${flow("induced")}
 <h2>Wake turbulence</h2>
 <p>Vortices are strongest behind a <strong>heavy, slow, clean</strong> aircraft (high CL, flaps up). They descend (around 300 to 500 ft/min) and drift with the wind; near the ground they spread sideways and may stay on the runway in a light crosswind.</p>
 <h2>Ground effect</h2>
@@ -250,6 +255,7 @@ ${quiz(
 <li>Behind the shock, the boundary layer may separate: <strong>high-speed buffet</strong>, loss of lift, reduced control effectiveness.</li>
 <li><strong>Drag divergence Mach</strong> (MDD), just above Mcrit: wave drag makes drag rise quickly.</li>
 <li>The centre of pressure moves aft towards mid-chord and downwash on the tail decreases: nose-down tendency (<strong>Mach tuck</strong>), corrected by the Mach trim.</li></ul>
+${flow("wave")}
 ${exam(`<ul><li>a depends only on T.</li><li>Normal shock: subsonic behind, P, T, ρ ↑, total pressure ↓.</li><li>Mcrit ↓ as angle of attack ↑.</li><li>Mach tuck: CP moves aft.</li></ul>`)}
 ${quiz(
   q("At FL350 in ISA (−54.3 °C), what is the speed of sound?", "38.94 × √218.85 ≈ 576 kt."),
