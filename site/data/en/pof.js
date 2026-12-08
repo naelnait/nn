@@ -67,21 +67,78 @@ ${quiz(
 )}` },
     ] },
     { id: "trainee", title: "Drag", topics: [
-      { id: "parasite", title: "Profile (parasite) drag", parts: ["fuselage", "engine-*", "main-gear-*", "nose-gear"], overlays: ["forces"], view: "front", anim: { gear: 1 }, controls: ["gear"],
+      { id: "parasite", title: "Parasite drag: overview", parts: ["fuselage", "engine-*", "main-gear-*", "nose-gear"], overlays: ["forces"], view: "front", anim: { gear: 1 }, controls: ["gear"],
         keywords: "skin friction form pressure interference ∝ V² fairing fillet gear speedbrakes contamination",
         html: `${f("D = ½·ρ·V²·S·CD")}
-<ul><li><strong>Skin friction</strong>: caused by the boundary layer; increases with wetted area and roughness (dirt, ice, damaged paint).</li>
-<li><strong>Form</strong> (pressure) drag: caused by the wake and separation; reduced by streamlined shapes.</li>
-<li><strong>Interference</strong>: at junctions (wing/fuselage, pylons, tail); reduced by fairings and fillets.</li>
+<ul><li><a href="#/pof/trainee/frottement"><strong>Skin friction</strong></a>: caused by the boundary layer; grows with the wetted area and roughness (dirt, ice, damaged paint).</li>
+<li><a href="#/pof/trainee/forme"><strong>Form</strong></a> (pressure): caused by the wake and flow separation; reduced by streamlined shapes.</li>
+<li><a href="#/pof/trainee/interference"><strong>Interference</strong></a>: at junctions (wing/fuselage, pylons, tail surfaces); reduced by fairings (karman) and fillets.</li>
 <li>Parasite drag grows with <strong>V²</strong> (at EAS); it dominates at high speed.</li>
-<li>Gear down, flaps, speedbrakes: large increase. Flap track and gear fairings reduce drag.</li></ul>
-<h2>See the airflow</h2>
-${flow("friction")}
-${flow("form")}
-${flow("interference")}
+<li>Gear down, flaps, speed brakes: large increase. Flap-track and gear fairings reduce drag.</li></ul>
+<p>The other kinds of drag have their own topics: <a href="#/pof/trainee/induite">induced drag</a> (due to lift) and <a href="#/pof/trainee/onde">wave drag</a> (compressibility, above the critical Mach number). Each topic shows the airflow in 3D on the aircraft and in an animation.</p>
 ${exam(`<p>Parasite drag ∝ V²; induced drag ∝ 1/V². At twice the speed: parasite ×4, induced ÷4.</p>`)}
 ${quiz(
   q("What are the three components of parasite drag?", "Skin friction, form (pressure) and interference."),
+)}` },
+      { id: "frottement", title: "Skin-friction drag", parts: ["fuselage", "wing-*"], overlays: ["flow-friction"], view: "skin",
+        keywords: "skin friction boundary layer laminar turbulent transition viscosity no-slip Reynolds number wetted area roughness laminar aerofoil ice insects shear",
+        html: `<p>Air is viscous: at the wall its speed is zero (<strong>no-slip condition</strong>), then it rises to the speed of the outer flow across a thin <strong>boundary layer</strong>. The shearing of the air in that layer exerts a rearward tangential force on the wall: skin-friction drag.</p>
+${f("τ = μ · (du/dy) at the wall   ·   Re = ρ·V·L / μ")}
+<h2>Laminar and turbulent boundary layer</h2>
+<ul><li><strong>Laminar</strong>: parallel streamlines, thin layer, low velocity gradient at the wall, hence <strong>low friction</strong>; but little energy near the wall: it <strong>separates easily</strong> in an adverse pressure gradient.</li>
+<li><strong>Turbulent</strong>: mixing, thicker layer, 'fuller' velocity profile; steeper gradient at the wall, hence <strong>several times more friction</strong> (about 3 to 6 times at the same Reynolds number), but it <strong>resists separation better</strong>.</li>
+<li><strong>Transition</strong> comes earlier with a higher Reynolds number, a rough surface, an adverse pressure gradient (rising pressure) or a disturbed flow (vibration, noise, sweep).</li></ul>
+<h2>Factors</h2>
+<ul><li><strong>Wetted area</strong>: every surface washed by the air counts; an airliner has several times its wing area.</li>
+<li><strong>Surface condition</strong>: ice, dirt, insects, protruding rivets and damaged paint bring transition forward and thicken the boundary layer.</li>
+<li><strong>Speed</strong>: like all parasite drag it grows with V²; the coefficient C<sub>f</sub> decreases only slowly as Re rises.</li>
+<li>In cruise, skin friction is about half of an airliner's total drag.</li></ul>
+<p>A <strong>laminar aerofoil</strong> moves the maximum thickness aft to keep a favourable pressure gradient longer and delay transition; it is very sensitive to leading-edge contamination.</p>
+${flow("friction")}
+${exam(`<ul><li>Laminar boundary layer: low friction, separates easily. Turbulent: high friction, resists separation.</li><li>Roughness, high Re, adverse gradient: earlier transition.</li><li>Skin friction ∝ wetted area and V².</li></ul>`)}
+${quiz(
+  q("Why does a turbulent boundary layer produce more friction than a laminar one?", "Its velocity profile is 'fuller': the velocity gradient at the wall, and so the shear, is higher."),
+  q("What advantage does the turbulent boundary layer have nonetheless?", "With more energy near the wall, it withstands an adverse pressure gradient better and separates later."),
+  q("What is the effect of ice on skin-friction drag?", "Roughness brings transition forward and thickens the boundary layer: friction increases (and maximum lift decreases)."),
+)}` },
+      { id: "forme", title: "Form (pressure) drag", parts: ["main-gear-*", "nose-gear"], overlays: ["flow-form"], view: "gear", anim: { gear: 1 }, controls: ["gear"],
+        keywords: "form drag pressure drag separation wake frontal area streamlined bluff body separation point adverse gradient Karman vortex street gear down fairing base drag",
+        html: `<p>Around a body, pressure is high where the air is slowed down (stagnation point at the front) and low where it accelerates. If the flow stayed attached to the rear, pressure would recover there and almost balance the front. But where pressure rises (<strong>adverse gradient</strong>) the boundary layer loses its energy and <strong>separates</strong>: a turbulent <strong>wake</strong> forms behind the body, where pressure stays low. The difference between the front pressure and the wake pressure pushes the body rearwards: this is form drag.</p>
+${f("D_form ∝ ½·ρ·V²·S_frontal·CD_form")}
+<h2>Effect of shape</h2>
+<div class="tw"><table><thead><tr><th>Body (same frontal area, 2D)</th><th>Approximate CD</th></tr></thead><tbody>
+<tr><td>Flat plate facing the flow</td><td>2.0</td></tr>
+<tr><td>Cylinder</td><td>1.2</td></tr>
+<tr><td>Streamlined body</td><td>≈ 0.1</td></tr></tbody></table></div>
+<ul><li>The later the separation, the narrower the wake and the lower the form drag. A body tapered at the rear lets pressure recover gradually.</li>
+<li>A body that is too slender gains little form drag but adds wetted area (friction): there is an optimum fineness ratio.</li>
+<li>A turbulent boundary layer separates later: on a bluff body, triggering transition can reduce form drag (vortex generators, golf ball).</li>
+<li>A separated wake is unstable: it sheds vortices alternately (<strong>Kármán vortex street</strong>), a source of vibration and noise (antennas, masts, cables).</li></ul>
+<h2>On the aircraft</h2>
+<ul><li>Gear down, doors open, fully extended flaps and speed brakes are poorly streamlined bodies: they greatly increase form drag. The gear is also used to slow the aircraft in descent or on approach.</li>
+<li>Flap-track and gear fairings, the tail cone and the APU exhaust are shaped to delay separation.</li></ul>
+${flow("form")}
+${exam(`<ul><li>Form drag: front/rear pressure difference due to separation and the wake.</li><li>For the same frontal area: flat plate ≫ cylinder ≫ streamlined body.</li><li>Adverse pressure gradient → separation.</li></ul>`)}
+${quiz(
+  q("Why does pressure not recover behind a cylinder in real flow?", "The boundary layer separates in the adverse gradient; the separated wake keeps a low pressure."),
+  q("Which item adds the most form drag on approach?", "The extended landing gear (with its doors), then fully extended flaps and speed brakes."),
+)}` },
+      { id: "interference", title: "Interference drag", parts: ["belly-fairing", "fuselage", "wing-*"], overlays: ["flow-interference"], view: "root",
+        keywords: "interference junction wing root karman fairing fillet horseshoe vortex corner separation pylon nacelle tail area rule",
+        html: `<p>The drag of a complete aircraft is greater than the sum of the drags of its parts measured separately. The excess is <strong>interference drag</strong>: at junctions, the flows round two bodies disturb each other.</p>
+<ul><li>Both surfaces accelerate the air in the corner they form; further aft, pressure has to rise more steeply: the <strong>adverse gradient</strong> is reinforced.</li>
+<li>The <strong>boundary layers</strong> of the two surfaces merge and thicken in the corner: towards the trailing edge they <strong>separate</strong> (corner separation).</li>
+<li>The fuselage boundary layer, slowed down ahead of the leading edge, rolls up into a <strong>horseshoe vortex</strong> that wraps round the root and trails along the upper and lower surfaces.</li></ul>
+<h2>Where and how to reduce it</h2>
+<ul><li><strong>Wing-fuselage</strong> junctions (the main one), <strong>pylon-wing-nacelle</strong>, <strong>tail-fuselage</strong>, struts and antennas.</li>
+<li><strong>Fairings</strong> (karman) and <strong>fillets</strong>: a gradual blend from one surface to the other avoids sharp corners and corner separation.</li>
+<li>Placement: engines on pylons ahead of and below the wing, horizontal tail out of the wake, junction angles close to 90°.</li>
+<li>At transonic speed, the distribution of cross-sections along the aircraft (<strong>area rule</strong>) also limits compressibility interference.</li></ul>
+${flow("interference")}
+${exam(`<ul><li>D(aircraft) &gt; Σ D(parts): the difference is interference drag.</li><li>It arises at junctions; it is reduced by fairings and fillets (karman).</li></ul>`)}
+${quiz(
+  q("What is the fairing that blends the wing into the fuselage called, and what does it reduce?", "The karman; it reduces interference drag by removing the sharp corner and the corner separation."),
+  q("Why does the flow separate in the wing-fuselage corner near the trailing edge?", "The boundary layers of the two surfaces merge and thicken there, and the adverse pressure gradient is reinforced."),
 )}` },
       { id: "induite", title: "Induced drag, vortices and ground effect", parts: ["wing-*"], overlays: ["vortex"], view: "wake",
         keywords: "wing tip vortex aspect ratio winglet downwash induced angle of attack elliptical distribution Oswald factor wake turbulence ground effect",
@@ -100,6 +157,24 @@ ${exam(`<ul><li>CDi = CL²/(πAe).</li><li>Strongest wake: heavy, slow, clean. A
 ${quiz(
   q("Mass increases by 10 % at constant speed. Effect on induced drag?", "It increases by about 21 % (∝ W²)."),
   q("Why does the aircraft \"float\" when entering ground effect?", "Induced drag decreases and lift increases for the same attitude."),
+)}` },
+      { id: "onde", title: "Wave drag (compressibility)", parts: ["wing-*"], overlays: ["flow-wave"], view: "wing",
+        keywords: "wave drag compressibility shock wave supersonic pocket critical Mach MDD drag divergence sweep supercritical aerofoil thickness ratio area rule buffet shock-induced separation",
+        html: `<p>Above the <a href="#/pof/grande-vitesse/mach">critical Mach number</a>, the air locally reaches Mach 1 on the upper surface: a <strong>supersonic pocket</strong> forms and ends in an almost normal <strong>shock wave</strong>. Across the shock the air slows abruptly and loses total pressure: this energy, dissipated as heat, is <strong>wave drag</strong>. The shock also thickens the boundary layer and can make it separate, adding separation drag and buffet.</p>
+${f("ΔCD_wave ≈ 20·(M − Mcrit)⁴   (empirical approximation)")}
+<ul><li>Zero below the critical Mach number, wave drag grows very fast above it: the <strong>drag-divergence Mach number</strong> (MDD) marks the start of the steep rise (usual criterion: dCD/dM = 0.1, or + 20 drag counts).</li>
+<li>The shock moves aft and strengthens as Mach increases; beyond a local Mach number of about 1.3 the boundary layer separates at the foot of the shock.</li>
+<li>It increases with <strong>angle of attack</strong> (mass, altitude, load factor), <strong>thickness ratio</strong> and <strong>camber</strong>, which lower the critical Mach number.</li></ul>
+<h2>How to delay it</h2>
+<ul><li><strong>Sweep</strong>: only the velocity component normal to the leading edge counts, M<sub>n</sub> ≈ M·cos Λ; the wing's critical Mach number rises.</li>
+<li><strong>Supercritical aerofoil</strong>: flattened upper surface, the supersonic pocket is long but weak, the shock is weaker and further aft; lift is recovered by aft camber.</li>
+<li><strong>Low thickness ratio</strong> and the <strong>area rule</strong> (smooth distribution of cross-sections along the aircraft).</li></ul>
+${a350(`<p>Cruise around M 0.85, about 32° of sweep, supercritical sections and a moderate thickness ratio: the aircraft flies just below MDD, where wave drag stays small.</p>`)}
+${flow("wave")}
+${exam(`<ul><li>Wave drag: above Mcrit, due to the shock (total-pressure loss) and the separation it causes.</li><li>MDD: start of the steep rise in CD.</li><li>Sweep, supercritical sections, low thickness: higher Mcrit and MDD.</li></ul>`)}
+${quiz(
+  q("Wing swept 30°, M = 0.85. Mach number normal to the leading edge?", "0.85 × cos 30° ≈ 0.74."),
+  q("Why does drag increase when the shock makes the boundary layer separate?", "On top of the wave drag of the shock itself, the separated wake adds pressure drag; it is also the origin of high-speed buffet."),
 )}` },
       { id: "polaire", title: "Drag polar, lift/drag ratio and characteristic speeds", parts: ["wing-*"], overlays: ["forces"], view: "side",
         keywords: "maximum lift/drag VMD VMP polar L/D tangent speed stability back of the drag curve endurance range 1.32 VMD",
@@ -255,7 +330,7 @@ ${quiz(
 <li>Behind the shock, the boundary layer may separate: <strong>high-speed buffet</strong>, loss of lift, reduced control effectiveness.</li>
 <li><strong>Drag divergence Mach</strong> (MDD), just above Mcrit: wave drag makes drag rise quickly.</li>
 <li>The centre of pressure moves aft towards mid-chord and downwash on the tail decreases: nose-down tendency (<strong>Mach tuck</strong>), corrected by the Mach trim.</li></ul>
-${flow("wave")}
+<p>Wave drag and the ways to delay it are detailed in the <a href="#/pof/trainee/onde">Wave drag</a> topic, with the animated airflow.</p>
 ${exam(`<ul><li>a depends only on T.</li><li>Normal shock: subsonic behind, P, T, ρ ↑, total pressure ↓.</li><li>Mcrit ↓ as angle of attack ↑.</li><li>Mach tuck: CP moves aft.</li></ul>`)}
 ${quiz(
   q("At FL350 in ISA (−54.3 °C), what is the speed of sound?", "38.94 × √218.85 ≈ 576 kt."),

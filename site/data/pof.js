@@ -67,21 +67,78 @@ ${quiz(
 )}` },
     ] },
     { id: "trainee", title: "Traînée", topics: [
-      { id: "parasite", title: "Traînée de profil (parasite)", parts: ["fuselage", "engine-*", "main-gear-*", "nose-gear"], overlays: ["forces"], view: "front", anim: { gear: 1 }, controls: ["gear"],
+      { id: "parasite", title: "Traînée parasite : vue d'ensemble", parts: ["fuselage", "engine-*", "main-gear-*", "nose-gear"], overlays: ["forces"], view: "front", anim: { gear: 1 }, controls: ["gear"],
         keywords: "frottement forme pression interférence ∝ V² carénage karman train aérofreins contamination",
         html: `${f("D = ½·ρ·V²·S·CD")}
-<ul><li><strong>Frottement</strong> : dû à la couche limite ; augmente avec la surface mouillée et la rugosité (saleté, givre, peinture abîmée).</li>
-<li><strong>Forme</strong> (pression) : due au sillage et au décollement ; réduite par des formes profilées.</li>
-<li><strong>Interférence</strong> : aux jonctions (aile/fuselage, mâts, empennages) ; réduite par des carénages (karman) et des congés de raccordement.</li>
+<ul><li><a href="#/pof/trainee/frottement"><strong>Frottement</strong></a> : dû à la couche limite ; augmente avec la surface mouillée et la rugosité (saleté, givre, peinture abîmée).</li>
+<li><a href="#/pof/trainee/forme"><strong>Forme</strong></a> (pression) : due au sillage et au décollement ; réduite par des formes profilées.</li>
+<li><a href="#/pof/trainee/interference"><strong>Interférence</strong></a> : aux jonctions (aile/fuselage, mâts, empennages) ; réduite par des carénages (karman) et des congés de raccordement.</li>
 <li>La traînée parasite croît comme <strong>V²</strong> (à EAS) ; elle domine à grande vitesse.</li>
 <li>Train sorti, volets, aérofreins : forte augmentation. Les carénages de rails de volets et de train réduisent la traînée.</li></ul>
-<h2>Voir l'écoulement</h2>
-${flow("friction")}
-${flow("form")}
-${flow("interference")}
+<p>Les autres formes de traînée ont leur propre fiche : <a href="#/pof/trainee/induite">traînée induite</a> (liée à la portance) et <a href="#/pof/trainee/onde">traînée d'onde</a> (compressibilité, au-delà du Mach critique). Chaque fiche montre l'écoulement en 3D sur l'avion et dans une animation.</p>
 ${exam(`<p>Traînée parasite ∝ V² ; traînée induite ∝ 1/V². À vitesse double : parasite ×4, induite ÷4.</p>`)}
 ${quiz(
   q("Quelles sont les trois composantes de la traînée parasite ?", "Frottement, forme (pression) et interférence."),
+)}` },
+      { id: "frottement", title: "Traînée de frottement", parts: ["fuselage", "wing-*"], overlays: ["flow-friction"], view: "skin",
+        keywords: "frottement couche limite laminaire turbulente transition viscosité adhérence nombre de Reynolds surface mouillée rugosité profil laminaire givre insectes cisaillement",
+        html: `<p>L'air est visqueux : au contact de la paroi sa vitesse est nulle (<strong>condition d'adhérence</strong>), puis elle remonte jusqu'à la vitesse de l'écoulement extérieur à travers une fine <strong>couche limite</strong>. Le cisaillement de l'air dans cette couche exerce sur la paroi une force tangente vers l'arrière : la traînée de frottement.</p>
+${f("τ = μ · (du/dy) à la paroi   ·   Re = ρ·V·L / μ")}
+<h2>Couche limite laminaire et turbulente</h2>
+<ul><li><strong>Laminaire</strong> : filets parallèles, couche mince, faible gradient de vitesse à la paroi, donc <strong>faible frottement</strong> ; mais peu d'énergie près de la paroi : elle <strong>décolle facilement</strong> dans un gradient de pression défavorable.</li>
+<li><strong>Turbulente</strong> : brassage, couche plus épaisse, profil de vitesse plus « plein » ; gradient à la paroi plus fort, donc <strong>frottement plusieurs fois supérieur</strong> (de l'ordre de 3 à 6 fois à Reynolds égal), mais elle <strong>résiste mieux au décollement</strong>.</li>
+<li>La <strong>transition</strong> se produit d'autant plus tôt que le nombre de Reynolds est grand, que la surface est rugueuse, que le gradient de pression est défavorable (pression qui remonte) ou que l'écoulement est perturbé (vibrations, bruit, flèche).</li></ul>
+<h2>Facteurs</h2>
+<ul><li><strong>Surface mouillée</strong> : toute la surface baignée par l'air compte ; un avion de ligne en a plusieurs fois la surface alaire.</li>
+<li><strong>État de surface</strong> : givre, salissures, insectes, rivets saillants, peinture abîmée avancent la transition et épaississent la couche limite.</li>
+<li><strong>Vitesse</strong> : comme toute traînée parasite, elle croît en V² ; le coefficient C<sub>f</sub> diminue seulement lentement quand Re augmente.</li>
+<li>En croisière, le frottement représente environ la moitié de la traînée totale d'un avion de ligne.</li></ul>
+<p>Un <strong>profil laminaire</strong> recule l'épaisseur maximale pour garder un gradient de pression favorable plus longtemps et retarder la transition ; il est très sensible à la contamination du bord d'attaque.</p>
+${flow("friction")}
+${exam(`<ul><li>Couche limite laminaire : faible frottement, décolle facilement. Turbulente : frottement élevé, résiste au décollement.</li><li>Rugosité, Re élevé, gradient défavorable : transition plus tôt.</li><li>Frottement ∝ surface mouillée et V².</li></ul>`)}
+${quiz(
+  q("Pourquoi une couche limite turbulente produit-elle plus de frottement qu'une couche laminaire ?", "Son profil de vitesse est plus « plein » : le gradient de vitesse à la paroi, donc le cisaillement, est plus fort."),
+  q("Quel avantage a pourtant la couche limite turbulente ?", "Plus énergétique près de la paroi, elle résiste mieux au gradient de pression défavorable et décolle plus tard."),
+  q("Quel est l'effet du givre sur la traînée de frottement ?", "La rugosité avance la transition et épaissit la couche limite : le frottement augmente (et la portance maximale diminue)."),
+)}` },
+      { id: "forme", title: "Traînée de forme (pression)", parts: ["main-gear-*", "nose-gear"], overlays: ["flow-form"], view: "gear", anim: { gear: 1 }, controls: ["gear"],
+        keywords: "traînée de forme pression décollement sillage maître-couple corps profilé non profilé point de décollement gradient défavorable allée de Kármán train sorti carénage culot",
+        html: `<p>Autour d'un corps, la pression est forte là où l'air est freiné (point d'arrêt à l'avant) et faible là où il accélère. Si l'écoulement restait attaché jusqu'à l'arrière, la pression y remonterait et compenserait presque celle de l'avant. Mais dans la zone où la pression remonte (<strong>gradient défavorable</strong>), la couche limite perd son énergie et <strong>décolle</strong> : derrière le corps se forme un <strong>sillage</strong> tourbillonnaire où la pression reste basse. La différence entre la pression à l'avant et la pression du sillage pousse le corps vers l'arrière : c'est la traînée de forme.</p>
+${f("D_forme ∝ ½·ρ·V²·S_maître-couple·CD_forme")}
+<h2>Influence de la forme</h2>
+<div class="tw"><table><thead><tr><th>Corps (même maître-couple, 2D)</th><th>CD approximatif</th></tr></thead><tbody>
+<tr><td>Plaque plane face au vent</td><td>2,0</td></tr>
+<tr><td>Cylindre</td><td>1,2</td></tr>
+<tr><td>Corps profilé (fuseau)</td><td>≈ 0,1</td></tr></tbody></table></div>
+<ul><li>Plus le décollement est tardif, plus le sillage est étroit et plus la traînée de forme est faible. Un corps profilé effilé à l'arrière laisse la pression remonter progressivement.</li>
+<li>Un corps trop allongé gagne peu en traînée de forme mais ajoute de la surface mouillée (frottement) : il existe une finesse de corps optimale.</li>
+<li>Une couche limite turbulente décolle plus tard : sur un corps non profilé, provoquer la transition peut réduire la traînée de forme (générateurs de tourbillons, balle de golf).</li>
+<li>Un sillage décollé est instable : il lâche alternativement des tourbillons (<strong>allée de Kármán</strong>), source de vibrations et de bruit (antennes, mâts, câbles).</li></ul>
+<h2>Sur l'avion</h2>
+<ul><li>Train sorti, trappes ouvertes, volets en grand braquage et aérofreins sont des corps peu profilés : ils augmentent fortement la traînée de forme. Le train sert aussi à freiner l'avion en descente ou en approche.</li>
+<li>Les carénages de rails de volets, de train, le cône arrière et l'APU sont dessinés pour retarder le décollement.</li></ul>
+${flow("form")}
+${exam(`<ul><li>Traînée de forme : différence de pression avant/arrière due au décollement et au sillage.</li><li>À maître-couple égal : plaque ≫ cylindre ≫ corps profilé.</li><li>Gradient de pression défavorable → décollement.</li></ul>`)}
+${quiz(
+  q("Pourquoi la pression ne remonte-t-elle pas derrière un cylindre en écoulement réel ?", "La couche limite décolle dans le gradient défavorable ; le sillage décollé garde une pression basse."),
+  q("Quel élément de l'avion augmente le plus la traînée de forme en approche ?", "Le train d'atterrissage sorti (avec ses trappes), puis les volets en grand braquage et les aérofreins."),
+)}` },
+      { id: "interference", title: "Traînée d'interférence", parts: ["belly-fairing", "fuselage", "wing-*"], overlays: ["flow-interference"], view: "root",
+        keywords: "interférence jonction emplanture karman carénage congé de raccordement tourbillon en fer à cheval décollement de coin mât nacelle empennage règle des aires",
+        html: `<p>La traînée d'un avion complet est supérieure à la somme des traînées de ses éléments mesurés séparément. L'excédent est la <strong>traînée d'interférence</strong> : aux jonctions, les écoulements de deux corps se gênent.</p>
+<ul><li>Les deux surfaces accélèrent l'air dans le coin qu'elles forment ; plus loin, la pression doit remonter plus fortement : le <strong>gradient défavorable</strong> est renforcé.</li>
+<li>Les <strong>couches limites</strong> des deux surfaces se rejoignent et s'épaississent dans le coin : vers le bord de fuite, elles <strong>décollent</strong> (décollement de coin).</li>
+<li>La couche limite du fuselage, freinée devant le bord d'attaque, s'enroule en un <strong>tourbillon en fer à cheval</strong> qui contourne l'emplanture et file le long de l'extrados et de l'intrados.</li></ul>
+<h2>Où et comment la réduire</h2>
+<ul><li>Jonctions <strong>aile-fuselage</strong> (la principale), <strong>mât-aile-nacelle</strong>, <strong>empennages-fuselage</strong>, haubans et antennes.</li>
+<li><strong>Carénages de raccordement</strong> (karman) et <strong>congés</strong> : le passage progressif d'une surface à l'autre évite les angles vifs et le décollement de coin.</li>
+<li>Placement des éléments : moteurs sur mâts en avant et sous l'aile, empennage horizontal hors du sillage, angle de jonction proche de 90°.</li>
+<li>En transsonique, la répartition des sections le long de l'avion (<strong>règle des aires</strong>) limite aussi les interférences de compressibilité.</li></ul>
+${flow("interference")}
+${exam(`<ul><li>D(avion) &gt; Σ D(éléments) : la différence est la traînée d'interférence.</li><li>Elle naît aux jonctions ; elle se réduit par les carénages et congés de raccordement (karman).</li></ul>`)}
+${quiz(
+  q("Comment appelle-t-on le carénage qui raccorde l'aile au fuselage et que réduit-il ?", "Le karman ; il réduit la traînée d'interférence en supprimant l'angle vif et le décollement de coin."),
+  q("Pourquoi l'air décolle-t-il dans le coin aile-fuselage près du bord de fuite ?", "Les couches limites des deux surfaces s'y rejoignent et s'épaississent, et le gradient de pression défavorable y est renforcé."),
 )}` },
       { id: "induite", title: "Traînée induite, tourbillons et effet de sol", parts: ["wing-*"], overlays: ["vortex"], view: "wake",
         keywords: "tourbillon marginal allongement winglet downwash incidence induite distribution elliptique facteur d'Oswald turbulence de sillage effet de sol",
@@ -100,6 +157,24 @@ ${exam(`<ul><li>CDi = CL²/(πAe).</li><li>Sillage maximal : lourd, lent, lisse.
 ${quiz(
   q("La masse augmente de 10 % à vitesse constante. Effet sur la traînée induite ?", "Elle augmente d'environ 21 % (∝ W²)."),
   q("Pourquoi l'avion « flotte »-t-il en entrant dans l'effet de sol ?", "La traînée induite diminue et la portance augmente à assiette égale."),
+)}` },
+      { id: "onde", title: "Traînée d'onde (compressibilité)", parts: ["wing-*"], overlays: ["flow-wave"], view: "wing",
+        keywords: "traînée d'onde compressibilité onde de choc poche supersonique Mach critique MDD divergence de traînée flèche profil supercritique épaisseur relative règle des aires buffet décollement induit",
+        html: `<p>Au-delà du <a href="#/pof/grande-vitesse/mach">Mach critique</a>, l'air atteint localement Mach 1 sur l'extrados : une <strong>poche supersonique</strong> se forme et se termine par une <strong>onde de choc</strong> presque normale. À la traversée du choc, l'air ralentit brutalement et perd de la pression totale : cette énergie dissipée en chaleur est la <strong>traînée d'onde</strong>. Le choc épaissit aussi la couche limite et peut la faire décoller, ce qui ajoute une traînée de décollement et du buffet.</p>
+${f("ΔCD_onde ≈ 20·(M − Mcrit)⁴   (approximation empirique)")}
+<ul><li>Nulle sous le Mach critique, la traînée d'onde croît très vite au-dessus : le <strong>Mach de divergence de traînée</strong> (MDD) marque le début de la forte hausse (critère usuel : dCD/dM = 0,1, ou + 20 points de traînée).</li>
+<li>Le choc recule et se renforce quand le Mach augmente ; au-delà d'un Mach local d'environ 1,3, la couche limite décolle au pied du choc.</li>
+<li>Elle augmente avec l'<strong>incidence</strong> (masse, altitude, facteur de charge), l'<strong>épaisseur relative</strong> et la <strong>cambrure</strong>, qui abaissent le Mach critique.</li></ul>
+<h2>Comment la retarder</h2>
+<ul><li><strong>Flèche</strong> : seule la composante de vitesse normale au bord d'attaque compte, M<sub>n</sub> ≈ M·cos Λ ; le Mach critique de l'aile augmente.</li>
+<li><strong>Profil supercritique</strong> : extrados aplati, la poche supersonique est longue mais faible, le choc est plus faible et plus en arrière ; la portance est récupérée par la cambrure arrière.</li>
+<li><strong>Faible épaisseur relative</strong> et <strong>règle des aires</strong> (répartition régulière des sections le long de l'avion).</li></ul>
+${a350(`<p>Croisière vers M 0,85, flèche d'environ 32°, profil supercritique et aile d'épaisseur relative modérée : le vol se fait juste sous le MDD, où la traînée d'onde reste faible.</p>`)}
+${flow("wave")}
+${exam(`<ul><li>Traînée d'onde : au-delà de Mcrit, due au choc (perte de pression totale) et au décollement qu'il provoque.</li><li>MDD : début de la forte hausse de CD.</li><li>Flèche, profil supercritique, faible épaisseur : Mcrit et MDD plus élevés.</li></ul>`)}
+${quiz(
+  q("Aile en flèche de 30°, M = 0,85. Mach normal au bord d'attaque ?", "0,85 × cos 30° ≈ 0,74."),
+  q("Pourquoi la traînée augmente-t-elle si le choc fait décoller la couche limite ?", "Au-delà de la traînée d'onde du choc lui-même, le sillage décollé ajoute une traînée de pression ; c'est aussi l'origine du buffet haute vitesse."),
 )}` },
       { id: "polaire", title: "Polaire, finesse et vitesses caractéristiques", parts: ["wing-*"], overlays: ["forces"], view: "side",
         keywords: "finesse max Vmd Vmp polaire L/D tangente stabilité de vitesse second régime vitesse de plus grande autonomie distance 1,32 Vmd",
@@ -255,7 +330,7 @@ ${quiz(
 <li>Derrière le choc, la couche limite peut décoller : <strong>buffet haute vitesse</strong>, perte de portance, efficacité réduite des gouvernes.</li>
 <li><strong>Mach de divergence de traînée</strong> (MDD), juste au-dessus de Mcrit : la traînée d'onde fait croître la traînée rapidement.</li>
 <li>Le centre de poussée recule vers mi-corde et le downwash sur l'empennage diminue : tendance à piquer (<strong>Mach tuck</strong>), compensée par le Mach trim.</li></ul>
-${flow("wave")}
+<p>La traînée d'onde et les moyens de la retarder sont détaillés dans la fiche <a href="#/pof/trainee/onde">Traînée d'onde</a>, avec l'écoulement animé.</p>
 ${exam(`<ul><li>a ne dépend que de T.</li><li>Choc normal : derrière, subsonique, P, T, ρ ↑, pression totale ↓.</li><li>Mcrit ↓ si incidence ↑.</li><li>Mach tuck : CP recule.</li></ul>`)}
 ${quiz(
   q("Au FL350 en ISA (−54,3 °C), quelle est la vitesse du son ?", "38,94 × √218,85 ≈ 576 kt."),

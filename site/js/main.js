@@ -10,6 +10,7 @@ import { createRunway } from "./runway.js";
 import { mountCockpit } from "./cockpit/page.js";
 import { TOPIC_DISPLAY } from "./cockpit/notes.js";
 import { mountFlows } from "./flow.js";
+import { buildDragFlows } from "./drag3d.js";
 
 const $ = (s) => document.querySelector(s);
 const canvas = $("#view");
@@ -48,6 +49,7 @@ const viewer = createViewer(canvas, {
 });
 buildSystems(viewer);
 buildOverlays(viewer);
+buildDragFlows(viewer);
 const runway = createRunway(viewer, $("#hud"));
 $("#loading").classList.add("done");
 
@@ -284,6 +286,7 @@ const showTopic = (t) => {
   <h1>${t.title}</h1>
   ${t.partIds.length ? `<div class="tags">${[...new Set(t.partIds.map((id) => groupLabel(id)))].map(([id, label]) => `<a class="tag" href="#/piece/${id}">${label}</a>`).join("")}</div>` : ""}
   ${(t.components ?? []).length ? `<div class="tags">${t.components.map((id) => COMP_OBJECTS.get(id)).filter(Boolean).map((c) => `<a class="tag comp" href="#/composant/${c.data.id}">${c.data.name}</a>`).join("")}</div>` : ""}
+  ${attachmentsHtml(t)}
   ${t.html}
   ${t.subject.id === "instruments" ? `<div class="box"><span class="t">${T("Poste de pilotage", "Flight deck")}</span><p style="margin:0">${T("Voir ces informations sur les écrans d'un poste de pilotage en 3D, alimentés par un modèle de vol :", "See this information on the displays of a 3D flight deck driven by a flight model:")} <a href="#/poste/${TOPIC_DISPLAY[t.id] ?? "pfd"}">${T("ouvrir le poste", "open the flight deck")} ›</a></p></div>` : ""}
   ${relatedHtml([...shared], t)}
@@ -293,6 +296,26 @@ const showTopic = (t) => {
   document.title = `${t.title} · ${t.subject.name} · A350-900 ATPL 3D`;
   void i;
 };
+// Animations attached to a topic: the 3D airflow drawn on the aircraft and the 2D flow figures.
+const FLOW_3D = new Set(["flow-friction", "flow-form", "flow-interference", "flow-wave", "vortex"]);
+function attachmentsHtml(t) {
+  const has3d = (t.overlays ?? []).some((o) => FLOW_3D.has(o));
+  const n2d = (t.html.match(/class="flow"/g) ?? []).length;
+  if (!has3d && !n2d) return "";
+  return `<div class="box attach"><span class="t">${T("Animations jointes", "Attached animations")}</span><div class="attach-row">${
+    has3d ? `<button type="button" class="chip" data-attach="3d">▶ ${T("Écoulement 3D sur l'avion", "3D airflow on the aircraft")}</button>` : ""
+  }${n2d ? `<button type="button" class="chip" data-attach="2d">▶ ${T("Animation de l'écoulement", "Airflow animation")}${n2d > 1 ? ` (${n2d})` : ""}</button>` : ""}</div></div>`;
+}
+panel.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-attach]");
+  if (!b) return;
+  if (b.dataset.attach === "2d") panel.querySelector(".flow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  else {
+    const t = topics.find((x) => x.href === location.hash);
+    if (t?.view) viewer.setView(t.view);
+    $(".stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+});
 // Étiquette regroupée (gauche/droite fusionnés) pour les puces de pièces
 const groupCache = new Map();
 function groupLabel(id) {

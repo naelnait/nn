@@ -6,9 +6,9 @@ const site = fileURLToPath(new URL("../site/", import.meta.url));
 Object.assign(globalThis, { location: { search: "" }, localStorage: { getItem: () => null }, document: { documentElement: {} } });
 Object.defineProperty(globalThis, "navigator", { value: { language: "fr" }, configurable: true });
 
-const views = new Set(["overview", "front", "cockpit", "wing", "wingRear", "engine", "tail", "gear", "below", "side", "top", "wake"]);
+const views = new Set(["overview", "front", "cockpit", "wing", "wingRear", "engine", "tail", "gear", "below", "side", "top", "wake", "skin", "root"]);
 const layers = new Set(["hydraulique", "carburant", "electrique", "pneumatique", "antigivrage", "incendie", "commandes", "train", "moteur", "oxygene", "feux", "sondes"]);
-const overlays = new Set(["forces", "vortex"]);
+const overlays = new Set(["forces", "vortex", "flow-friction", "flow-form", "flow-interference", "flow-wave"]);
 const scenes = new Set(["declared", "takeoff", "landing"]);
 const comps = new Set([...readFileSync(site + "data/components.en.js", "utf8").matchAll(/"([a-z0-9-]+)": \[/g)].map((m) => m[1]));
 const partRe = /^(fuselage|belly-fairing|cockpit|cabin-windows|doors|cargo-doors|apu|fin|rudder|nose-gear|(wing|slat|droop-nose|flap|flap-track|aileron|spoiler(-\d)?|ths|elevator|engine|fan|reverser|pylon|main-gear)-(\*|l|r))$/;

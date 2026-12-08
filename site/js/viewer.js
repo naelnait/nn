@@ -256,6 +256,8 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     side: { target: [0, 1.5, 0], dir: [0, 0.08, 1], dist: 92 },
     top: { target: [0, 0, 0], dir: [0.02, 1, 0.01], dist: 105 },
     wake: { target: [-20, -1, 0], dir: [-0.9, 0.75, 0.55], dist: 115 },
+    skin: { target: [2, 0.5, 4], dir: [0.3, 0.5, 1], dist: 52 },
+    root: { target: [4.5, -1, 4.5], dir: [0.6, 1.0, 0.9], dist: 27 },
   };
   const setView = (name, instant = false) => {
     const v = VIEWS[name] ?? VIEWS.overview;
