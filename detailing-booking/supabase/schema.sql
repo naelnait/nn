@@ -55,6 +55,19 @@ alter table public.settings add column if not exists fuel_l_per_100km double pre
 alter table public.settings add column if not exists fuel_price_cents int not null default 180;
 alter table public.settings drop column if exists fee_per_km_cents;
 
+-- Informations légales (publiques : mentions légales, CGV, confidentialité) et conservation des données
+alter table public.settings add column if not exists legal_name           text not null default '';
+alter table public.settings add column if not exists legal_form           text not null default '';
+alter table public.settings add column if not exists siret                text not null default '';
+alter table public.settings add column if not exists legal_address        text not null default '';
+alter table public.settings add column if not exists vat_mention          text not null default '';
+alter table public.settings add column if not exists publication_director text not null default '';
+alter table public.settings add column if not exists mediator_name        text not null default '';
+alter table public.settings add column if not exists mediator_url         text not null default '';
+alter table public.settings add column if not exists terms_version        text not null default '2026-12';
+alter table public.settings add column if not exists retention_years      int  not null default 3 check (retention_years between 1 and 10);
+alter table public.settings add column if not exists max_online_per_hour  int  not null default 20 check (max_online_per_hour between 1 and 1000);
+
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 -- Point de départ réel (ne remplace que l'ancienne valeur par défaut)
 update public.settings set base_lat = 48.566873, base_lon = 1.667562
@@ -169,6 +182,10 @@ alter table public.bookings add column if not exists vehicle_genre         text 
 alter table public.bookings add column if not exists vehicle_verified      boolean not null default false;
 alter table public.bookings add column if not exists base_price_cents      int;
 alter table public.bookings add column if not exists vehicle_surcharge_pct int not null default 0;
+-- Preuve de l'acceptation des CGV et de la demande d'exécution avant la fin du délai de rétractation
+alter table public.bookings add column if not exists terms_version        text not null default '';
+alter table public.bookings add column if not exists terms_accepted_at    timestamptz;
+alter table public.bookings add column if not exists waiver_requested     boolean not null default false;
 
 create table if not exists public.admins (
   user_id uuid primary key
@@ -221,7 +238,9 @@ where not exists (select 1 from public.opening_hours);
 
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.admins where user_id = auth.uid());
+  -- Administrateur ET session validée par la double authentification (code TOTP, niveau aal2)
+  select exists (select 1 from public.admins where user_id = auth.uid())
+     and coalesce(auth.jwt()->>'aal', 'aal1') = 'aal2';
 $$;
 
 create or replace function public.haversine_km(lat1 double precision, lon1 double precision,
@@ -287,7 +306,7 @@ end $$;
 create or replace function public.get_public_config() returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
-    'settings', (select to_jsonb(s) - 'base_lat' - 'base_lon' - 'fee_fixed_cents'
+    'settings', (select to_jsonb(s) - 'base_lat' - 'base_lon' - 'fee_fixed_cents' - 'max_online_per_hour'
                                     - 'fee_free_km' - 'road_factor' - 'round_trip' - 'fuel_l_per_100km' - 'fuel_price_cents'
                  from public.settings s where id = 1),
     'services', coalesce((select jsonb_agg(to_jsonb(v) order by v.sort, v.name)
@@ -390,13 +409,16 @@ language sql stable security definer set search_path = public as $$
     (select price_cents from public.services where id = p_service_id));
 $$;
 
--- Ancienne signature (avant la tarification par véhicule)
+-- Anciennes signatures
 drop function if exists public.create_booking(uuid, text, timestamptz, text, text, text, text, text, text,
   double precision, double precision, text, boolean);
+drop function if exists public.create_booking(uuid, text, timestamptz, text, text, text, text, text, text,
+  text, text, double precision, double precision, text, boolean);
 
 -- Création d'un RDV. Codes d'erreur renvoyés (message de l'exception) :
 -- INVALID_INPUT, SERVICE_UNAVAILABLE, LOCATION_UNAVAILABLE, OUT_OF_ZONE, VEHICLE_REQUIRED,
--- VEHICLE_MISMATCH, VEHICLE_GENRE_REQUIRED, TOO_SOON, TOO_FAR, OUTSIDE_HOURS, SLOT_TAKEN, FORBIDDEN
+-- VEHICLE_MISMATCH, VEHICLE_GENRE_REQUIRED, TERMS_REQUIRED, WAIVER_REQUIRED, RATE_LIMITED,
+-- TOO_SOON, TOO_FAR, OUTSIDE_HOURS, SLOT_TAKEN, FORBIDDEN
 create or replace function public.create_booking(
   p_service_id       uuid,
   p_location         text,
@@ -412,6 +434,8 @@ create or replace function public.create_booking(
   p_lat          double precision,
   p_lon          double precision,
   p_notes        text,
+  p_accept_terms boolean default false,
+  p_waiver       boolean default false,
   p_admin        boolean default false
 ) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
@@ -454,6 +478,26 @@ begin
   end if;
   if not p_admin and p_email = '' then
     raise exception 'INVALID_INPUT';
+  end if;
+
+  if not p_admin then
+    -- Acceptation active des CGV (preuve conservée avec le RDV)
+    if not coalesce(p_accept_terms, false) then
+      raise exception 'TERMS_REQUIRED';
+    end if;
+    -- Prestation avant la fin du délai de rétractation de 14 jours : demande expresse du client
+    if p_start < now() + interval '14 days' and not coalesce(p_waiver, false) then
+      raise exception 'WAIVER_REQUIRED';
+    end if;
+    -- Limites anti-abus : 3 RDV à venir par téléphone ou e-mail, 20 réservations en ligne par heure
+    if (select count(*) from public.bookings b
+        where b.status = 'confirmed' and b.source = 'online' and b.start_at > now()
+          and (public.phone_key(b.phone) = public.phone_key(p_phone)
+               or lower(b.email) = lower(p_email))) >= 3
+       or (select count(*) from public.bookings b
+           where b.source = 'online' and b.created_at > now() - interval '1 hour') >= s.max_online_per_hour then
+      raise exception 'RATE_LIMITED';
+    end if;
   end if;
 
   -- Véhicule : marque et modèle obligatoires, catégorie cohérente avec le catalogue
@@ -546,7 +590,8 @@ begin
       service_id, service_name, location_type, start_at, end_at, buffer_after_min, occupied_until,
       customer_name, email, phone, vehicle_type, vehicle, vehicle_category, vehicle_brand, vehicle_model,
       vehicle_genre, vehicle_verified, address, lat, lon, distance_km,
-      base_price_cents, vehicle_surcharge_pct, price_cents, travel_fee_cents, total_cents, notes, source
+      base_price_cents, vehicle_surcharge_pct, price_cents, travel_fee_cents, total_cents, notes, source,
+      terms_version, terms_accepted_at, waiver_requested
     ) values (
       v.id, v.name, p_location, p_start, v_end, v_buffer, v_end + make_interval(mins => v_buffer),
       p_name, p_email, p_phone, vc.label, p_vehicle_brand || ' ' || p_vehicle_model, vc.code, p_vehicle_brand,
@@ -554,7 +599,10 @@ begin
       case when p_location = 'home' then p_lat end,
       case when p_location = 'home' then p_lon end,
       v_dist, v.price_cents, 0, v_price, v_fee, v_price + v_fee, coalesce(p_notes, ''),
-      case when p_admin then 'admin' else 'online' end
+      case when p_admin then 'admin' else 'online' end,
+      case when p_admin then '' else s.terms_version end,
+      case when p_admin then null else now() end,
+      not p_admin and coalesce(p_waiver, false)
     ) returning id into v_id;
   exception when exclusion_violation then
     raise exception 'SLOT_TAKEN';
@@ -562,6 +610,32 @@ begin
 
   return jsonb_build_object('id', v_id, 'total_cents', v_price + v_fee, 'price_cents', v_price,
                             'travel_fee_cents', v_fee, 'start_at', p_start, 'end_at', v_end);
+end $$;
+
+-- Numéro de téléphone comparable : chiffres seuls, indicatif +33 / 0033 ramené à 0.
+create or replace function public.phone_key(p text) returns text
+language sql immutable as $$
+  select regexp_replace(regexp_replace(coalesce(p, ''), '\D', '', 'g'), '^(00)?33', '0');
+$$;
+
+-- Purge RGPD : suppression des RDV terminés depuis plus de « retention_years » ans.
+create or replace function public.purge_old_bookings() returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare n int;
+begin
+  delete from public.bookings b
+  using public.settings s
+  where s.id = 1 and b.end_at < now() - make_interval(years => s.retention_years);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- Planification quotidienne si l'extension pg_cron est activée (Supabase : Database > Extensions)
+do $$ begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('purge-old-bookings', '17 3 * * *', 'select public.purge_old_bookings()');
+  end if;
+exception when others then null;
 end $$;
 
 -- Remplacement atomique de la grille horaire (espace admin).
@@ -670,6 +744,6 @@ grant execute on function public.get_public_config()                          to
 grant execute on function public.get_busy(timestamptz, timestamptz)           to anon, authenticated;
 grant execute on function public.quote_travel(double precision, double precision) to anon, authenticated;
 grant execute on function public.create_booking(uuid, text, timestamptz, text, text, text, text, text, text,
-  text, text, double precision, double precision, text, boolean)               to anon, authenticated;
+  text, text, double precision, double precision, text, boolean, boolean, boolean) to anon, authenticated;
 grant execute on function public.is_admin()                                   to authenticated;
 grant execute on function public.replace_opening_hours(jsonb)                 to authenticated;

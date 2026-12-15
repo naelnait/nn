@@ -17,7 +17,7 @@ interface DemoDb {
 }
 
 // v3 : grille de prix par catégorie (4 catégories), départ à Gas (les données démo antérieures sont abandonnées)
-const KEY = 'detailing-demo-db-v4';
+const KEY = 'detailing-demo-db-v5';
 const SESSION_KEY = 'detailing-demo-admin';
 export const DEMO_ADMIN = { email: 'admin@demo.fr', password: 'demo' };
 
@@ -50,6 +50,17 @@ export const DEFAULT_SETTINGS: Settings = {
   round_trip: true,
   fuel_l_per_100km: 8,
   fuel_price_cents: 180,
+  legal_name: '',
+  legal_form: '',
+  siret: '',
+  legal_address: '',
+  vat_mention: '',
+  publication_director: '',
+  mediator_name: '',
+  mediator_url: '',
+  terms_version: '2026-12',
+  retention_years: 3,
+  max_online_per_hour: 20,
 };
 
 function uuid(): string {
@@ -138,8 +149,8 @@ export function createDemoBackend(): Backend {
     async getPublicConfig() {
       await delay();
       const db = load();
-      const { base_lat, base_lon, fee_fixed_cents, fee_free_km, road_factor, round_trip, fuel_l_per_100km, fuel_price_cents, ...pub } = db.settings;
-      void [base_lat, base_lon, fee_fixed_cents, fee_free_km, road_factor, round_trip, fuel_l_per_100km, fuel_price_cents];
+      const { base_lat, base_lon, fee_fixed_cents, fee_free_km, road_factor, round_trip, fuel_l_per_100km, fuel_price_cents, max_online_per_hour, ...pub } = db.settings;
+      void [base_lat, base_lon, fee_fixed_cents, fee_free_km, road_factor, round_trip, fuel_l_per_100km, fuel_price_cents, max_online_per_hour];
       return {
         settings: pub,
         services: db.services.filter((s) => s.active).sort((a, b) => a.sort - b.sort),
@@ -172,6 +183,17 @@ export function createDemoBackend(): Backend {
       const email = i.email.trim();
       if (name.length < 2 || phone.length < 6 || (!admin && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
         throw new BookingError('INVALID_INPUT');
+      }
+
+      // CGV, rétractation et limites anti-abus : mêmes règles que create_booking côté serveur
+      if (!admin) {
+        if (!i.accept_terms) throw new BookingError('TERMS_REQUIRED');
+        if (i.start.getTime() < Date.now() + 14 * 86_400_000 && !i.waiver) throw new BookingError('WAIVER_REQUIRED');
+        const key = (p: string) => p.replace(/\D/g, '').replace(/^(00)?33/, '0');
+        const mine = db.bookings.filter((b) => b.status === 'confirmed' && b.source === 'online' && new Date(b.start_at) > new Date()
+          && (key(b.phone) === key(phone) || b.email.toLowerCase() === email.toLowerCase()));
+        const lastHour = db.bookings.filter((b) => b.source === 'online' && Date.now() - new Date(b.created_at).getTime() < 3_600_000);
+        if (mine.length >= 3 || lastHour.length >= s.max_online_per_hour) throw new BookingError('RATE_LIMITED');
       }
 
       // Véhicule : mêmes contrôles que create_booking côté serveur
@@ -246,6 +268,8 @@ export function createDemoBackend(): Backend {
         travel_fee_cents: fee,
         total_cents: price + fee,
         notes: i.notes,
+        terms_accepted_at: admin ? null : new Date().toISOString(),
+        waiver_requested: !admin && i.waiver,
         source: admin ? 'admin' : 'online',
         status: 'confirmed',
       };
@@ -275,6 +299,26 @@ export function createDemoBackend(): Backend {
 
     async isAdmin() {
       return isSessionAdmin();
+    },
+
+    // Mode démo : pas de double authentification (aucune vraie donnée)
+    async adminAuthState() {
+      return isSessionAdmin() ? 'ok' : 'signed-out';
+    },
+
+    async mfaEnroll() {
+      throw new Error('Double authentification indisponible en mode démo.');
+    },
+
+    async mfaVerify() {
+      throw new Error('Double authentification indisponible en mode démo.');
+    },
+
+    async deleteBooking(id) {
+      requireAdmin();
+      const db = load();
+      db.bookings = db.bookings.filter((b) => b.id !== id);
+      save(db);
     },
 
     async listBookings(from, to) {

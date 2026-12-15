@@ -1,3 +1,21 @@
+/* Police Inter (SIL Open Font License), hébergée avec le site : aucune requête vers Google. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/inter-latin-var.woff2') format('woff2-variations'), url('./assets/fonts/inter-latin-var.woff2') format('woff2');
+}
+
+/* Police de titres : Barlow Condensed (SIL Open Font License), étroite, de type signalétique automobile. */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/barlow-condensed-700.woff2') format('woff2');
+}
+
 /* =========================================================================
    Thème : tokens clair / sombre
    ========================================================================= */
@@ -27,9 +45,10 @@
   --hero-fg: #f3f5f8;
   --hero-muted: #9aa3b2;
   --hatch: rgba(107, 113, 128, .28);
-  --r-lg: 22px;
-  --r-md: 16px;
-  --r-sm: 12px;
+  --r-lg: 10px;
+  --r-md: 8px;
+  --r-sm: 6px;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   color-scheme: light;
@@ -169,7 +188,10 @@ button { font: inherit; color: inherit; }
 @keyframes pop { from { opacity: 0; transform: scale(.92); } }
 
 .eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent-fg); margin: 8px 0 6px; }
-.title { font-size: clamp(1.9rem, 7vw, 2.4rem); font-weight: 800; margin: 4px 0 8px; }
+.title {
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: .95;
+  font-size: clamp(2.3rem, 9vw, 3.1rem); margin: 4px 0 10px;
+}
 .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 1rem; }
 .center { text-align: center; }
 .section-label { font-size: .85rem; font-weight: 600; color: var(--muted); margin: 20px 0 10px; text-transform: capitalize; }
@@ -183,7 +205,6 @@ button { font: inherit; color: inherit; }
   display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; text-align: left;
   background: var(--surface); border: 0; border-radius: var(--r-lg); padding: 16px; cursor: pointer;
   box-shadow: var(--shadow), inset 0 0 0 2px transparent;
-  animation: fade-up .45s var(--ease) both;
   transition: transform .18s var(--ease), box-shadow .2s;
 }
 .tile:hover { box-shadow: var(--shadow), inset 0 0 0 2px var(--line); }
@@ -263,7 +284,7 @@ button { font: inherit; color: inherit; }
 .slot {
   border: 0; border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow); padding: 14px 0; min-height: 50px;
   font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
-  animation: pop .3s var(--ease) both; transition: transform .15s var(--ease), background-color .2s, color .2s;
+  transition: transform .15s var(--ease), background-color .2s, color .2s;
 }
 .slot:active { transform: scale(.94); }
 .slot.selected { background: var(--accent); color: var(--on-accent); }
@@ -389,7 +410,7 @@ button { font: inherit; color: inherit; }
     radial-gradient(120% 90% at 100% 0%, rgba(13, 92, 58, .7), transparent 55%),
     repeating-linear-gradient(45deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 6px),
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 6px);
-  box-shadow: var(--shadow-lg); animation: fade-up .5s var(--ease) both;
+  box-shadow: var(--shadow-lg);
 }
 .hero-card::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -439,7 +460,7 @@ button { font: inherit; color: inherit; }
 .step-name { grid-column: 2; text-align: center; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: -2px; }
 
 /* Carte de la zone */
-.zone-map { margin: 14px 0 0; background: var(--surface); border-radius: var(--r-lg); padding: 10px; box-shadow: var(--shadow); animation: fade-up .4s var(--ease) both; }
+.zone-map { margin: 14px 0 0; background: var(--surface); border-radius: var(--r-lg); padding: 10px; box-shadow: var(--shadow); }
 .zone-map svg { display: block; width: 100%; height: auto; max-height: 230px; border-radius: 14px; background: var(--surface-2); }
 .zm-grid { stroke: var(--line); }
 .zm-zone { stroke: var(--accent-soft); }
@@ -497,7 +518,7 @@ button { font: inherit; color: inherit; }
 .slot.selected .slot-end { color: inherit; opacity: .8; }
 
 /* Bon d'intervention */
-.ticket { margin-top: 14px; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); text-align: left; animation: fade-up .4s var(--ease) both; }
+.ticket { margin-top: 14px; background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); text-align: left; }
 .ticket-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px 4px; }
 .ticket-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-fg); }
 .ticket-ref { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .8rem; color: var(--muted); background: var(--surface-2); padding: 2px 8px; border-radius: 6px; }
@@ -523,7 +544,7 @@ button { font: inherit; color: inherit; }
 
 /* Espace pro : indicateurs */
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
-.kpi { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; background: var(--surface); border-radius: var(--r-md); padding: 14px; box-shadow: var(--shadow); animation: fade-up .35s var(--ease) both; }
+.kpi { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; background: var(--surface); border-radius: var(--r-md); padding: 14px; box-shadow: var(--shadow); }
 .kpi-icon { grid-row: 1 / 3; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-fg); }
 .kpi-label { font-size: .75rem; color: var(--muted); font-weight: 600; }
 .kpi strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
@@ -556,7 +577,7 @@ button { font: inherit; color: inherit; }
 .combo.plain { min-width: 0; }
 .genre-card {
   display: grid; gap: 6px; margin-top: 14px; padding: 16px; border-radius: var(--r-lg); background: var(--surface);
-  box-shadow: var(--shadow), inset 0 0 0 1.5px var(--accent-soft); animation: fade-up .35s var(--ease) both;
+  box-shadow: var(--shadow), inset 0 0 0 1.5px var(--accent-soft);
 }
 .genre-card span { color: var(--muted); font-size: .92rem; }
 .genre-card b { color: var(--text); }
@@ -574,7 +595,7 @@ button { font: inherit; color: inherit; }
 .cat-btn {
   display: grid; gap: 2px; justify-items: start; text-align: left; border: 0; border-radius: var(--r-md); padding: 12px;
   background: var(--surface); box-shadow: var(--shadow), inset 0 0 0 1.5px transparent; cursor: pointer;
-  transition: transform .15s var(--ease), box-shadow .2s; animation: pop .3s var(--ease) both;
+  transition: transform .15s var(--ease), box-shadow .2s;
 }
 .cat-btn svg { color: var(--accent-fg); margin-bottom: 4px; }
 .cat-btn:active { transform: scale(.97); }
@@ -648,6 +669,29 @@ button { font: inherit; color: inherit; }
 .credit-list li { display: grid; gap: 2px; background: var(--surface); border-radius: var(--r-md); padding: 12px 14px; box-shadow: var(--shadow); font-size: .9rem; overflow-wrap: anywhere; }
 .credit-list li span { color: var(--muted); }
 
+/* Double authentification, preuve de consentement */
+.mfa-qr { display: block; width: 180px; height: 180px; margin: 12px auto; background: #fff; border-radius: 12px; padding: 8px; }
+.login code { font-size: .8rem; overflow-wrap: anywhere; }
+.consent-line { font-size: .75rem; color: var(--muted); margin-top: 4px; }
+
+/* Accessibilité : lien d'évitement visible au focus clavier */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: 10px; font-weight: 600; }
+.skip-link:focus { top: calc(10px + env(safe-area-inset-top)); }
+main:focus { outline: none; }
+
+/* Pages légales et consentements */
+.legal section { margin: 18px 0; }
+.legal h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.legal p, .legal li { color: var(--text); font-size: .93rem; line-height: 1.6; }
+.legal ul { padding-left: 20px; }
+.legal .link-back { display: inline-block; margin: 8px 0 16px; font-weight: 600; }
+.legal-nav { margin: 28px 0 8px; font-size: .85rem; color: var(--muted); }
+.todo { background: var(--warn-soft); color: var(--warn); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.form-box { background: var(--surface); border-radius: var(--r-md); padding: 14px; box-shadow: var(--shadow); }
+.consent { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; margin: 12px 0 0; font-size: .9rem; color: var(--text); cursor: pointer; }
+.consent input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); }
+.privacy-note { line-height: 1.5; }
+
 /* =========================================================================
    Espace pro
    ========================================================================= */
@@ -684,19 +728,19 @@ legend + * { clear: both; }
 }
 .admin-bar strong { font-size: 1.05rem; }
 .spacer { flex: 1; }
-.login { max-width: 400px; margin: 48px auto; animation: fade-up .4s var(--ease) both; }
+.login { max-width: 400px; margin: 48px auto; }
 .login .btn { width: 100%; margin-top: 18px; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding: 4px; background: var(--surface-2); border-radius: 999px; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: 1 0 auto; border: 0; background: none; padding: 9px 16px; border-radius: 999px; cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; transition: background-color .25s, color .25s; }
 .tabs button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
-.tabs + section, .tabs + form { animation: fade-up .3s var(--ease) both; }
+
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
 .form .toolbar { margin: 12px 0 0; }
 .day-group h3 { text-transform: capitalize; margin: 22px 0 10px; color: var(--muted); font-size: .9rem; }
 .booking {
   display: grid; grid-template-columns: 76px 1fr; gap: 14px; background: var(--surface); border-radius: var(--r-lg);
-  padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); animation: fade-up .35s var(--ease) both; position: relative; overflow: hidden;
+  padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); position: relative; overflow: hidden;
 }
 .booking::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--accent-fg); }
 .booking.cancelled { opacity: .5; }

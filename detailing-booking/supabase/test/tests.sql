@@ -37,9 +37,11 @@ create or replace function pg_temp.book(svc text, start_at timestamptz,
                                         brand text default 'Renault',
                                         model text default 'Clio',
                                         genre text default '') returns text language sql as $$
-  select format($f$select public.create_booking(%L, %L, %L, 'Jean Test', 'jean@test.fr', '0600000000',
-                 %L, %L, %L, %L, '1 rue Test, Versailles', %s, %s, '', %s)$f$,
-                pg_temp.svc(svc), loc, start_at, cat, brand, model, genre, lat, lon, is_admin::text);
+  -- Client fictif différent à chaque appel (les limites anti-abus sont testées à part)
+  select format($f$select public.create_booking(%L, %L, %L, 'Jean Test', %L, %L,
+                 %L, %L, %L, %L, '1 rue Test, Versailles', %s, %s, '', true, true, %s)$f$,
+                pg_temp.svc(svc), loc, start_at, 'c' || md5(random()::text) || '@test.fr',
+                '06' || lpad((floor(random() * 1e8))::int::text, 8, '0'), cat, brand, model, genre, lat, lon, is_admin::text);
 $$;
 grant execute on function pg_temp.book(text, timestamptz, double precision, double precision, boolean, text, text, text, text, text) to anon, authenticated;
 
@@ -52,6 +54,7 @@ begin
 end $$;
 grant execute on function pg_temp.price_of(text) to anon, authenticated;
 
+update public.settings set max_online_per_hour = 1000;
 set role anon;
 
 -- 1. Réservation valide : Complet lundi 09:00 (270 min -> 13:30, tampon 75 min -> 14:45)
@@ -121,6 +124,7 @@ reset role;
 -- 18. Admin : RDV pris par téléphone un dimanche (hors horaires autorisé pour l'admin)
 insert into public.admins values ('11111111-1111-1111-1111-111111111111');
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+set request.jwt.claims = '{"aal":"aal2"}';
 set role authenticated;
 select pg_temp.expect(pg_temp.book('Extérieur', pg_temp.monday(10) - interval '1 day', is_admin => true), null);
 -- ... mais jamais en double, même pour l'admin
@@ -136,15 +140,18 @@ insert into public.closures (starts_at, ends_at, reason)
 values (pg_temp.monday(0) + interval '1 day', pg_temp.monday(0) + interval '2 days', 'Congés');
 reset role;
 reset request.jwt.claim.sub;
+reset request.jwt.claims;
 set role anon;
 select pg_temp.expect(pg_temp.book('Extérieur', pg_temp.monday(9) + interval '1 day'), 'SLOT_TAKEN');
 reset role;
 -- 20. Annulation : le créneau se libère
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+set request.jwt.claims = '{"aal":"aal2"}';
 set role authenticated;
 update public.bookings set status = 'cancelled' where start_at = pg_temp.monday(9);
 reset role;
 reset request.jwt.claim.sub;
+reset request.jwt.claims;
 set role anon;
 select pg_temp.expect(pg_temp.book('Intérieur', pg_temp.monday(11)), null);
 reset role;
@@ -157,6 +164,7 @@ do $$ begin
 end $$;
 reset role;
 reset request.jwt.claim.sub;
+reset request.jwt.claims;
 -- 22. Temps réel : des notifications ont été émises
 do $$ begin
   if (select count(*) from realtime.sent where topic = 'availability') < 5 then
@@ -258,6 +266,58 @@ do $$ begin
   end if;
   if (select base_lat from public.settings) <> 48.566873 then
     raise exception 'ÉCHEC: point de départ attendu à Gas';
+  end if;
+end $$;
+
+-- 26. CGV, rétractation, limites anti-abus, double authentification
+set role anon;
+select pg_temp.expect($q$select public.create_booking(pg_temp.svc('Extérieur'), 'home', pg_temp.monday(15) + interval '30 days', 'Lea Test',
+  'lea@test.fr', '0611111111', 'citadine', 'Renault', 'Clio', '', '1 rue Test', 48.8049, 2.1204, '', false, true, false)$q$, 'TERMS_REQUIRED');
+select pg_temp.expect($q$select public.create_booking(pg_temp.svc('Extérieur'), 'home', pg_temp.monday(15) + interval '1 day', 'Lea Test',
+  'lea@test.fr', '0611111111', 'citadine', 'Renault', 'Clio', '', '1 rue Test', 48.8049, 2.1204, '', true, false, false)$q$, 'WAIVER_REQUIRED');
+-- Au-delà de 14 jours, pas de demande d'exécution anticipée nécessaire
+select pg_temp.expect($q$select public.create_booking(pg_temp.svc('Extérieur'), 'home', pg_temp.monday(8, 30) + interval '29 days', 'Lea Test',
+  'lea@test.fr', '06 11 11 11 11', 'citadine', 'Renault', 'Clio', '', '1 rue Test', 48.8049, 2.1204, '', true, false, false)$q$, null);
+select pg_temp.expect($q$select public.create_booking(pg_temp.svc('Extérieur'), 'home', pg_temp.monday(8, 30) + interval '30 days', 'Lea Test',
+  'autre@test.fr', '0611111111', 'citadine', 'Renault', 'Clio', '', '1 rue Test', 48.8049, 2.1204, '', true, false, false)$q$, null);
+select pg_temp.expect($q$select public.create_booking(pg_temp.svc('Extérieur'), 'home', pg_temp.monday(8, 30) + interval '31 days', 'Lea Test',
+  'LEA@test.fr', '0700000000', 'citadine', 'Renault', 'Clio', '', '1 rue Test', 48.8049, 2.1204, '', true, false, false)$q$, null);
+-- 4e RDV à venir pour le même téléphone : refusé
+select pg_temp.expect($q$select public.create_booking(pg_temp.svc('Extérieur'), 'home', pg_temp.monday(8, 30) + interval '32 days', 'Lea Test',
+  'lea@test.fr', '+33 6 11 11 11 11'::text, 'citadine', 'Renault', 'Clio', '', '1 rue Test', 48.8049, 2.1204, '', true, false, false)$q$, 'RATE_LIMITED');
+reset role;
+do $$ begin
+  if (select count(*) from public.bookings where terms_accepted_at is not null and terms_version = '2026-12') < 3 then
+    raise exception 'ÉCHEC: preuve d''acceptation des CGV non enregistrée';
+  end if;
+end $$;
+-- Limite horaire globale
+update public.settings set max_online_per_hour = 1;
+set role anon;
+select pg_temp.expect(pg_temp.book('Extérieur', pg_temp.monday(8, 30) + interval '33 days'), 'RATE_LIMITED');
+reset role;
+update public.settings set max_online_per_hour = 20;
+-- Admin connecté sans double authentification (aal1) : aucun accès
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+set request.jwt.claims = '{"aal":"aal1"}';
+set role authenticated;
+select pg_temp.expect(pg_temp.book('Extérieur', pg_temp.monday(10) - interval '1 day', is_admin => true), 'FORBIDDEN');
+do $$ begin
+  if (select count(*) from public.bookings) <> 0 then raise exception 'ÉCHEC: admin sans 2FA voit les RDV'; end if;
+end $$;
+reset role;
+reset request.jwt.claim.sub;
+reset request.jwt.claims;
+-- Purge RGPD
+insert into public.bookings (service_id, service_name, location_type, start_at, end_at, buffer_after_min,
+  occupied_until, customer_name, phone, price_cents, total_cents)
+select id, name, 'home', now() - interval '4 years', now() - interval '4 years' + interval '2 hours', 0,
+  now() - interval '4 years' + interval '2 hours', 'Ancien Client', '0600000000', 0, 0 from public.services where name = 'Extérieur';
+do $$ declare n int; begin
+  n := public.purge_old_bookings();
+  if n <> 1 or exists (select 1 from public.bookings where customer_name = 'Ancien Client') then
+    raise exception 'ÉCHEC: purge des RDV de plus de 3 ans (% supprimé(s), restant : %)', n,
+      (select count(*) from public.bookings where customer_name = 'Ancien Client');
   end if;
 end $$;
 

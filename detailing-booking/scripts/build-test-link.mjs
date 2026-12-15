@@ -13,9 +13,6 @@ if (js.length !== 1) throw new Error(`Attendu 1 fichier JS, obtenu ${js.length} 
 const script = js[0].replace(/<\/script/gi, '<\\/script');
 const html = `<title>Réservation Detailing</title>
 <meta name="description" content="Réservation en ligne de nettoyage detailing auto et moto." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>${css}</style>
 <div id="root"></div>
 <script type="module">${script}</script>

@@ -2,28 +2,40 @@ import { useEffect, useState } from 'react';
 import { BookingPage } from './pages/Booking';
 import { AdminPage } from './pages/Admin';
 import { CreditsPage } from './pages/Credits';
+import { LegalPageView, type LegalPage } from './pages/Legal';
 import { backend } from './lib/backend';
 
-// L'espace pro est accessible par /admin ou par #admin (lien de test).
-const isAdminRoute = () => window.location.pathname.replace(/\/+$/, '') === '/admin' || window.location.hash === '#admin';
+type Route = 'booking' | 'admin' | 'credits' | LegalPage;
+const LEGAL: LegalPage[] = ['mentions-legales', 'confidentialite', 'cgv'];
+
+// Pages accessibles par le fragment d'adresse (#admin, #cgv…) ; l'espace pro aussi par /admin.
+function currentRoute(): Route {
+  const hash = window.location.hash.slice(1);
+  if (window.location.pathname.replace(/\/+$/, '') === '/admin' || hash === 'admin') return 'admin';
+  if (hash === 'credits') return 'credits';
+  if ((LEGAL as string[]).includes(hash)) return hash as LegalPage;
+  return 'booking';
+}
 
 export default function App() {
-  const [isAdmin, setIsAdmin] = useState(isAdminRoute);
-  const [isCredits, setIsCredits] = useState(() => window.location.hash === '#credits');
+  const [route, setRoute] = useState<Route>(currentRoute);
   useEffect(() => {
-    const onHash = () => { setIsAdmin(isAdminRoute()); setIsCredits(window.location.hash === '#credits'); window.scrollTo(0, 0); };
+    const onHash = () => { setRoute(currentRoute()); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   return (
     <>
+      <a className="skip-link" href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('contenu')?.focus(); }}>
+        Aller au contenu
+      </a>
       {backend.mode === 'demo' && (
         <div className="demo-banner">
           Version de test : les réservations restent dans ce navigateur.
-          {isAdmin ? ' Identifiants : admin@demo.fr / demo' : ''}
+          {route === 'admin' ? ' Identifiants : admin@demo.fr / demo' : ''}
         </div>
       )}
-      {isAdmin ? <AdminPage /> : isCredits ? <CreditsPage /> : <BookingPage />}
+      {route === 'admin' ? <AdminPage /> : route === 'credits' ? <CreditsPage /> : route === 'booking' ? <BookingPage /> : <LegalPageView page={route} />}
     </>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { backend } from '../lib/backend';
 import { AddressInput } from '../components/AddressInput';
 import type { AddressSuggestion } from '../lib/geocode';
+import type { AdminAuthState } from '../lib/backend/types';
 import { BookingError, type Booking, type Closure, type LocationType, type OpeningHour, type Service, type ServicePrice, type Settings, type VehicleCategory } from '../lib/types';
 import { CarLift, Clipboard, Cone, FuelPump, Garage, Gauge, MapPin, Route, CategoryIcon, ServiceIcon, Spray, Stopwatch, Wrench } from '../components/Icons';
 import { ZoneMap } from '../components/ZoneMap';
@@ -41,18 +42,29 @@ function errMsg(e: unknown): string {
 }
 
 export function AdminPage() {
-  const [state, setState] = useState<'loading' | 'out' | 'in'>('loading');
+  const [state, setState] = useState<AdminAuthState | 'loading'>('loading');
   const [tab, setTab] = useState<Tab>('planning');
-
-  useEffect(() => {
-    backend.isAdmin().then((ok) => setState(ok ? 'in' : 'out'), () => setState('out'));
+  const refresh = useCallback(() => {
+    backend.adminAuthState().then(setState, () => setState('signed-out'));
   }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+  const logout = async () => { await backend.signOut(); setState('signed-out'); };
 
   if (state === 'loading') return <AdminShell><p className="muted">Chargement…</p></AdminShell>;
-  if (state === 'out') return <AdminShell><Login onDone={() => setState('in')} /></AdminShell>;
+  if (state === 'signed-out') return <AdminShell><Login onDone={refresh} /></AdminShell>;
+  if (state === 'mfa-enroll' || state === 'mfa-verify') {
+    return <AdminShell onLogout={logout}><MfaStep enroll={state === 'mfa-enroll'} onDone={refresh} /></AdminShell>;
+  }
+  if (state === 'not-admin') {
+    return (
+      <AdminShell onLogout={logout}>
+        <div className="card login"><h2>Accès refusé</h2><p className="hint">Ce compte n'a pas les droits administrateur.</p></div>
+      </AdminShell>
+    );
+  }
 
   return (
-    <AdminShell onLogout={async () => { await backend.signOut(); setState('out'); }}>
+    <AdminShell onLogout={logout}>
       <nav className="tabs" role="tablist">
         {TABS.map(([id, label, TabIcon]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
@@ -78,8 +90,45 @@ function AdminShell({ children, onLogout }: { children: React.ReactNode; onLogou
         <a href="#">Voir le site</a>
         {onLogout && <button type="button" className="btn small" onClick={onLogout}>Déconnexion</button>}
       </header>
-      <main className="container wide">{children}</main>
+      <main id="contenu" tabIndex={-1} className="container wide">{children}</main>
     </div>
+  );
+}
+
+/** Double authentification : inscription (QR code) à la première connexion, puis code à chaque connexion. */
+function MfaStep({ enroll, onDone }: { enroll: boolean; onDone: () => void }) {
+  const [setup, setSetup] = useState<{ factorId: string; qr: string; secret: string } | null>(null);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (enroll) backend.mfaEnroll().then(setSetup, (e) => setError(errMsg(e)));
+  }, [enroll]);
+  return (
+    <form className="card login" onSubmit={async (e) => {
+      e.preventDefault();
+      setBusy(true);
+      setError('');
+      try { await backend.mfaVerify(code, setup?.factorId); onDone(); } catch (err) { setError(errMsg(err)); } finally { setBusy(false); }
+    }}>
+      <span className="login-icon"><Garage size={30} /></span>
+      <h2>{enroll ? 'Activer la double authentification' : 'Code de vérification'}</h2>
+      {enroll ? (
+        <>
+          <p className="hint">Obligatoire pour l'espace pro. Scannez ce code avec une application d'authentification
+            (Google Authenticator, Microsoft Authenticator, 1Password…), puis saisissez le code à 6 chiffres affiché.</p>
+          {setup && <img className="mfa-qr" src={setup.qr} alt="QR code d'authentification" />}
+          {setup && <p className="hint">Saisie manuelle : <code>{setup.secret}</code></p>}
+        </>
+      ) : (
+        <p className="hint">Saisissez le code à 6 chiffres de votre application d'authentification.</p>
+      )}
+      <label htmlFor="mfa">Code à 6 chiffres</label>
+      <input id="mfa" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" required value={code}
+             onChange={(e) => setCode(e.target.value)} />
+      {error && <p className="alert error">{error}</p>}
+      <button type="submit" className="btn primary" disabled={busy || (enroll && !setup)}>{busy ? 'Vérification…' : 'Valider'}</button>
+    </form>
   );
 }
 
@@ -95,10 +144,6 @@ function Login({ onDone }: { onDone: () => void }) {
       setError('');
       try {
         await backend.signIn(email, password);
-        if (!(await backend.isAdmin())) {
-          await backend.signOut();
-          throw new Error("Ce compte n'a pas les droits administrateur.");
-        }
         onDone();
       } catch (err) {
         setError(errMsg(err));
@@ -254,7 +299,23 @@ function Planning() {
                       }}>Oui, annuler</button>
                     </span>
                   )}
+                  {b.status === 'cancelled' && confirmId !== `del-${b.id}` && (
+                    <button type="button" className="btn small" onClick={() => setConfirmId(`del-${b.id}`)}>Supprimer les données</button>
+                  )}
+                  {b.status === 'cancelled' && confirmId === `del-${b.id}` && (
+                    <span className="confirm-row">
+                      <span className="muted">Effacer définitivement ce client et ce RDV ?</span>
+                      <button type="button" className="btn small" onClick={() => setConfirmId(null)}>Non</button>
+                      <button type="button" className="btn small danger" onClick={async () => {
+                        try { await backend.deleteBooking(b.id); setConfirmId(null); await load(); } catch (e) { setError(errMsg(e)); }
+                      }}>Oui, supprimer</button>
+                    </span>
+                  )}
                 </div>
+                {b.terms_accepted_at && (
+                  <div className="consent-line">CGV acceptées le {formatDate(new Date(b.terms_accepted_at))} à {formatTime(new Date(b.terms_accepted_at))}
+                    {b.waiver_requested ? ' · exécution avant la fin du délai de rétractation demandée' : ''}</div>
+                )}
               </div>
             </article>
           ))}
@@ -300,6 +361,7 @@ function ManualBooking({ onDone }: { onDone: () => void }) {
           vehicle_category: category, vehicle_brand: resolveVehicle(f.brand, f.model)?.brand ?? vehicleKey(f.brand),
           vehicle_model: resolveVehicle(f.brand, f.model)?.model ?? vehicleKey(f.model), vehicle_genre: '',
           address: address?.label ?? '', lat: address?.lat ?? null, lon: address?.lon ?? null, notes: f.notes,
+          accept_terms: false, waiver: false,
         }, { admin: true });
         onDone();
       } catch (err) {
@@ -630,6 +692,31 @@ function SettingsForm() {
           {' '}{(((s.round_trip ? 2 : 1) * s.fuel_l_per_100km * s.fuel_price_cents) / 10000).toFixed(2).replace('.', ',')} € par km d'éloignement.
           La distance estimée = vol d'oiseau × {s.road_factor}.
         </p>
+      </fieldset>
+
+      <fieldset className="card">
+        <legend className="with-icon"><Clipboard size={20} /> Informations légales</legend>
+        <p className="hint">Affichées dans les mentions légales, les CGV et la politique de confidentialité. Obligatoires avant la mise en ligne.</p>
+        <div className="row">
+          <div><label htmlFor="lg-name">Nom ou raison sociale</label><input id="lg-name" value={s.legal_name} onChange={(e) => setS({ ...s, legal_name: e.target.value })} /></div>
+          <div><label htmlFor="lg-form">Forme juridique</label><input id="lg-form" placeholder="ex. EI (micro-entreprise)" value={s.legal_form} onChange={(e) => setS({ ...s, legal_form: e.target.value })} /></div>
+          <div><label htmlFor="lg-siret">SIRET</label><input id="lg-siret" inputMode="numeric" value={s.siret} onChange={(e) => setS({ ...s, siret: e.target.value })} /></div>
+        </div>
+        <label htmlFor="lg-addr">Adresse professionnelle</label>
+        <input id="lg-addr" value={s.legal_address} onChange={(e) => setS({ ...s, legal_address: e.target.value })} />
+        <div className="row">
+          <div><label htmlFor="lg-vat">TVA</label><input id="lg-vat" placeholder="N° de TVA, ou « TVA non applicable, art. 293 B du CGI »" value={s.vat_mention} onChange={(e) => setS({ ...s, vat_mention: e.target.value })} /></div>
+          <div><label htmlFor="lg-dir">Directeur de la publication</label><input id="lg-dir" value={s.publication_director} onChange={(e) => setS({ ...s, publication_director: e.target.value })} /></div>
+        </div>
+        <div className="row">
+          <div><label htmlFor="lg-med">Médiateur de la consommation</label><input id="lg-med" value={s.mediator_name} onChange={(e) => setS({ ...s, mediator_name: e.target.value })} /></div>
+          <div><label htmlFor="lg-medurl">Site du médiateur</label><input id="lg-medurl" type="url" value={s.mediator_url} onChange={(e) => setS({ ...s, mediator_url: e.target.value })} /></div>
+        </div>
+        <div className="row">
+          <div><label htmlFor="lg-ret">Conservation des RDV terminés (années)</label><input id="lg-ret" {...num('retention_years')} min={1} max={10} step={1} /></div>
+          <div><label htmlFor="lg-rate">Réservations en ligne max. par heure</label><input id="lg-rate" {...num('max_online_per_hour')} min={1} max={1000} step={1} /></div>
+          <div><label htmlFor="lg-ver">Version des CGV</label><input id="lg-ver" value={s.terms_version} onChange={(e) => setS({ ...s, terms_version: e.target.value })} /></div>
+        </div>
       </fieldset>
 
       {msg && <p className={`alert ${msg.ok ? 'ok' : 'error'}`}>{msg.text}</p>}

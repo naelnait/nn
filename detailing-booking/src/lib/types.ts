@@ -47,9 +47,23 @@ export interface Settings {
   fuel_l_per_100km: number;
   /** Prix du litre de carburant, en centimes. */
   fuel_price_cents: number;
+  // Informations légales (publiques)
+  legal_name: string;
+  legal_form: string;
+  siret: string;
+  legal_address: string;
+  vat_mention: string;
+  publication_director: string;
+  mediator_name: string;
+  mediator_url: string;
+  terms_version: string;
+  /** Durée de conservation des RDV terminés, en années (purge automatique). */
+  retention_years: number;
+  /** Limite anti-abus : réservations en ligne par heure sur tout le site. */
+  max_online_per_hour: number;
 }
 
-export type PrivateSettingKey = 'base_lat' | 'base_lon' | 'fee_fixed_cents' | 'fee_free_km' | 'road_factor' | 'round_trip' | 'fuel_l_per_100km' | 'fuel_price_cents';
+export type PrivateSettingKey = 'base_lat' | 'base_lon' | 'fee_fixed_cents' | 'fee_free_km' | 'road_factor' | 'round_trip' | 'fuel_l_per_100km' | 'fuel_price_cents' | 'max_online_per_hour';
 export type PublicSettings = Omit<Settings, PrivateSettingKey>;
 
 export interface VehicleCategory {
@@ -100,6 +114,10 @@ export interface BookingInput {
   lat: number | null;
   lon: number | null;
   notes: string;
+  /** Acceptation des CGV (obligatoire en ligne). */
+  accept_terms: boolean;
+  /** Demande expresse d'exécution avant la fin du délai de rétractation (RDV à moins de 14 jours). */
+  waiver: boolean;
 }
 
 export interface BookingResult {
@@ -136,6 +154,8 @@ export interface Booking {
   travel_fee_cents: number;
   total_cents: number;
   notes: string;
+  terms_accepted_at?: string | null;
+  waiver_requested?: boolean;
   source: 'online' | 'admin';
   status: 'confirmed' | 'cancelled';
 }
@@ -155,6 +175,9 @@ export type BookingErrorCode =
   | 'VEHICLE_REQUIRED'
   | 'VEHICLE_MISMATCH'
   | 'VEHICLE_GENRE_REQUIRED'
+  | 'TERMS_REQUIRED'
+  | 'WAIVER_REQUIRED'
+  | 'RATE_LIMITED'
   | 'TOO_SOON'
   | 'TOO_FAR'
   | 'OUTSIDE_HOURS'
@@ -169,6 +192,9 @@ export const ERROR_MESSAGES: Record<BookingErrorCode, string> = {
   VEHICLE_REQUIRED: 'La marque et le modèle du véhicule sont obligatoires.',
   VEHICLE_MISMATCH: 'La catégorie choisie ne correspond pas à ce modèle. Revenez à l’étape Véhicule.',
   VEHICLE_GENRE_REQUIRED: 'Indiquez le genre inscrit sur la carte grise (case J.1) : VP ou CTTE.',
+  TERMS_REQUIRED: 'Merci d’accepter les conditions générales de vente.',
+  WAIVER_REQUIRED: 'Pour un rendez-vous dans moins de 14 jours, cochez la demande d’exécution avant la fin du délai de rétractation.',
+  RATE_LIMITED: 'Trop de réservations ont été faites récemment avec ces coordonnées. Appelez-nous pour en ajouter.',
   TOO_SOON: 'Ce créneau est trop proche, merci de choisir une date plus lointaine.',
   TOO_FAR: 'Ce créneau est trop loin dans le futur.',
   OUTSIDE_HOURS: "Ce créneau est en dehors des horaires d'ouverture.",

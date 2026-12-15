@@ -51,6 +51,8 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
           p_lat: i.lat,
           p_lon: i.lon,
           p_notes: i.notes,
+          p_accept_terms: i.accept_terms,
+          p_waiver: i.waiver,
           p_admin: opts?.admin ?? false,
         }),
       );
@@ -76,6 +78,44 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
 
     async signOut() {
       await sb.auth.signOut();
+    },
+
+    async adminAuthState() {
+      const { data } = await sb.auth.getSession();
+      if (!data.session) return 'signed-out';
+      const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal?.currentLevel === 'aal2') {
+        const res = await sb.rpc('is_admin');
+        return res.data === true ? 'ok' : 'not-admin';
+      }
+      const { data: factors } = await sb.auth.mfa.listFactors();
+      return factors?.totp?.some((f) => f.status === 'verified') ? 'mfa-verify' : 'mfa-enroll';
+    },
+
+    async mfaEnroll() {
+      // Nettoie une inscription précédente non terminée
+      const { data: factors } = await sb.auth.mfa.listFactors();
+      for (const f of factors?.all ?? []) if (f.status === 'unverified') await sb.auth.mfa.unenroll({ factorId: f.id });
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Espace pro' });
+      if (error || !data) throw new Error("Impossible de créer le code d'authentification.");
+      return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+    },
+
+    async mfaVerify(code, factorId) {
+      let id = factorId;
+      if (!id) {
+        const { data: factors } = await sb.auth.mfa.listFactors();
+        id = factors?.totp?.find((f) => f.status === 'verified')?.id;
+      }
+      if (!id) throw new Error('Aucune authentification à deux facteurs enregistrée.');
+      const { data: ch, error: e1 } = await sb.auth.mfa.challenge({ factorId: id });
+      if (e1 || !ch) throw new Error('Code refusé. Réessayez.');
+      const { error } = await sb.auth.mfa.verify({ factorId: id, challengeId: ch.id, code: code.replace(/\s/g, '') });
+      if (error) throw new Error('Code incorrect ou expiré.');
+    },
+
+    async deleteBooking(id) {
+      check(await sb.from('bookings').delete().eq('id', id));
     },
 
     async isAdmin() {

@@ -11,7 +11,7 @@ export function CreditsPage() {
   const list = [...PHOTO_CREDITS].sort((a, b) => a.slug.localeCompare(b.slug));
   return (
     <div className="app">
-      <main className="app-main credits">
+      <main id="contenu" tabIndex={-1} className="app-main credits">
         <a className="link-back" href="#">← Retour à la réservation</a>
         <h1 className="title">Crédits photos</h1>
         <p className="subtitle">

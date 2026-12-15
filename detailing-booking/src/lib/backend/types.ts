@@ -1,5 +1,8 @@
 import type { Booking, BookingInput, BookingResult, Closure, Interval, OpeningHour, PublicConfig, Service, ServicePrice, Settings, TravelQuote, VehicleCategory } from '../types';
 
+/** État de connexion à l'espace pro : la double authentification (code TOTP) est obligatoire. */
+export type AdminAuthState = 'signed-out' | 'mfa-enroll' | 'mfa-verify' | 'not-admin' | 'ok';
+
 export interface Backend {
   mode: 'demo' | 'supabase';
   // Public
@@ -13,6 +16,13 @@ export interface Backend {
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   isAdmin(): Promise<boolean>;
+  adminAuthState(): Promise<AdminAuthState>;
+  /** Première connexion : crée le code à scanner dans une application d'authentification. */
+  mfaEnroll(): Promise<{ factorId: string; qr: string; secret: string }>;
+  /** Valide un code à 6 chiffres (factorId : celui de l'inscription, sinon le facteur déjà enregistré). */
+  mfaVerify(code: string, factorId?: string): Promise<void>;
+  /** Suppression définitive (demande RGPD). */
+  deleteBooking(id: string): Promise<void>;
   listBookings(from: Date, to: Date): Promise<Booking[]>;
   cancelBooking(id: string): Promise<void>;
   listClosures(from: Date): Promise<Closure[]>;

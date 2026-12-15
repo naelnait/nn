@@ -89,7 +89,7 @@ export function BookingPage() {
   const [slot, setSlot] = useState<Date | null>(null);
   const [toast, setToast] = useState('');
 
-  const [form, setForm] = useState({ name: '', email: '', phone: '', notes: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', notes: '', acceptTerms: false, waiver: false });
   const [veh, setVeh] = useState<{ kind: 'car' | 'moto'; brand: string; model: string; chosen: string; genre: '' | 'VP' | 'CTTE' }>(
     { kind: 'car', brand: '', model: '', chosen: '', genre: '' },
   );
@@ -228,6 +228,8 @@ export function BookingPage() {
         lat: location === 'home' ? address?.lat ?? null : null,
         lon: location === 'home' ? address?.lon ?? null : null,
         notes: form.notes,
+        accept_terms: form.acceptTerms,
+        waiver: form.waiver,
       });
       setConfirmed({
         ...res,
@@ -386,10 +388,10 @@ export function BookingPage() {
             <p className="section-label plain">{config.services.length} formule{config.services.length > 1 ? 's' : ''} · prix selon le véhicule</p>
             <div className="list">
               {config.services.length === 0 && <div className="empty">Aucune prestation disponible pour le moment.</div>}
-              {config.services.map((s, i) => {
+              {config.services.map((s) => {
                 const top = config.services.length > 1 && s.duration_min === Math.max(...config.services.map((x) => x.duration_min));
                 return (
-                  <button key={s.id} type="button" className={`tile${s.id === serviceId ? ' selected' : ''}${top ? ' featured' : ''}`} style={{ animationDelay: `${i * 60}ms` }}
+                  <button key={s.id} type="button" className={`tile${s.id === serviceId ? ' selected' : ''}${top ? ' featured' : ''}`}
                           aria-pressed={s.id === serviceId} onClick={() => pickService(s)}>
                     <span className="tile-icon"><ServiceIcon name={s.name} size={26} /></span>
                     <span className="tile-main">
@@ -566,8 +568,8 @@ export function BookingPage() {
                     <div key={label as string} className="slot-group">
                       <p className="slot-group-label">{label as string} <span>{(list as Date[]).length} créneau{(list as Date[]).length > 1 ? 'x' : ''}</span></p>
                       <div key={day ? dayKeyString(day) : 'none'} className="slot-grid">
-                        {(list as Date[]).map((s, i) => (
-                          <button key={s.getTime()} type="button" style={{ animationDelay: `${Math.min(i, 12) * 20}ms` }}
+                        {(list as Date[]).map((s) => (
+                          <button key={s.getTime()} type="button"
                                   aria-pressed={slot?.getTime() === s.getTime()}
                                   aria-label={`${formatTime(s)} à ${formatTime(new Date(s.getTime() + service.duration_min * 60_000))}`}
                                   className={`slot${slot?.getTime() === s.getTime() ? ' selected' : ''}`}
@@ -622,7 +624,23 @@ export function BookingPage() {
                   <div className="sheet-row strong"><span>Total</span><span><AnimatedPrice cents={total} /></span></div>
                 </div>
               </div>
-              <p className="fine">Paiement sur place après la prestation.</p>
+              <p className="fine">Paiement sur place après la prestation. Prix TTC.</p>
+              <label className="consent">
+                <input type="checkbox" required checked={form.acceptTerms} onChange={(e) => setForm({ ...form, acceptTerms: e.target.checked })} />
+                <span>J'accepte les <a href="#cgv" target="_blank" rel="noreferrer">conditions générales de vente</a>.</span>
+              </label>
+              {slot.getTime() < Date.now() + 14 * 86_400_000 && (
+                <label className="consent">
+                  <input type="checkbox" required checked={form.waiver} onChange={(e) => setForm({ ...form, waiver: e.target.checked })} />
+                  <span>Je demande que la prestation soit réalisée avant la fin du délai de rétractation de 14 jours. Si j'annule
+                    après le début de la prestation, je reste redevable de la part déjà réalisée.</span>
+                </label>
+              )}
+              <p className="fine privacy-note">
+                Vos coordonnées servent uniquement à organiser et réaliser la prestation. Elles sont conservées
+                {' '}{settings.retention_years} ans après le rendez-vous, puis effacées. Vous pouvez y accéder ou les faire supprimer
+                à tout moment : voir la <a href="#confidentialite" target="_blank" rel="noreferrer">politique de confidentialité</a>.
+              </p>
               {submitError && <div className="result-card bad" role="alert"><span>{submitError}</span></div>}
               <button type="submit" hidden />
             </form>
@@ -711,10 +729,15 @@ function AppFrame({ children, top, bottom, toast }: { children: React.ReactNode;
   return (
     <div className={`app${bottom ? ' has-bottom' : ''}`}>
       {top}
-      <main className="app-main">{children}</main>
+      <main id="contenu" tabIndex={-1} className="app-main">{children}</main>
       {bottom}
       <div className={`toast${toast ? ' show' : ''}`} role="status" aria-live="polite">{toast}</div>
-      {!top && <footer className="app-footer"><a href="#credits">Crédits photos</a> · <a href="#admin">Espace pro</a></footer>}
+      {!top && (
+        <footer className="app-footer">
+          <a href="#mentions-legales">Mentions légales</a> · <a href="#confidentialite">Confidentialité</a> · <a href="#cgv">CGV</a>
+          {' '}· <a href="#credits">Crédits photos</a> · <a href="#admin">Espace pro</a>
+        </footer>
+      )}
     </div>
   );
 }
