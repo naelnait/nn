@@ -1,1 +1,210 @@
-{}
+{
+ "citroen-berlingo": {
+  "source": "https://commons.wikimedia.org/wiki/File:Citroen_Berlingo_II_(2008)_side.jpg",
+  "author": "M 93",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "title": "File:Citroen Berlingo II (2008) side.jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "citroen-c3-aircross": {
+  "source": "https://commons.wikimedia.org/wiki/File:2018_Citroen_C3_Aircross_Flair_Puretec_1.2_Side.jpg",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "title": "File:2018 Citroen C3 Aircross Flair Puretec 1.2 Side.jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "citroen-c4": {
+  "source": "https://commons.wikimedia.org/wiki/File:Citro%C3%ABn-C4-Mk2_Side-view.JPG",
+  "author": "Luc106",
+  "license": "Public domain",
+  "license_url": "",
+  "title": "File:Citroën-C4-Mk2 Side-view.JPG",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "ds-7": {
+  "source": "https://commons.wikimedia.org/w/index.php?curid=71613439",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "title": "File:2018 DS 7 Crossback PERFORMANCE Line PureTech 1.6 Side.jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "opel-astra": {
+  "source": "https://commons.wikimedia.org/w/index.php?curid=5543443",
+  "author": "No machine-readable author provided. M 93 assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "File:Opel Astra H Caravan (Facelift, seit 2007) 1.7 CDTI ecoFLEX side MJ.JPG",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "opel-mokka": {
+  "source": "https://commons.wikimedia.org/w/index.php?curid=23939235",
+  "author": "L.Willms",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "Opel-Mokka weiss Ruesselsheim150J Seitenansicht-hoch LWS1406",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "peugeot-206": {
+  "source": "https://commons.wikimedia.org/wiki/File:2004_Peugeot_206_SW_1.4_HDi_X-Line_(blue)_-_side_view.jpg",
+  "author": "Acgskup",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "title": "File:2004 Peugeot 206 SW 1.4 HDi X-Line (blue) - side view.jpg",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "peugeot-207": {
+  "source": "https://commons.wikimedia.org/wiki/File:2010_Peugeot_207_Urban_Move_white_2dr_side_view.jpg",
+  "author": "TeEmKah",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "title": "File:2010 Peugeot 207 Urban Move white 2dr side view.jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "peugeot-208": {
+  "source": "https://commons.wikimedia.org/wiki/File:Peugeot_208_GTi_(side).JPG",
+  "author": "Overlaet",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "title": "File:Peugeot 208 GTi (side).JPG",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "peugeot-308": {
+  "source": "https://commons.wikimedia.org/wiki/File:2018_Peugeot_308_GTi_Turbo_1.6_Side.jpg",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "title": "File:2018 Peugeot 308 GTi Turbo 1.6 Side.jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "peugeot-508": {
+  "source": "https://commons.wikimedia.org/wiki/File:Peugeot_508-SW_Side_view.JPG",
+  "author": "Luc106",
+  "license": "Public domain",
+  "license_url": "",
+  "title": "File:Peugeot 508-SW Side view.JPG",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "renault-clio": {
+  "source": "https://commons.wikimedia.org/wiki/File:Renault_Clio_Estate_(side).jpg",
+  "author": "Overlaet",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "title": "File:Renault Clio Estate (side).jpg",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "renault-espace": {
+  "source": "https://commons.wikimedia.org/wiki/File:2015-present_Renault_Espace_Side.jpg",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "title": "File:2015-present Renault Espace Side.jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "renault-kadjar": {
+  "source": "https://commons.wikimedia.org/wiki/File:Red_Renault_Kadjar_Side_On_Free_Car_Picture_-_Give_Credit_Via_Link_(27580722597).jpg",
+  "author": "Motor Verso",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "title": "File:Red Renault Kadjar Side On Free Car Picture - Give Credit Via Link (27580722597).jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "renault-laguna": {
+  "source": "https://commons.wikimedia.org/wiki/File:2005_Renault_Laguna_Dynamique_DCi_120_1.9_Side.jpg",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "title": "File:2005 Renault Laguna Dynamique DCi 120 1.9 Side.jpg",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "renault-megane": {
+  "source": "https://commons.wikimedia.org/wiki/File:Renault_M%C3%A9gane-Mk3-5p_Side-view.JPG",
+  "author": "Luc106",
+  "license": "Public domain",
+  "license_url": "",
+  "title": "File:Renault Mégane-Mk3-5p Side-view.JPG",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "renault-twingo": {
+  "source": "https://commons.wikimedia.org/wiki/File:Renault_Twingo_Z.E_(side).jpg",
+  "author": "Fiver, der Hellseher",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "title": "File:Renault Twingo Z.E (side).jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "vw-golf": {
+  "source": "https://commons.wikimedia.org/w/index.php?curid=93888407",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "2020 Volkswagen Golf Style 1.5 Side",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "vw-id3": {
+  "source": "https://commons.wikimedia.org/w/index.php?curid=95433629",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "2020 Volkswagen ID.3 1st Side",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "vw-passat": {
+  "source": "https://commons.wikimedia.org/wiki/File:Shanghai_Volkswagen_Passat_NMS,_side_view.jpg",
+  "author": "ChengH",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "title": "File:Shanghai Volkswagen Passat NMS, side view.jpg",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "vw-polo": {
+  "source": "https://commons.wikimedia.org/wiki/File:2019_Volkswagen_Polo_SEL_TSI_-_999cc_1.0_(115PS)_Petrol_-_Flash_Red_-_03-2024,_Side.jpg",
+  "author": "Harvey Bold",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "title": "File:2019 Volkswagen Polo SEL TSI - 999cc 1.0 (115PS) Petrol - Flash Red - 03-2024, Side.jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "vw-touran": {
+  "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_Touran_facelift_II_(side).JPG",
+  "author": "Miloslav Rejha",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "title": "File:Volkswagen Touran facelift II (side).JPG",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "cat-citadine": {
+  "source": "https://commons.wikimedia.org/wiki/File:Peugeot_208_GTi_(side).JPG",
+  "author": "Overlaet",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "title": "File:Peugeot 208 GTi (side).JPG",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "cat-suv": {
+  "source": "https://commons.wikimedia.org/w/index.php?curid=71613439",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "title": "File:2018 DS 7 Crossback PERFORMANCE Line PureTech 1.6 Side.jpg",
+  "changes": "détourage, noir et blanc, recadrage"
+ },
+ "cat-utilitaire": {
+  "source": "https://commons.wikimedia.org/w/index.php?curid=3233170",
+  "author": "Rudolf Stricker",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "Citroen Jumper front 20071215",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ },
+ "cat-moto": {
+  "source": "https://commons.wikimedia.org/w/index.php?curid=103009449",
+  "author": "PackMecEng",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "2021 Black Yamaha MT-07",
+  "changes": "détourage, noir et blanc, recadrage, miroir"
+ }
+}

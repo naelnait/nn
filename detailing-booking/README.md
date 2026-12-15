@@ -70,9 +70,11 @@ Sans configuration Supabase, le site tourne en **mode démo** : les données son
 ### 1. Base de données : Supabase (gratuit pour démarrer)
 1. Créer un projet sur supabase.com (région Europe, ex. Paris `eu-west-3`).
 2. **SQL Editor** → coller et exécuter `supabase/schema.sql`, puis `supabase/vehicle_catalog.sql` (catalogue des modèles).
+   Activer l'extension **pg_cron** (Database → Extensions) avant d'exécuter le schéma pour la purge automatique des anciens RDV.
 3. **Authentication → Sign In / Providers** : désactiver « Allow new users to sign up ».
 4. **Authentication → Users → Add user** : créer le compte du pro (e-mail + mot de passe).
-5. SQL Editor : `insert into public.admins (user_id) select id from auth.users where email = 'email-du-pro@exemple.fr';`
+5. Première connexion à l'espace pro : l'application demande d'activer la **double authentification** (application d'authentification sur téléphone). Sans elle, la base refuse tout accès admin.
+6. SQL Editor : `insert into public.admins (user_id) select id from auth.users where email = 'email-du-pro@exemple.fr';`
 6. **Project Settings → API** : récupérer l'URL et la clé `anon` (publique).
 
 ### 2. Configuration
@@ -87,6 +89,15 @@ npx wrangler login
 npm run deploy
 ```
 Puis brancher le nom de domaine dans le tableau de bord Cloudflare (Workers → Settings → Domains).
+
+## Photos des véhicules
+
+Photos réelles de profil, détourées et en noir et blanc, affichées en haut de l'accueil, de l'étape Véhicule (selon le modèle reconnu, sinon photo de sa catégorie) et des étapes suivantes. 22 modèles ont leur photo exacte ; les autres affichent la photo de leur catégorie (citadine, SUV, utilitaire, moto).
+
+- Source : Wikimedia Commons, licences libres (CC BY, CC BY-SA, CC0, domaine public) ; auteurs et licences dans `CREDITS.md` et sur la page « Crédits photos ».
+- Sélection stricte : titre annonçant une vue de profil et contenant la marque et le modèle exacts, puis vérification à l'œil (pas de trois quarts, pas de livrée publicitaire, pas de plaque lisible).
+- Outils : `scripts/car_images.py` (recherche et détourage), `scripts/car_images_candidates.json` (photos candidates déjà trouvées pour 132 modèles), `scripts/car_images_finalize.py` (production des images retenues).
+- Wikimedia limite fortement les requêtes depuis les adresses partagées : pour ajouter des modèles, lancer la recherche depuis une connexion ordinaire.
 
 ## Versions de l'interface
 
