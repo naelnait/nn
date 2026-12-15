@@ -6,10 +6,12 @@ import { bufferAfter, checkSlot, daySlots, rulesFrom } from '../lib/slots';
 import { addDays, dayKeyOf, dayKeyString, formatDate, formatDuration, formatPrice, formatTime, sameDay, weekdayOf, zonedTime, type DayKey } from '../lib/time';
 import { BookingError, type BookingResult, type Interval, type LocationType, type PublicConfig, type Service, type TravelQuote } from '../lib/types';
 import { buildIcs, downloadIcs } from '../lib/ics';
-import { Car, CarKey, ChevronLeft, Clipboard, Flag, Garage, Gauge, Home, MapPin, Route, CategoryIcon, ServiceIcon, Spray, Stopwatch, Wheel, Wrench } from '../components/Icons';
+import { Car, ChevronLeft, Clipboard, Flag, Garage, Gauge, Home, MapPin, Route, CategoryIcon, ServiceIcon, Spray, Stopwatch, Wheel, Wrench } from '../components/Icons';
 import { ZoneMap } from '../components/ZoneMap';
 import { DayTimeline } from '../components/DayTimeline';
-import { AnimatedPrice, Barcode, CarSilhouette } from '../components/Decor';
+import { AnimatedPrice, Barcode } from '../components/Decor';
+import { CarStage } from '../components/CarStage';
+import { carImage, categoryImage } from '../lib/carImages';
 import { Combo } from '../components/Combo';
 import { CAR_BRANDS, CATEGORY_EXAMPLES, MOTO_BRANDS, displayBrand, displayModel, canonicalBrand, gridPrice, modelsOf, resolveCategory, resolveVehicle, vehicleKey } from '../lib/vehicles';
 import { parseHHMM } from '../lib/time';
@@ -64,6 +66,8 @@ interface Confirmed extends BookingResult {
   location: string;
   isHome: boolean;
   vehicle: string;
+  img: string | null;
+  carName: string;
 }
 
 export function BookingPage() {
@@ -185,6 +189,7 @@ export function BookingPage() {
   const category = config?.vehicle_categories.find((c) => c.code === vehicleCategory) ?? null;
   const vehicleReady = veh.brand.trim().length > 0 && veh.model.trim().length > 0 && !!category;
   const resolved = veh.kind === 'car' ? resolveVehicle(veh.brand, veh.model) : null;
+  const carImg = carImage(resolved?.brand ?? null, resolved?.model ?? null, vehicleCategory ?? (veh.kind === 'moto' ? 'moto' : null));
   const vehicleName = resolved ? `${displayBrand(resolved.brand)} ${displayModel(resolved.model)}` : `${veh.brand.trim()} ${veh.model.trim()}`;
   const priceFor = (s: { id: string; price_cents: number }, code: string | null) => gridPrice(config?.prices ?? [], s.id, code, s.price_cents);
   const servicePrice = service ? priceFor(service, vehicleCategory) : 0;
@@ -232,6 +237,8 @@ export function BookingPage() {
         location: location === 'home' ? address?.label ?? '' : settings?.atelier_address || 'Atelier',
         isHome: location === 'home',
         vehicle: `${vehicleName} · ${category?.label ?? ''}`,
+        img: carImg?.src ?? null,
+        carName: vehicleName,
       });
       window.scrollTo({ top: 0 });
     } catch (err) {
@@ -277,6 +284,7 @@ export function BookingPage() {
           <p className="eyebrow center"><Flag size={15} /> Réservation confirmée</p>
           <h1 className="title center">C'est réservé !</h1>
           <p className="subtitle center">{formatDate(confirmed.start)}<br />{formatTime(confirmed.start)} – {formatTime(confirmed.end)}</p>
+          <CarStage src={confirmed.img} label={confirmed.carName} size="sm" />
           <div className="ticket">
             <div className="ticket-head">
               <span className="ticket-kicker"><Clipboard size={16} /> Bon d'intervention</span>
@@ -368,7 +376,7 @@ export function BookingPage() {
                 <h1 className="title">Quelle prestation&nbsp;?</h1>
                 <p className="hero-sub">Nettoyage et detailing auto & moto, directement chez vous.</p>
               </div>
-              <CarSilhouette />
+              <CarStage src={categoryImage('citadine')} dark />
               <ul className="badges">
                 <li><Home size={16} /> À domicile</li>
                 <li><Route size={16} /> {settings.zone_a_label} ↔ {settings.zone_b_label}</li>
@@ -410,7 +418,9 @@ export function BookingPage() {
 
         {step === 1 && service && (
           <>
-            <span className="title-badge"><CategoryIcon code={vehicleCategory ?? 'citadine'} size={22} /></span>
+            <CarStage src={carImg?.src ?? null}
+                      label={veh.brand.trim() && veh.model.trim() ? vehicleName : 'Votre véhicule'}
+                      sub={category ? `${category.label}${carImg && !carImg.exact ? ' · photo représentative' : ''}` : 'Indiquez la marque et le modèle'} />
             <h1 className="title">Quel véhicule&nbsp;?</h1>
             <p className="subtitle">La marque et le modèle fixent le tarif : un utilitaire demande plus de travail qu'un SUV, un SUV plus qu'une citadine.</p>
             <div className="segmented" role="radiogroup" aria-label="Type de véhicule">
@@ -482,7 +492,7 @@ export function BookingPage() {
               <p className="section-label plain">Tarifs {service.name} selon le véhicule</p>
               {config.vehicle_categories.map((c) => (
                 <div key={c.code} className={`price-row${c.code === vehicleCategory ? ' on' : ''}`}>
-                  <span className="price-row-icon"><CategoryIcon code={c.code} size={18} /></span>
+                  <span className="price-row-icon">{categoryImage(c.code) ? <img src={categoryImage(c.code)!} alt="" /> : <CategoryIcon code={c.code} size={18} />}</span>
                   <span className="price-row-label">{c.label}<small>{CATEGORY_EXAMPLES[c.code] ?? ''}</small></span>
                   <strong>{formatPrice(priceFor(service, c.code))}</strong>
                 </div>
@@ -493,7 +503,7 @@ export function BookingPage() {
 
         {step === 2 && (
           <>
-            <span className="title-badge"><MapPin size={22} /></span>
+            <CarStage src={carImg?.src ?? null} label={vehicleName} sub={category?.label} size="sm" />
             <h1 className="title">Où intervient-on&nbsp;?</h1>
             <p className="subtitle">Zone desservie : {zoneText}.</p>
             {settings.home_enabled && settings.atelier_enabled && (
@@ -538,7 +548,7 @@ export function BookingPage() {
 
         {step === 3 && service && (
           <>
-            <span className="title-badge"><Gauge size={22} /></span>
+            <CarStage src={carImg?.src ?? null} label={vehicleName} sub={category?.label} size="sm" />
             <h1 className="title">Quand&nbsp;?</h1>
             <p className="subtitle">{service.name} · {formatDuration(service.duration_min)}</p>
             <DayStrip days={days} selected={day} onSelect={(d) => { setDay(d); setSlot(null); }} />
@@ -577,7 +587,7 @@ export function BookingPage() {
 
         {step === 4 && service && slot && (
           <>
-            <span className="title-badge"><CarKey size={22} /></span>
+            <CarStage src={carImg?.src ?? null} label={vehicleName} sub={category?.label} size="sm" />
             <h1 className="title">Vos coordonnées</h1>
             <p className="subtitle">{formatDate(slot)} à {formatTime(slot)}</p>
             <form ref={formRef} onSubmit={submit} className="fields" noValidate={false}>
@@ -657,7 +667,7 @@ function CategoryPicker({ list, value, price, onPick }: {
       {list.map((c) => (
         <button key={c.code} type="button" role="radio" aria-checked={value === c.code}
                 className={`cat-btn${value === c.code ? ' on' : ''}`} onClick={() => onPick(c.code)}>
-          <CategoryIcon code={c.code} size={24} />
+          {categoryImage(c.code) ? <img className="cat-photo" src={categoryImage(c.code)!} alt="" /> : <CategoryIcon code={c.code} size={24} />}
           <span className="cat-label">{c.label}</span>
           <small>{CATEGORY_EXAMPLES[c.code] ?? ''}</small>
           <strong>{formatPrice(price(c.code))}</strong>
@@ -704,7 +714,7 @@ function AppFrame({ children, top, bottom, toast }: { children: React.ReactNode;
       <main className="app-main">{children}</main>
       {bottom}
       <div className={`toast${toast ? ' show' : ''}`} role="status" aria-live="polite">{toast}</div>
-      {!top && <footer className="app-footer"><a href="#admin">Espace pro</a></footer>}
+      {!top && <footer className="app-footer"><a href="#credits">Crédits photos</a> · <a href="#admin">Espace pro</a></footer>}
     </div>
   );
 }

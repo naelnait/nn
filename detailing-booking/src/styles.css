@@ -609,6 +609,46 @@ button { font: inherit; color: inherit; }
 .price-row.on .price-row-icon { box-shadow: inset 0 0 0 1px var(--accent-ring); }
 
 /* =========================================================================
+   Photo du véhicule (détourée, noir et blanc)
+   ========================================================================= */
+.car-stage { margin: 4px 0 18px; }
+.car-stage-frame {
+  position: relative; display: grid; place-items: end center; aspect-ratio: 2.4 / 1; max-height: 210px; margin: 0 auto;
+  border-radius: var(--r-lg); overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 100%, var(--surface) 0%, var(--surface-2) 70%);
+  box-shadow: var(--shadow);
+}
+.car-stage.sm .car-stage-frame { aspect-ratio: 3.4 / 1; max-height: 120px; }
+.car-stage-frame img {
+  grid-area: 1 / 1; position: relative; z-index: 1; width: 86%; height: 86%; object-fit: contain; object-position: center bottom;
+  margin-bottom: 6%; filter: grayscale(1) contrast(1.05) drop-shadow(0 6px 6px rgba(0, 0, 0, .18));
+}
+.car-stage-frame img.in { animation: car-photo-in .55s var(--ease) both; }
+.car-stage-frame img.out { animation: car-photo-out .35s var(--ease) both; }
+@keyframes car-photo-in { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes car-photo-out { to { opacity: 0; transform: translateX(18px); } }
+.car-stage-floor {
+  position: absolute; left: 10%; right: 10%; bottom: 5%; height: 10%; z-index: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .28), transparent);
+}
+.car-stage figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin: 8px 4px 0; }
+.car-stage figcaption strong { font-size: 1rem; }
+.car-stage figcaption span { color: var(--muted); font-size: .82rem; }
+.car-stage.sm figcaption strong { font-size: .92rem; }
+/* Sur la carte d'accueil sombre */
+.car-stage.dark { margin: 10px 0 4px; }
+.car-stage.dark .car-stage-frame { background: radial-gradient(120% 90% at 50% 100%, rgba(255, 255, 255, .09), transparent 70%); box-shadow: none; }
+.car-stage.dark .car-stage-frame img { filter: grayscale(1) brightness(1.05) contrast(1.08) drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
+.car-stage.dark .car-stage-floor { background: radial-gradient(closest-side, rgba(0, 0, 0, .65), transparent); }
+.price-row-icon img { width: 30px; height: 20px; object-fit: contain; filter: grayscale(1); }
+.cat-photo { width: 100%; height: 46px; object-fit: contain; object-position: left center; filter: grayscale(1); margin-bottom: 4px; }
+
+.credits .link-back { display: inline-block; margin: 8px 0 16px; font-weight: 600; }
+.credit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.credit-list li { display: grid; gap: 2px; background: var(--surface); border-radius: var(--r-md); padding: 12px 14px; box-shadow: var(--shadow); font-size: .9rem; overflow-wrap: anywhere; }
+.credit-list li span { color: var(--muted); }
+
+/* =========================================================================
    Espace pro
    ========================================================================= */
 .page.admin { min-height: 100vh; }
