@@ -364,7 +364,7 @@ export function BookingPage() {
               <strong><AnimatedPrice cents={total} /></strong>
             </div>
           )}
-          <button type="button" className="btn primary block" disabled={cta.disabled} onClick={cta.onClick}>{cta.label}</button>
+          <button type="button" className="btn primary block" disabled={cta.disabled} aria-busy={step === 4 && submitting} onClick={cta.onClick}>{cta.label}</button>
         </div>
       )}
       toast={toast}
