@@ -2,12 +2,13 @@
 import * as THREE from "three";
 import { OrbitControls } from "../vendor/addons/OrbitControls.js";
 import { buildA350, DIM } from "./a350.js";
+import { makeRenderer } from "./gl.js";
 
 const HL = new THREE.Color(0x4cc2ff);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export function createViewer(canvas, { onPick, onHover } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, logarithmicDepthBuffer: true });
+  const renderer = makeRenderer({ canvas, antialias: true, alpha: false, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -65,10 +66,12 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     box(30, 12, SUN_DIR.clone().multiplyScalar(40), 6, 0xfff1dc);
     box(60, 8, new THREE.Vector3(-30, 25, -25), 1.4, 0xbcd4ff);
     box(80, 30, new THREE.Vector3(0, -38, 0), 0.25, 0x6b6f76); // sol réfléchi
-    const pm = new THREE.PMREMGenerator(renderer);
-    scene.environment = pm.fromScene(envScene, 0.03).texture;
-    scene.environmentIntensity = 0.85;
-    pm.dispose();
+    if (!renderer.noGL) {
+      const pm = new THREE.PMREMGenerator(renderer);
+      scene.environment = pm.fromScene(envScene, 0.03).texture;
+      scene.environmentIntensity = 0.85;
+      pm.dispose();
+    }
   }
 
   // lumières

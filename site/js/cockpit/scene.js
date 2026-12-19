@@ -7,6 +7,7 @@ import { OrbitControls } from "../../vendor/addons/OrbitControls.js";
 import { createSim } from "./sim.js";
 import { drawPFD, drawND, drawEWD, drawSD, drawISIS, drawFCU, marker, C } from "./displays.js";
 import { DISPLAYS } from "./notes.js";
+import { makeRenderer } from "../gl.js";
 
 const D2R = Math.PI / 180;
 
@@ -14,7 +15,7 @@ export function createCockpit(stage, { onPick, onHover } = {}) {
   const canvas = document.createElement("canvas");
   canvas.className = "cockpit-canvas";
   stage.appendChild(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = makeRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

@@ -12,9 +12,9 @@
 <body>
 <div class="app" id="app">
   <header class="top">
-    <button class="icon-btn" id="toggle-nav" aria-label="Matières" aria-expanded="false">☰</button>
+    <button class="icon-btn" id="toggle-nav" aria-label="Matières" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="brand" href="#/">A350-900 <span>· ATPL 3D</span></a>
-    <div class="search"><input id="search" type="search" placeholder="Rechercher un sujet, une pièce…" autocomplete="off"><ul id="search-results" class="search-results" hidden></ul></div>
+    <div class="search"><input id="search" type="search" placeholder="Rechercher un sujet, une pièce…" autocomplete="off" aria-label="Rechercher" aria-controls="search-results" aria-autocomplete="list"><ul id="search-results" class="search-results" hidden></ul></div>
   </header>
   <nav class="nav" id="nav" aria-label="Matières et chapitres"></nav>
   <main class="stage">
@@ -23,7 +23,7 @@
     <div class="hud" id="hud" hidden></div>
     <div class="toolbar" id="toolbar"></div>
     <div class="layers" id="layers"></div>
-    <button class="chip layers-toggle" id="layers-toggle" aria-expanded="false">Systèmes ▾</button>
+    <button class="chip layers-toggle" id="layers-toggle" aria-expanded="false">Systèmes</button>
     <div class="controls" id="controls"></div>
     <div class="loading" id="loading">Chargement · Loading…</div>
   </main>

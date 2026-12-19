@@ -8,6 +8,7 @@
 // circular cylinder, normal flat plate); wakes, vortex streets and turbulence are kinematic
 // models chosen to look and scale right. Numbers in the read-outs come from textbook formulas.
 import { t as T, LANG } from "./i18n.js";
+import { icon } from "./icons.js";
 
 const TAU = Math.PI * 2;
 const G = 1.4;
@@ -1003,7 +1004,7 @@ export function mountFlows(root) {
 
 function mountOne(el, fig) {
   const [x0, x1, y0, y1] = fig.view;
-  el.innerHTML = `<div class="flow-head"><b>${fig.title}</b><span><button type="button" class="flow-btn" data-a="play" title="${T("Pause / lecture", "Pause / play")}">❚❚</button><button type="button" class="flow-btn" data-a="big" title="${T("Agrandir", "Enlarge")}">⤢</button></span></div>
+  el.innerHTML = `<div class="flow-head"><b>${fig.title}</b><span><button type="button" class="flow-btn" data-a="play" title="${T("Pause / lecture", "Pause / play")}" aria-label="${T("Pause / lecture", "Pause / play")}"></button><button type="button" class="flow-btn" data-a="big" title="${T("Agrandir", "Enlarge")}" aria-label="${T("Agrandir", "Enlarge")}">${icon("expand")}</button></span></div>
 <div class="flow-canvas" style="aspect-ratio:${((x1 - x0) / (y1 - y0)).toFixed(3)};--ar:${((x1 - x0) / (y1 - y0)).toFixed(3)}"><canvas></canvas></div>
 <div class="flow-ctl">${fig.controls
     .map((c) =>
@@ -1217,7 +1218,10 @@ function mountOne(el, fig) {
   const onVis = () => loop();
   document.addEventListener("visibilitychange", onVis);
   const playBtn = el.querySelector('[data-a="play"]');
-  const setPlayLabel = () => (playBtn.textContent = playing ? "❚❚" : "▶");
+  const setPlayLabel = () => {
+    playBtn.innerHTML = icon(playing ? "pause" : "play");
+    playBtn.setAttribute("aria-pressed", String(!playing));
+  };
   setPlayLabel();
 
   const onKey = (e) => {

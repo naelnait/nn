@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { t as T, LANG } from "./i18n.js";
 import { createSim } from "./flightsim.js";
 import { SCENARIOS } from "./flightscen.js";
+import { icon } from "./icons.js";
 
 const R2D = 180 / Math.PI;
 const num = (v, d = 0) => {
@@ -55,7 +56,7 @@ export function createFlightDemo(viewer, stage) {
   const hud = document.createElement("div");
   hud.className = "fd-hud";
   hud.hidden = true;
-  hud.innerHTML = `<div class="fd-top"><b class="fd-phase"></b><span class="fd-btns"><button type="button" class="chip" data-fd="pause">❚❚</button><button type="button" class="chip" data-fd="replay">↺ ${T("Rejouer", "Replay")}</button></span></div><div class="fd-vals"></div><canvas class="fd-chart" width="520" height="70"></canvas><div class="fd-leg"></div>`;
+  hud.innerHTML = `<div class="fd-top"><b class="fd-phase"></b><span class="fd-btns"><button type="button" class="chip" data-fd="pause" aria-label="Pause">${icon("pause")}</button><button type="button" class="chip" data-fd="replay">↺ ${T("Rejouer", "Replay")}</button></span></div><div class="fd-vals"></div><canvas class="fd-chart" width="520" height="70"></canvas><div class="fd-leg"></div>`;
   stage.appendChild(hud);
   const phaseEl = hud.querySelector(".fd-phase");
   const valsEl = hud.querySelector(".fd-vals");
@@ -174,7 +175,7 @@ export function createFlightDemo(viewer, stage) {
     if (!b) return;
     if (b.dataset.fd === "pause") {
       paused = !paused;
-      b.textContent = paused ? "▶" : "❚❚";
+      b.innerHTML = icon(paused ? "play" : "pause");
     } else {
       reset();
       paused = false;

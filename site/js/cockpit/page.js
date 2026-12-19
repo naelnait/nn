@@ -1,6 +1,7 @@
 // Route #/poste[/display]: shows the 3D flight deck in the stage and its controls and explanations
 // in the side panel. The aircraft viewer is paused while the flight deck is on screen.
 import { t as T } from "../i18n.js";
+import { icon } from "../icons.js";
 import { createCockpit } from "./scene.js";
 import { DISPLAYS } from "./notes.js";
 import { SD_PAGES } from "./displays.js";
@@ -201,7 +202,7 @@ export function mountCockpit({ stage, panel, viewer, crumbs, tip }) {
         const ex = document.createElement("a");
         ex.className = "chip ck-exit";
         ex.href = "#/";
-        ex.textContent = T("‹ Retour à l'avion", "‹ Back to the aircraft");
+        ex.innerHTML = `${icon("chevLeft")}${T("Retour à l'avion", "Back to the aircraft")}`;
         stage.appendChild(ex);
       }
       viewer.pause?.(true);
