@@ -11,6 +11,7 @@ import { mountCockpit } from "./cockpit/page.js";
 import { TOPIC_DISPLAY } from "./cockpit/notes.js";
 import { mountFlows } from "./flow.js";
 import { buildDragFlows } from "./drag3d.js";
+import { createFlightDemo } from "./flightdyn.js";
 
 const $ = (s) => document.querySelector(s);
 const canvas = $("#view");
@@ -51,6 +52,7 @@ buildSystems(viewer);
 buildOverlays(viewer);
 buildDragFlows(viewer);
 const runway = createRunway(viewer, $("#hud"));
+const flight = createFlightDemo(viewer, $(".stage"));
 $("#loading").classList.add("done");
 
 const allParts = viewer.partIds();
@@ -269,6 +271,7 @@ const showTopic = (t) => {
   const base = { slats: 0, flaps: 0, gear: 1, speedbrake: 0, spoilers: 0, aileron: 0, elevator: 0, rudder: 0, ths: 0, reverser: 0, fan: 0.35 };
   viewer.animateTo({ ...base, ...(t.anim ?? {}) });
   if (t.loop) setTimeout(() => viewer.setLoop(LOOPS[t.loop]), 1650);
+  if (t.flight) flight.start(t.flight);
   if (t.scene) runway.enter(t.scene);
   else if (t.view) viewer.setView(t.view);
   else if (t.partIds.length) viewer.frameParts(t.partIds);
@@ -301,15 +304,19 @@ const FLOW_3D = new Set(["flow-friction", "flow-form", "flow-interference", "flo
 function attachmentsHtml(t) {
   const has3d = (t.overlays ?? []).some((o) => FLOW_3D.has(o));
   const n2d = (t.html.match(/class="flow"/g) ?? []).length;
-  if (!has3d && !n2d) return "";
+  const fl = !!t.flight;
+  if (!has3d && !n2d && !fl) return "";
   return `<div class="box attach"><span class="t">${T("Animations jointes", "Attached animations")}</span><div class="attach-row">${
     has3d ? `<button type="button" class="chip" data-attach="3d">▶ ${T("Écoulement 3D sur l'avion", "3D airflow on the aircraft")}</button>` : ""
-  }${n2d ? `<button type="button" class="chip" data-attach="2d">▶ ${T("Animation de l'écoulement", "Airflow animation")}${n2d > 1 ? ` (${n2d})` : ""}</button>` : ""}</div></div>`;
+  }${fl ? `<button type="button" class="chip" data-attach="flight">▶ ${T("Dynamique du vol en 3D (rejouer)", "3D flight dynamics (replay)")}</button>` : ""}${n2d ? `<button type="button" class="chip" data-attach="2d">▶ ${T("Animation de l'écoulement", "Airflow animation")}${n2d > 1 ? ` (${n2d})` : ""}</button>` : ""}</div></div>`;
 }
 panel.addEventListener("click", (e) => {
   const b = e.target.closest("[data-attach]");
   if (!b) return;
-  if (b.dataset.attach === "2d") panel.querySelector(".flow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (b.dataset.attach === "flight") {
+    flight.restart();
+    $(".stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (b.dataset.attach === "2d") panel.querySelector(".flow")?.scrollIntoView({ behavior: "smooth", block: "start" });
   else {
     const t = topics.find((x) => x.href === location.hash);
     if (t?.view) viewer.setView(t.view);
@@ -462,6 +469,7 @@ const routeTo = () => {
 };
 // Animated airflow figures embedded in the course text are (re)mounted after every page change.
 const route = () => {
+  flight.stop();
   routeTo();
   mountFlows(panel);
 };

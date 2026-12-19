@@ -259,7 +259,7 @@ ${quiz(
 )}` },
     ] },
     { id: "stabilite", title: "Stability and control", topics: [
-      { id: "longitudinale", title: "Longitudinal stability and CG", parts: ["ths-*", "elevator-*"], overlays: ["forces"], view: "side",
+      { id: "longitudinale", title: "Longitudinal stability and CG", parts: ["ths-*", "elevator-*"], overlays: ["forces"], view: "side", flight: "pitch",
         keywords: "aerodynamic centre centre of gravity static margin neutral point manoeuvre point stick force per g tail download forward aft CG short period phugoid dynamic stability",
         html: `<h2>Static stability</h2>
 <p>An aircraft is stable in pitch if, after a disturbance, it tends to return to its trimmed angle of attack. Condition: the <strong>centre of gravity ahead of the neutral point</strong> (aerodynamic centre of the whole aircraft). The distance between them is the <strong>static margin</strong>.</p>
@@ -279,7 +279,7 @@ ${quiz(
   q("The CG moves aft towards the neutral point. Effect on stick force per g?", "It decreases; the aircraft becomes more sensitive and easier to overstress."),
   q("Which dynamic mode exchanges speed and height?", "The phugoid."),
 )}` },
-      { id: "laterale", title: "Lateral and directional stability", parts: ["fin", "rudder", "wing-*"], view: "front",
+      { id: "laterale", title: "Lateral and directional stability", parts: ["fin", "rudder", "wing-*"], view: "overview", flight: "dutch",
         keywords: "dihedral dihedral effect sweepback low wing high wing fin dorsal ventral sideslip Dutch roll spiral adverse yaw roll-yaw coupling yaw damper",
         html: `<ul><li><strong>Directional stability</strong> (yaw): in a sideslip, the fin meets the airflow at an angle and brings the nose back into the relative wind (weathercock effect). Increased by a large fin, a long moment arm, a <strong>dorsal fin</strong> (effective at large sideslip) or ventral fin, and by sweepback.</li>
 <li><strong>Lateral stability</strong> (dihedral effect): in a sideslip, the wing on the side of the slip gains angle of attack and lift and rolls the aircraft back. Factors: <strong>dihedral</strong>, <strong>sweepback</strong> (the advancing wing sees more speed normal to its leading edge), high wing and high fin. Opposite factors: low wing, anhedral, flaps extended.</li>
@@ -294,7 +294,7 @@ ${quiz(
   q("Why does sweepback increase the dihedral effect?", "In a sideslip, the advancing wing has a larger speed component normal to its leading edge and lifts more."),
   q("Which combination favours Dutch roll?", "Strong lateral stability and weak directional stability."),
 )}` },
-      { id: "commandes", title: "Control surfaces, tabs, trim and balancing", parts: ["aileron-*", "elevator-*", "rudder", "ths-*"], view: "overview", loop: "primaries",
+      { id: "commandes", title: "Control surfaces, tabs, trim and balancing", parts: ["aileron-*", "elevator-*", "rudder", "ths-*"], view: "overview", flight: "controls",
         keywords: "hinge moment aerodynamic balance horn inset hinge seal trim tab servo tab spring tab balance tab anti-balance tab mass balance trimmable horizontal stabiliser stabilator irreversible controls artificial feel",
         html: `<p>A deflected control surface changes the local camber. The stick force depends on the <strong>hinge moment</strong>, which grows with dynamic pressure, surface area and deflection.</p>
 <h2>Reducing forces</h2>
@@ -438,7 +438,7 @@ ${quiz(
 )}` },
     ] },
     { id: "mecanique", title: "Flight mechanics", topics: [
-      { id: "virage", title: "Turns and load factor", parts: ["aileron-*", "spoiler-*"], overlays: ["forces"], view: "front", loop: "roll",
+      { id: "virage", title: "Turns and load factor", parts: ["aileron-*", "spoiler-*"], overlays: ["forces"], view: "front", flight: "turn",
         keywords: "bank load factor radius rate of turn rate one centripetal force coordinated turn skid slip",
         html: `${f("n = 1 / cos φ    ;    R = V² / (g·tan φ)    ;    ω = g·tan φ / V")}
 <ul><li>30° → n = 1.15; 45° → 1.41; 60° → 2.</li>
@@ -469,7 +469,7 @@ ${quiz(
   q("T = 120 kN, D = 80 kN, W = 2,000 kN. Climb gradient?", "(120 − 80)/2,000 = 2 %."),
   q("Does a heavier aircraft glide further?", "No: in still air the distance is the same; it glides faster."),
 )}` },
-      { id: "panne-moteur", title: "Engine failure and minimum control speeds", parts: ["engine-*", "rudder", "fin"], view: "top", controls: ["rudder"],
+      { id: "panne-moteur", title: "Engine failure and minimum control speeds", parts: ["engine-*", "rudder", "fin"], view: "top", flight: "engine",
         keywords: "VMCG VMCA VMCL asymmetry sideslip 5 degrees bank critical engine aft CG maximum thrust fin stall",
         html: `<p>A failed engine creates a <strong>yawing moment</strong> (asymmetric thrust + drag of the dead engine), countered by the rudder. Rudder effectiveness depends on speed.</p>
 <ul><li><strong>VMCG</strong>: minimum control speed on the ground, using rudder alone (no nosewheel steering), lateral deviation ≤ 30 ft.</li>

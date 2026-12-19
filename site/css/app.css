@@ -220,3 +220,16 @@ body.flow-open::after{content:"";position:fixed;inset:0;background:#000a;z-index
 .box.attach{border-color:var(--accent)}
 .attach-row{display:flex;flex-wrap:wrap;gap:6px}
 .attach-row .chip{background:#4cc2ff22;border-color:var(--accent);color:var(--strong)}
+/* flight-dynamics demonstrations (js/flightdyn.js) */
+.fd-hud{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:6;width:min(94%,560px);background:rgba(10,14,20,.86);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;backdrop-filter:blur(6px)}
+.fd-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.fd-phase{font-size:13px;font-weight:600;color:#fff;line-height:1.35}
+.fd-btns{display:flex;gap:4px;flex:none}
+.fd-btns .chip{font-size:11.5px;padding:3px 8px}
+.fd-vals{margin-top:4px;font:12px var(--mono);color:#a9b6c6}
+.fd-vals b{color:var(--accent2)}
+.fd-chart{display:block;width:100%;height:56px;margin-top:6px;border-radius:6px}
+.fd-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:11px;color:var(--muted)}
+.fd-leg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.stage.flight-mode .controls{display:none}
+@media (max-width:900px){.fd-hud{bottom:8px;padding:6px 9px}.fd-phase{font-size:12px}.fd-chart{height:44px}}

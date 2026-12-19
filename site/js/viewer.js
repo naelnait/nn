@@ -385,6 +385,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   const ENV = {
     apron: { fogFar: 520, far: 900, sky: 1 },
     runway: { fogFar: 16000, far: 20000, sky: 36 },
+    air: { fogFar: 9000, far: 20000, sky: 36 },
   };
   let envName = "apron";
   const setEnvironment = (name) => {
@@ -392,7 +393,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     envName = name;
     apronGroup.visible = name === "apron";
     scene.fog.far = e.fogFar;
-    scene.fog.near = name === "apron" ? 160 : 3000;
+    scene.fog.near = name === "apron" ? 160 : name === "air" ? 1200 : 3000;
     camera.far = e.far;
     camera.updateProjectionMatrix();
     sky.scale.setScalar(e.sky);
@@ -428,6 +429,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     VIEWS,
     animateTo,
     setLoop,
+    cancelTween: () => (tween = null),
     select(ids = []) {
       selected = new Set(ids);
       repaint();

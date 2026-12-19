@@ -779,7 +779,7 @@ export function buildA350() {
   const spin = (dt) => {
     const w = S.fan * 12;
     engR.fan.rotation.x += w * dt;
-    engL.fan.rotation.x += w * dt;
+    engL.fan.rotation.x += (S.fanL ?? S.fan) * 12 * dt; // fanL: left engine alone (engine-failure demo)
   };
 
   // repères utiles pour les couches de systèmes

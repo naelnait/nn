@@ -417,7 +417,9 @@ export function buildOverlays(viewer) {
   };
   const cg = [-30.5, -0.4, 0];
   forces.add(arrow([0, 1, 0], [-30.0, 2.5, 0], 13, 0x4cc2ff, tl("Portance", "Lift")));
-  forces.add(arrow([0, -1, 0], [cg[0] - 1, -3.2, 0], 12, 0xff6b6b, tl("Poids", "Weight")));
+  const weight = arrow([0, -1, 0], [cg[0] - 1, -3.2, 0], 12, 0xff6b6b, tl("Poids", "Weight"));
+  weight.userData.kind = "weight"; // kept vertical when the aircraft banks (flight demos)
+  forces.add(weight);
   forces.add(arrow([1, 0, 0], [-24, -2.95, 12.5], 10, 0x5fd38d, tl("Poussée", "Thrust")));
   forces.add(arrow([-1, 0, 0], [-67.5, 0.9, 0], 9, 0xffb648, tl("Traînée", "Drag")));
   forces.add(arrow([0, -1, 0], [-62, 6.0, 0], 4, 0xc084fc, tl("Déportance", "Tail downforce")));

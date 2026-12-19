@@ -15,7 +15,7 @@ const partRe = /^(fuselage|belly-fairing|cockpit|cabin-windows|doors|cargo-doors
 
 let errors = 0;
 const err = (m) => { errors++; console.log("  ✗ " + m); };
-const sig = (s) => JSON.stringify(s.chapters.map((c) => [c.id, c.topics.map((t) => [t.id, t.view, t.scene, t.parts, t.components, t.layers, t.overlays, t.anim, t.controls, t.loop])]));
+const sig = (s) => JSON.stringify(s.chapters.map((c) => [c.id, c.topics.map((t) => [t.id, t.view, t.scene, t.parts, t.components, t.layers, t.overlays, t.anim, t.controls, t.loop, t.flight])]));
 let topics = 0;
 for (const file of readdirSync(site + "data/en")) {
   const fr = (await import(site + "data/" + file)).default;
@@ -25,6 +25,7 @@ for (const file of readdirSync(site + "data/en")) {
     const where = `${file} ${c.id}/${t.id}`;
     if (t.view && !views.has(t.view)) err(`${where}: view ${t.view}`);
     if (t.scene && !scenes.has(t.scene)) err(`${where}: scene ${t.scene}`);
+    if (t.flight && !["turn", "controls", "pitch", "dutch", "engine"].includes(t.flight)) err(`${where}: flight ${t.flight}`);
     for (const l of t.layers ?? []) if (!layers.has(l.split(":")[0])) err(`${where}: layer ${l}`);
     for (const o of t.overlays ?? []) if (!overlays.has(o)) err(`${where}: overlay ${o}`);
     for (const id of t.components ?? []) if (!comps.has(id)) err(`${where}: component ${id}`);

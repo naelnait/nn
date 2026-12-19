@@ -259,7 +259,7 @@ ${quiz(
 )}` },
     ] },
     { id: "stabilite", title: "Stabilité et contrôle", topics: [
-      { id: "longitudinale", title: "Stabilité longitudinale et centrage", parts: ["ths-*", "elevator-*"], overlays: ["forces"], view: "side",
+      { id: "longitudinale", title: "Stabilité longitudinale et centrage", parts: ["ths-*", "elevator-*"], overlays: ["forces"], view: "side", flight: "pitch",
         keywords: "foyer centre de gravité marge statique point neutre point de manœuvre effort par g déportance centrage avant arrière oscillation d'incidence phugoïde stabilité dynamique",
         html: `<h2>Stabilité statique</h2>
 <p>Un avion est stable en tangage si, après une perturbation, il tend à revenir vers son incidence d'équilibre. Condition : le <strong>centre de gravité en avant du point neutre</strong> (foyer de l'avion complet). La distance entre les deux est la <strong>marge statique</strong>.</p>
@@ -279,7 +279,7 @@ ${quiz(
   q("Le centrage recule vers le point neutre. Effet sur l'effort par g ?", "Il diminue ; l'avion devient plus sensible et facile à surcharger."),
   q("Quel mode dynamique échange vitesse et altitude ?", "La phugoïde."),
 )}` },
-      { id: "laterale", title: "Stabilité latérale et de route", parts: ["fin", "rudder", "wing-*"], view: "front",
+      { id: "laterale", title: "Stabilité latérale et de route", parts: ["fin", "rudder", "wing-*"], view: "overview", flight: "dutch",
         keywords: "dièdre effet dièdre flèche aile basse haute dérive dorsale ventrale dérapage roulis hollandais spirale lacet inverse couplage roulis-lacet amortisseur de lacet",
         html: `<ul><li><strong>Stabilité de route</strong> (lacet) : en dérapage, la dérive reçoit une incidence et ramène le nez dans le vent relatif (effet girouette). Augmentée par une grande dérive, un long bras de levier, une <strong>dérive dorsale</strong> (efficace aux grands dérapages) ou ventrale, et par la flèche.</li>
 <li><strong>Stabilité latérale</strong> (effet dièdre) : en glissade, l'aile côté vent gagne de l'incidence et de la portance et relève l'avion. Facteurs : <strong>dièdre</strong>, <strong>flèche</strong> (l'aile avançante voit plus de vitesse normale au bord d'attaque), aile haute et dérive haute. Facteurs inverses : aile basse, dièdre négatif (anhédral), volets sortis.</li>
@@ -294,7 +294,7 @@ ${quiz(
   q("Pourquoi la flèche augmente-t-elle l'effet dièdre ?", "En glissade, l'aile avançante présente une composante de vitesse normale au bord d'attaque plus grande et porte davantage."),
   q("Quelle combinaison favorise le roulis hollandais ?", "Une forte stabilité latérale et une faible stabilité de route."),
 )}` },
-      { id: "commandes", title: "Gouvernes, tabs, compensation et équilibrage", parts: ["aileron-*", "elevator-*", "rudder", "ths-*"], view: "overview", loop: "primaries",
+      { id: "commandes", title: "Gouvernes, tabs, compensation et équilibrage", parts: ["aileron-*", "elevator-*", "rudder", "ths-*"], view: "overview", flight: "controls",
         keywords: "moment de charnière équilibrage aérodynamique corne charnière reculée joint tab de compensation tab d'asservissement tab à ressort tab d'équilibrage anti-tab équilibrage massique plan horizontal réglable stabilisateur monobloc commandes irréversibles sensation artificielle",
         html: `<p>Une gouverne braquée modifie la cambrure locale. L'effort au manche est lié au <strong>moment de charnière</strong>, qui croît avec la pression dynamique, la surface et le braquage.</p>
 <h2>Réduire les efforts</h2>
@@ -438,7 +438,7 @@ ${quiz(
 )}` },
     ] },
     { id: "mecanique", title: "Mécanique du vol", topics: [
-      { id: "virage", title: "Virage et facteur de charge", parts: ["aileron-*", "spoiler-*"], overlays: ["forces"], view: "front", loop: "roll",
+      { id: "virage", title: "Virage et facteur de charge", parts: ["aileron-*", "spoiler-*"], overlays: ["forces"], view: "front", flight: "turn",
         keywords: "inclinaison facteur de charge rayon taux de virage taux standard force centripète virage coordonné dérapé glissé",
         html: `${f("n = 1 / cos φ    ;    R = V² / (g·tan φ)    ;    ω = g·tan φ / V")}
 <ul><li>30° → n = 1,15 ; 45° → 1,41 ; 60° → 2.</li>
@@ -469,7 +469,7 @@ ${quiz(
   q("T = 120 kN, D = 80 kN, W = 2000 kN. Pente de montée ?", "(120 − 80)/2000 = 2 %."),
   q("Un avion plus lourd plane-t-il plus loin ?", "Non, sans vent la distance est la même ; il plane plus vite."),
 )}` },
-      { id: "panne-moteur", title: "Panne moteur et vitesses minimales de contrôle", parts: ["engine-*", "rudder", "fin"], view: "top", controls: ["rudder"],
+      { id: "panne-moteur", title: "Panne moteur et vitesses minimales de contrôle", parts: ["engine-*", "rudder", "fin"], view: "top", flight: "engine",
         keywords: "VMCG VMCA VMCL dissymétrie dérapage inclinaison 5 degrés moteur critique centrage arrière poussée maximale décrochage de dérive",
         html: `<p>Un moteur en panne crée un <strong>moment de lacet</strong> (poussée dissymétrique + traînée du moteur arrêté), contré par la direction. L'efficacité de la direction dépend de la vitesse.</p>
 <ul><li><strong>VMCG</strong> : vitesse minimale de contrôle au sol, à la direction seule (sans train avant), écart latéral ≤ 30 ft.</li>
