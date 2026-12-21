@@ -344,11 +344,15 @@ export function buildSystems(viewer) {
   for (const c of COMPONENTS) {
     const color = LAYERS[c.layer].color;
     const instances = c.positions.map((p) => {
-      const built = buildComponent(c.kind, color);
+      const built = buildComponent(c.kind, color, { pos: p, lens: c.lens });
       built.group.position.set(...p);
       if (c.rot) built.group.rotation.set(...c.rot);
       if (c.size) built.group.scale.setScalar(c.size);
-      if (p[2] < 0 && Math.abs(p[2]) > 0.05 && !c.noMirror) built.group.scale.z *= -1;
+      if (p[2] < 0 && Math.abs(p[2]) > 0.05 && !c.noMirror) {
+        built.group.scale.z *= -1;
+        // true mirror image of an oriented part (lights): rotations about x and y change sign
+        if (c.mirrorRot && c.rot) built.group.rotation.set(-c.rot[0], -c.rot[1], c.rot[2]);
+      }
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ring, color: 0xffffff, depthTest: false, transparent: true, sizeAttenuation: false }));
       halo.scale.setScalar(0.05);
       halo.visible = false;
@@ -365,7 +369,7 @@ export function buildSystems(viewer) {
   }
   let focused = [];
   const idle = (f) => (f.data.kind === "butterfly" || f.data.kind === "ball" ? 1 : 0);
-  const RUN = ["pump", "fan", "generator", "computer", "motor", "antenna", "igniter", "light", "patch", "hx", "loop", "sensor", "vane"];
+  const RUN = ["pump", "fan", "generator", "computer", "motor", "antenna", "igniter", "light", "navlight", "flash", "projector", "patch", "hx", "loop", "sensor", "vane"];
   viewer.tickers.push((dt, t) => {
     for (const f of focused) {
       const k = RUN.includes(f.data.kind) ? 1 : 0.5 - 0.5 * Math.cos(t * 1.3);

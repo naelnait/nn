@@ -99,6 +99,14 @@ export default {
           html: "<p>The crew has <strong>gaseous oxygen in bottles</strong> and <strong>quick-donning masks</strong> (on in less than 5 s, with one hand). Passengers have <strong>masks</strong> that drop automatically above about 14,000 ft cabin altitude. The <strong>evacuation slides</strong> are built into the passenger doors.</p><p class=\"muted small\">In the 3D view: the aircraft turns to X-ray, the system network stays in place and each item of equipment is pulled out onto a board above the aircraft, ordered from nose to tail. A line links it to where it is installed (coloured dot). Click an item to open its page; \"Reassemble\" or the Exploded view button puts everything back.</p>",
         },
         {
+          id: "feux",
+          title: "Exploded view: Exterior lights",
+          layers: ["feux"],
+          explode: "feux",
+          keywords: "exploded view exterior lights navigation strobe beacon landing taxi logo scan",
+          html: "<p>Exterior lights fall into three families: <strong>signalling</strong> (navigation lights, strobes, anti-collision beacons: be seen and show the direction of travel), <strong>lighting</strong> (landing, taxi and take-off, runway turn-off lights: see the runway and taxiways) and <strong>inspection or identification</strong> (wing and engine scan lights, logo lights). The emergency lighting of the exits completes the board.</p><p>Key points: steady navigation lights, red on the left, green on the right, white aft; red beacons on before pushback or engine start; white strobes for an aircraft on the runway or in flight. The lights on the nose gear go off with the gear retracted.</p><p class=\"muted small\">In the 3D view: the aircraft turns to X-ray, the system network stays in place and each item of equipment is pulled out onto a board above the aircraft, ordered from nose to tail. A line links it to where it is installed (coloured dot). Click an item to open its page; \"Reassemble\" or the Exploded view button puts everything back.</p>",
+        },
+        {
           id: "sondes",
           title: "Exploded view: Navigation, communications and recorders",
           layers: ["sondes"],

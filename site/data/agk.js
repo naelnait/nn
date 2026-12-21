@@ -101,6 +101,14 @@ export default {
           html: "<p>L'équipage dispose d'<strong>oxygène gazeux en bouteilles</strong> et de <strong>masques à pose rapide</strong> (pose en moins de 5 s, d'une main). Les passagers ont des <strong>masques</strong> qui tombent automatiquement au-dessus d'environ 14 000 ft d'altitude cabine. Les <strong>toboggans d'évacuation</strong> sont intégrés aux portes passagers.</p><p class=\"muted small\">Dans la vue 3D : l'avion passe en transparence, le réseau du système reste à sa place et chaque équipement est sorti sur une planche au-dessus de l'avion, rangé du nez vers la queue. Un trait le relie à son emplacement (point de couleur). Cliquer un équipement ouvre sa fiche ; « Remonter » ou le bouton Vue éclatée remet tout en place.</p>",
         },
         {
+          id: "feux",
+          title: "Vue éclatée : Feux extérieurs",
+          layers: ["feux"],
+          explode: "feux",
+          keywords: "vue éclatée feux navigation strobe anticollision beacon phare atterrissage roulage logo inspection",
+          html: "<p>Les feux extérieurs se lisent en trois familles : <strong>signalisation</strong> (feux de navigation, feux à éclats, feux anticollision : être vu et montrer son sens de déplacement), <strong>éclairage</strong> (phares d'atterrissage, de roulage et de décollage, de dégagement de piste : voir la piste et les voies) et <strong>inspection ou identification</strong> (feux d'inspection de voilure et des moteurs, feux de logo). L'éclairage de secours des issues complète la planche.</p><p>À retenir : feux de navigation fixes, rouge à gauche, vert à droite, blanc à l'arrière ; feux anticollision rouges allumés avant le repoussage ou la mise en route ; feux à éclats blancs pour un avion sur la piste ou en vol. Les phares montés sur le train avant s'éteignent train rentré.</p><p class=\"muted small\">Dans la vue 3D : l'avion passe en transparence, le réseau du système reste à sa place et chaque équipement est sorti sur une planche au-dessus de l'avion, rangé du nez vers la queue. Un trait le relie à son emplacement (point de couleur). Cliquer un équipement ouvre sa fiche ; « Remonter » ou le bouton Vue éclatée remet tout en place.</p>",
+        },
+        {
           id: "sondes",
           title: "Vue éclatée : Navigation, communications et enregistreurs",
           layers: ["sondes"],

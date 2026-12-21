@@ -349,7 +349,7 @@ function attachmentsHtml(t) {
   const exs = t.explode
     ? [t.explode]
     : t.subject.id === "agk"
-      ? [...(t.chapter.id === "structure" ? ["aircraft"] : []), ...new Set((t.layers ?? []).map((l) => l.split(":")[0]).filter((l) => l !== "feux"))]
+      ? [...(t.chapter.id === "structure" ? ["aircraft"] : []), ...new Set((t.layers ?? []).map((l) => l.split(":")[0]))]
       : [];
   const exChips = exs
     .map((w) => `<button type="button" class="chip" data-attach="explode" data-which="${w}">${icon("expand")}${w === "aircraft" ? T("Vue éclatée de l'avion", "Exploded view of the aircraft") : `${T("Vue éclatée : ", "Exploded view: ")}${LAYERS[w].name}`}${t.explode ? ` ${T("(éclater / remonter)", "(explode / reassemble)")}` : ""}</button>`)

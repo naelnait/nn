@@ -1,6 +1,6 @@
 // Catalogue des équipements, classés par chapitre ATA. Positions en mètres (repère du modèle : x vers l'avant, y vers le haut, z vers la droite).
 // Les positions indiquent la zone d'implantation ; elles sont approximatives quand l'emplacement exact n'est pas documenté publiquement.
-import { wingPoint, wingStation } from "../js/a350.js";
+import { wingPoint, wingStation, fuselagePoint, DIM } from "../js/a350.js";
 import { LANG } from "../js/i18n.js";
 import { ATA_EN, COMP_EN } from "./components.en.js";
 
@@ -48,6 +48,18 @@ const ATA_FR = {
   52: "Portes",
   70: "Moteur (Trent XWB-84)",
 };
+
+// repères des feux extérieurs (identiques aux feux dessinés par js/systems.js)
+const tipR = wingPoint(30.2, 0.6, 0);
+const TIP_R = [tipR.x, tipR.y, tipR.z];
+const TIP_L = [tipR.x, tipR.y, -tipR.z];
+const TAIL_LT = [-DIM.length + 0.3, fuselagePoint(DIM.length - 0.3, 0).y, 0];
+const bt = fuselagePoint(30, Math.PI / 2, 0.15);
+const bb = fuselagePoint(26, -Math.PI / 2, 0.15);
+const BEACON_TOP = [bt.x, bt.y, bt.z];
+const BEACON_BOTTOM = [bb.x, bb.y, bb.z];
+const ws = fuselagePoint(19.5, 0.05, 0.05);
+const WING_SCAN = [ws.x, ws.y, Math.abs(ws.z)];
 
 // [id, ata, couche, type, nom, désignation anglaise, positions, rôle, fonctionnement, options]
 const RAW = [
@@ -171,6 +183,15 @@ const RAW = [
   ["gear-door", 32, "train", "actuator", "Vérins de trappes de train", "Gear door actuators", pair(-33.0, -2.6, 2.4), "Ouvrent et ferment les trappes.", "Séquencement : trappes ouvertes, train manœuvré, trappes refermées."],
 
   // ======================================================= 33 ÉCLAIRAGE (compléments)
+  // feux extérieurs (positions des feux du modèle ; orientation des projecteurs : axe +x du boîtier)
+  ["nav-lights", 33, "feux", "navlight", "Feux de navigation", "Navigation lights", [TIP_L, TIP_R, TAIL_LT], "Indiquent la position de l'avion et son sens de déplacement aux autres usagers.", "Feux fixes à LED : rouge en bout d'aile gauche, vert en bout d'aile droite (secteurs de 110° vers l'avant), blanc vers l'arrière (140°). Un pilote qui voit le rouge à droite du vert sait que l'avion vient vers lui. Allumés dès que l'avion est sous tension, de jour comme de nuit.", { noMirror: true }],
+  ["strobes", 33, "feux", "flash", "Feux à éclats (strobes)", "Strobe lights", [[TIP_L[0] - 0.3, TIP_L[1], TIP_L[2]], [TIP_R[0] - 0.3, TIP_R[1], TIP_R[2]], [TAIL_LT[0] - 0.2, TAIL_LT[1] + 0.1, 0]], "Rendent l'avion très visible sur la piste et en vol.", "Éclats blancs brefs et intenses (double éclat) en bout d'aile et en queue. Sur les Airbus, la position AUTO les allume quand le train principal n'est plus comprimé, c'est-à-dire en vol ; ON au moment de pénétrer sur la piste."],
+  ["beacons", 33, "feux", "flash", "Feux anticollision (beacon)", "Anti-collision beacons", [BEACON_TOP, BEACON_BOTTOM], "Signalent au personnel au sol que les moteurs vont démarrer ou tournent.", "Feux rouges à éclats sur le dessus et le dessous du fuselage. Allumés avant le repoussage ou la mise en route et éteints après l'arrêt des moteurs : tant qu'ils clignotent, personne ne s'approche des moteurs.", { lens: "red", noMirror: true }],
+  ["landing-lights", 33, "feux", "projector", "Phares d'atterrissage", "Landing lights", pair(-24.6, -2.1, 3.1), "Éclairent la piste au décollage et à l'atterrissage et rendent l'avion visible de loin.", "Projecteurs à LED de forte puissance, orientés vers l'avant et légèrement vers le bas. Allumés pour le décollage, et en pratique en dessous du FL100 et en approche. Position simplifiée sur le modèle.", { rot: [0, 0, -0.12] }],
+  ["taxi-lights", 33, "feux", "projector", "Phares de roulage et de décollage", "Taxi and take-off lights", one(-5.5, -3.3, 0), "Éclairent la voie de circulation devant l'avion au roulage, puis la piste au décollage.", "Projecteurs montés sur la jambe du train avant. Sélecteur TAXI pour le roulage, T.O pour le décollage (faisceau plus puissant). Ils s'éteignent automatiquement quand le train avant est rentré.", { rot: [0, 0, -0.1] }],
+  ["turnoff-lights", 33, "feux", "projector", "Feux de dégagement de piste (runway turn-off)", "Runway turn-off lights", pair(-5.6, -3.15, 0.3), "Éclairent les côtés de l'avion pour repérer les bretelles de sortie et prendre les virages au roulage.", "Deux projecteurs orientés vers l'avant gauche et l'avant droite, sur le train avant ; éteints automatiquement train rentré.", { rot: [0, -0.6, 0], mirrorRot: true }],
+  ["logo-lights", 33, "feux", "projector", "Feux de logo", "Logo lights", pair(-59.2, 1.3, 3.2), "Éclairent la dérive pour identifier la compagnie et augmenter la visibilité de l'avion.", "Projecteurs sur l'extrados du plan horizontal, dirigés vers la dérive. Utilisés de nuit, au sol et en approche.", { rot: [-0.5, 0, Math.PI / 2], mirrorRot: true }],
+  ["wing-scan", 33, "feux", "projector", "Feux d'inspection de voilure et des moteurs", "Wing and engine scan lights", pair(...WING_SCAN), "Éclairent le bord d'attaque et l'entrée d'air moteur pour contrôler le givrage de nuit.", "Projecteurs sur le flanc du fuselage devant l'aile, orientés vers l'extérieur et l'arrière. Allumés à la demande, notamment de nuit en conditions givrantes.", { rot: [0, -2.09, 0], mirrorRot: true }],
   ["emer-light", 33, "feux", "light", "Éclairage de secours et balisage d'évacuation", "Emergency lighting", [[-10.5, 1.9, 0], [-21.2, 1.9, 0], [-42.2, 1.9, 0], [-52.6, 1.8, 0]], "Éclairent les issues et le cheminement au sol en cas d'évacuation.", "Alimentation autonome par batteries intégrées ; balisage photoluminescent au plancher."],
 
   // ======================================================= 34 NAVIGATION

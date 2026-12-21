@@ -331,6 +331,70 @@ const KINDS = {
     g.add(dome, base);
     return { group: g, anim: (k, t) => (dome.visible = k < 0.1 || Math.sin(t * 8) > -0.2) };
   },
+  // feu de position (navigation) : carénage profilé et glace colorée (rouge à gauche, vert à droite, blanc en queue)
+  navlight(c, x = {}) {
+    const z = x.pos?.[2] ?? 0;
+    const lensC = z > 0.05 ? 0x2bff6a : z < -0.05 ? 0xff3030 : 0xffffff;
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 12), compMat(c, "body"));
+    body.scale.set(1.7, 0.55, 0.8);
+    const lens = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), new THREE.MeshBasicMaterial({ color: lensC }));
+    lens.position.set(0.12, 0.05, 0);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), new THREE.MeshBasicMaterial({ color: lensC, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.position.copy(lens.position);
+    glow.visible = false;
+    g.add(body, lens, glow);
+    // feu fixe : il reste allumé, le halo signale qu'il est sous tension
+    return { group: g, anim: (k) => (glow.visible = k > 0.5) };
+  },
+  // feu à éclats : double éclat blanc (strobe) ou éclat rouge (anticollision)
+  flash(c, x = {}) {
+    const red = x.lens === "red";
+    const lensC = red ? 0xff2424 : 0xffffff;
+    const g = new THREE.Group();
+    const base = cyl(0.2, 0.22, 0.05, compMat(c, "dark"));
+    const off = new THREE.MeshStandardMaterial({ color: red ? 0x6a1414 : 0x8a9099, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.85 });
+    const on = new THREE.MeshBasicMaterial({ color: lensC });
+    const lens = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), off);
+    lens.position.y = 0.025;
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), new THREE.MeshBasicMaterial({ color: lensC, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.position.y = 0.1;
+    glow.visible = false;
+    g.add(base, lens, glow);
+    return {
+      group: g,
+      anim: (k, t) => {
+        const ph = t % (red ? 1.0 : 1.2);
+        const lit = k > 0.5 && (red ? ph < 0.15 : ph < 0.06 || (ph > 0.14 && ph < 0.2));
+        lens.material = lit ? on : off;
+        glow.visible = lit;
+      },
+    };
+  },
+  // projecteur (atterrissage, roulage, virage, logo, inspection) : boîtier, glace et faisceau vers +x
+  projector(c) {
+    const g = new THREE.Group();
+    const body = along(cyl(0.16, 0.13, 0.3, compMat(c, "dark")));
+    const lensOff = new THREE.MeshStandardMaterial({ color: 0xbfc6cf, roughness: 0.1, metalness: 0.3 });
+    const lensOn = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.15, 24), lensOff);
+    lens.rotation.y = Math.PI / 2;
+    lens.position.x = 0.151;
+    const beamGeo = new THREE.ConeGeometry(0.55, 1.8, 24, 1, true);
+    beamGeo.translate(0, -0.9, 0);
+    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xfff1b8, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    beam.rotation.z = Math.PI / 2; // pointe vers la glace, s'ouvre vers +x
+    beam.position.x = 0.16;
+    beam.visible = false;
+    g.add(body, lens, beam);
+    return {
+      group: g,
+      anim: (k) => {
+        lens.material = k > 0.5 ? lensOn : lensOff;
+        beam.visible = k > 0.5;
+      },
+    };
+  },
   // moteur électrique / unité de commande (PCU des volets et becs)
   motor(c) {
     const g = new THREE.Group();
@@ -382,8 +446,9 @@ const KINDS = {
   },
 };
 
-export function buildComponent(kind, color) {
-  return (KINDS[kind] ?? KINDS.sensor)(color);
+// extra: données propres à l'instance (pos : position dans le repère avion, lens : couleur de glace)
+export function buildComponent(kind, color, extra = {}) {
+  return (KINDS[kind] ?? KINDS.sensor)(color, extra);
 }
 const KIND_FR = {
   butterfly: "Vanne papillon",
@@ -407,6 +472,9 @@ const KIND_FR = {
   antenna: "Antenne",
   patch: "Antenne plate",
   light: "Feu",
+  navlight: "Feu de position",
+  flash: "Feu à éclats",
+  projector: "Projecteur",
   motor: "Unité motrice",
   igniter: "Allumeur",
   mask: "Équipement d'oxygène",
@@ -433,6 +501,9 @@ const KIND_EN = {
   antenna: "Antenna",
   patch: "Flat (patch) antenna",
   light: "Light",
+  navlight: "Position light",
+  flash: "Flashing light",
+  projector: "Floodlight / spotlight",
   motor: "Drive unit",
   igniter: "Igniter",
   mask: "Oxygen equipment",
