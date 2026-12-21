@@ -35,6 +35,7 @@ export const MAT = {
   tyre: new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.85, metalness: 0 }),
   inlet: new THREE.MeshStandardMaterial({ color: 0x23272d, roughness: 0.55, metalness: 0.5, side: THREE.DoubleSide }),
   fan: new THREE.MeshStandardMaterial({ color: 0x5b636e, roughness: 0.22, metalness: 0.95, side: THREE.DoubleSide }),
+  interior: new THREE.MeshStandardMaterial({ color: 0x59616c, roughness: 0.8, metalness: 0.1, side: THREE.BackSide }),
 };
 
 // ---------------------------------------------------------------- registre des pièces
@@ -543,7 +544,7 @@ function buildEngine(reg, side) {
   reg.add(`fan-${tag}`, T(`Soufflante moteur n°${num} (22 aubes)`, `Engine ${num} fan (22 blades)`), fan, { group: "moteur" });
   reg.add(`reverser-${tag}`, T(`Inverseur de poussée moteur n°${num}`, `Engine ${num} thrust reverser`), rev, { group: "moteur" });
   reg.add(`pylon-${tag}`, T(`Mât réacteur n°${num}`, `Engine ${num} pylon`), pylon);
-  return { group: wrap, fan, reverser: rev, origin: front.clone() };
+  return { group: wrap, fan, reverser: rev, origin: front.clone(), pieces: { lip, inlet, fan, cowl, reverser, core, nozzle, pylon } };
 }
 
 // ---------------------------------------------------------------- train d'atterrissage
@@ -646,57 +647,120 @@ export function buildA350() {
   reg.add("cockpit", T("Poste de pilotage (pare-brise, glaces latérales)", "Flight deck (windshields, side windows)"), cockpit, { group: "cabine" });
 
   // hublots cabine
-  const winGeo = new THREE.CapsuleGeometry(0.13, 0.12, 4, 10);
-  const cabinWin = new THREE.InstancedMesh(winGeo, MAT.glass, 2 * 80);
-  const dummy = new THREE.Object3D();
-  let count = 0;
-  for (const s of [1, -1])
-    for (let u = 8.6; u < 54; u += 0.62) {
-      if ([[9.9, 11.0], [20.6, 21.9], [41.6, 42.9], [52.0, 53.3]].some(([a, b]) => u > a && u < b)) continue;
-      const th = s > 0 ? 0.12 : Math.PI - 0.12;
-      const p = fuselagePoint(u, th, 0.01);
-      dummy.position.copy(p);
-      dummy.lookAt(p.clone().add(new THREE.Vector3(0, Math.sin(th), Math.cos(th))));
-      dummy.scale.set(1, 1, 0.15);
-      dummy.updateMatrix();
-      if (count < 160) cabinWin.setMatrixAt(count++, dummy.matrix);
-    }
-  cabinWin.count = count;
+  const windowsBetween = (ua, ub) => {
+    const winGeo = new THREE.CapsuleGeometry(0.13, 0.12, 4, 10);
+    const inst = new THREE.InstancedMesh(winGeo, MAT.glass, 2 * 80);
+    const dummy = new THREE.Object3D();
+    let count = 0;
+    for (const s of [1, -1])
+      for (let u = 8.6; u < 54; u += 0.62) {
+        if (u < ua || u >= ub) continue;
+        if ([[9.9, 11.0], [20.6, 21.9], [41.6, 42.9], [52.0, 53.3]].some(([a, b]) => u > a && u < b)) continue;
+        const th = s > 0 ? 0.12 : Math.PI - 0.12;
+        const p = fuselagePoint(u, th, 0.01);
+        dummy.position.copy(p);
+        dummy.lookAt(p.clone().add(new THREE.Vector3(0, Math.sin(th), Math.cos(th))));
+        dummy.scale.set(1, 1, 0.15);
+        dummy.updateMatrix();
+        if (count < 160) inst.setMatrixAt(count++, dummy.matrix);
+      }
+    inst.count = count;
+    return inst;
+  };
+  const cabinWin = windowsBetween(0, 99);
   root.add(cabinWin);
   reg.add("cabin-windows", T("Hublots cabine", "Cabin windows"), cabinWin, { group: "cabine" });
 
   // livrée : liseré bleu nuit sous les hublots, filet bleu clair, de la porte 1 au cône arrière
-  const livery = new THREE.Group();
-  for (const s of [1, -1]) {
-    const th = (t) => (s > 0 ? t : Math.PI - t);
-    const band = (t0, t1, m, lift) => {
-      const g = fuselagePatch(6.2, 57.5, th(t0), th(t1), lift, 140, 2);
-      const o = mesh(g, m);
-      o.material = m;
-      o.castShadow = false;
-      if (s < 0) o.geometry.index.array.reverse();
-      livery.add(o);
-    };
-    band(-0.15, -0.06, MAT.stripe, 0.008);
-    band(-0.045, -0.03, MAT.stripe2, 0.008);
-  }
+  const liveryBetween = (ua, ub) => {
+    const g = new THREE.Group();
+    if (ub <= ua) return g;
+    for (const s of [1, -1]) {
+      const th = (t) => (s > 0 ? t : Math.PI - t);
+      const band = (t0, t1, m, lift) => {
+        const geo = fuselagePatch(ua, ub, th(t0), th(t1), lift, Math.max(4, Math.round((ub - ua) * 2.7)), 2);
+        const o = mesh(geo, m);
+        o.material = m;
+        o.castShadow = false;
+        if (s < 0) o.geometry.index.array.reverse();
+        g.add(o);
+      };
+      band(-0.15, -0.06, MAT.stripe, 0.008);
+      band(-0.045, -0.03, MAT.stripe2, 0.008);
+    }
+    return g;
+  };
+  const livery = liveryBetween(6.2, 57.5);
   root.add(livery);
   reg.add("fuselage", T("Fuselage (tronçons, cadres, lisses)", "Fuselage (sections, frames, stringers)"), livery);
 
   // portes passagers (4 paires) et soutes
-  const doors = new THREE.Group();
-  for (const u of [10.0, 20.7, 41.7, 52.1])
-    for (const s of [1, -1]) {
-      const t0 = s > 0 ? -0.55 : Math.PI - 0.4;
-      doors.add(mesh(fuselagePatch(u, u + 1.07, t0, t0 + 0.95, 0.012, 3, 6), MAT.door));
-    }
+  const DOOR_U = [10.0, 20.7, 41.7, 52.1];
+  const CARGO_U = [13.2, 44.0];
+  const doorsBetween = (ua, ub) => {
+    const g = new THREE.Group();
+    for (const u of DOOR_U.filter((u) => u >= ua && u < ub))
+      for (const s of [1, -1]) {
+        const t0 = s > 0 ? -0.55 : Math.PI - 0.4;
+        const d = mesh(fuselagePatch(u, u + 1.07, t0, t0 + 0.95, 0.012, 3, 6), MAT.door);
+        d.userData.side = s;
+        g.add(d);
+      }
+    return g;
+  };
+  const cargoBetween = (ua, ub) => {
+    const g = new THREE.Group();
+    for (const u of CARGO_U.filter((u) => u >= ua && u < ub)) g.add(mesh(fuselagePatch(u, u + 2.8, -1.15, -0.55, 0.012, 3, 6), MAT.door));
+    return g;
+  };
+  const doors = doorsBetween(0, 99);
   root.add(doors);
   reg.add("doors", T("Portes passagers (type A, 4 paires) et toboggans", "Passenger doors (type A, 4 pairs) and slides"), doors, { group: "cabine" });
-  const cargo = new THREE.Group();
-  cargo.add(mesh(fuselagePatch(13.2, 16.0, -1.15, -0.55, 0.012, 3, 6), MAT.door));
-  cargo.add(mesh(fuselagePatch(44.0, 46.8, -1.15, -0.55, 0.012, 3, 6), MAT.door));
+  const cargo = cargoBetween(0, 99);
   root.add(cargo);
   reg.add("cargo-doors", T("Portes de soute avant et arrière", "Forward and aft cargo doors"), cargo, { group: "cabine" });
+
+  // tronçons de fuselage séparables (vue éclatée) : cachés en temps normal, ils coïncident
+  // avec le fuselage d'une pièce ; numérotation des tronçons indicative.
+  const SECTIONS = [
+    { u0: 0, u1: 7, dx: 9, label: T("Pointe avant et poste de pilotage (tronçons 11-12)", "Nose and flight deck (sections 11-12)") },
+    { u0: 7, u1: 22.5, dx: 4.5, label: T("Fuselage avant (tronçons 13-14)", "Forward fuselage (sections 13-14)") },
+    { u0: 22.5, u1: 47, dx: 0, label: T("Fuselage central et caisson central de voilure (tronçons 15-21)", "Centre fuselage and centre wing box (sections 15-21)") },
+    { u0: 47, u1: 57.5, dx: -4.5, label: T("Fuselage arrière (tronçons 16-18)", "Aft fuselage (sections 16-18)") },
+    { u0: 57.5, u1: DIM.length, dx: -9, label: T("Cône arrière et support d'empennage (tronçon 19)", "Tail cone and empennage support (section 19)") },
+  ];
+  const sectionsGroup = new THREE.Group();
+  sectionsGroup.visible = false;
+  for (const sec of SECTIONS) {
+    const g = new THREE.Group();
+    const ringsS = [];
+    const uu = [sec.u0, ...us.filter((u) => u > sec.u0 + 1e-3 && u < sec.u1 - 1e-3), sec.u1];
+    for (const u of uu) ringsS.push(Array.from({ length: N }, (_, j) => fuselagePoint(u, (j / N) * Math.PI * 2)));
+    const skin = mesh(outward(geometryFromRings(ringsS, { capStart: sec.u0 === 0, capEnd: sec.u1 >= DIM.length })), MAT.skin);
+    const inner = new THREE.Mesh(skin.geometry, MAT.interior);
+    g.add(skin, inner);
+    // cadres de jonction aux coupes
+    const frames = new THREE.Group();
+    for (const u of [sec.u0, sec.u1]) {
+      if (u <= 0 || u >= DIM.length) continue;
+      const pts = Array.from({ length: 64 }, (_, j) => fuselagePoint(u, (j / 64) * Math.PI * 2, 0.02));
+      frames.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.07, 6, true), MAT.darkMetal));
+    }
+    g.add(frames);
+    const lv = liveryBetween(Math.max(6.2, sec.u0), Math.min(57.5, sec.u1));
+    const wn = windowsBetween(sec.u0, sec.u1);
+    const dr = doorsBetween(sec.u0, sec.u1);
+    const cg = cargoBetween(sec.u0, sec.u1);
+    g.add(lv, wn, dr, cg);
+    reg.add("fuselage", T("Fuselage (tronçons, cadres, lisses)", "Fuselage (sections, frames, stringers)"), [skin, inner, frames, lv]);
+    reg.add("cabin-windows", T("Hublots cabine", "Cabin windows"), wn, { group: "cabine" });
+    reg.add("doors", T("Portes passagers (type A, 4 paires) et toboggans", "Passenger doors (type A, 4 pairs) and slides"), dr, { group: "cabine" });
+    reg.add("cargo-doors", T("Portes de soute avant et arrière", "Forward and aft cargo doors"), cg, { group: "cabine" });
+    sec.group = g;
+    sec.centre = new THREE.Vector3(-(sec.u0 + sec.u1) / 2, fuselageSection((sec.u0 + sec.u1) / 2).cy, 0);
+    sectionsGroup.add(g);
+  }
+  root.add(sectionsGroup);
 
   // ailes
   const wingR = buildWing(reg, 1);
@@ -791,5 +855,21 @@ export function buildA350() {
     fuselageSection,
     tail,
   };
-  return { root, registry: reg, state: S, apply, spin, anchors };
+  // sous-ensembles déplaçables pour la vue éclatée (js/explode.js)
+  const assemblies = {
+    whole: [fuse, livery, cabinWin, doors, cargo],
+    sections: SECTIONS,
+    sectionsGroup,
+    cockpit,
+    belly,
+    apu,
+    wings: [wingR, wingL].map((w) => ({ group: w.group, surfaces: w.surfaces })),
+    ths,
+    htp: [htpR, htpL],
+    vtp,
+    engines: [engR, engL],
+    gears: [mgR, mgL],
+    noseGear: ng,
+  };
+  return { root, registry: reg, state: S, apply, spin, anchors, assemblies };
 }

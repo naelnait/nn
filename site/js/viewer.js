@@ -433,6 +433,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     animateTo,
     setLoop,
     cancelTween: () => (tween = null),
+    frameBox: (box, opts) => frameBox(box, opts),
     select(ids = []) {
       selected = new Set(ids);
       repaint();

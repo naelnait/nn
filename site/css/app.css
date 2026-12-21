@@ -304,3 +304,4 @@ a{text-underline-offset:3px}
 .stage.flight-mode .controls{display:none}
 @media (max-width:900px){.fd-hud{bottom:8px;padding:6px 9px}.fd-phase{font-size:12px}.fd-chart{height:44px}}
 .fd-btns .i path[d^="M7 5.5"]{fill:currentColor;stroke:none}
+.chip[data-attach="explode"] .i path{fill:none;stroke:currentColor}

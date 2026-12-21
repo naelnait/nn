@@ -13,6 +13,7 @@ import { mountFlows } from "./flow.js";
 import { buildDragFlows } from "./drag3d.js";
 import { createFlightDemo } from "./flightdyn.js";
 import { icon } from "./icons.js";
+import { createExplode } from "./explode.js";
 
 const $ = (s) => document.querySelector(s);
 const canvas = $("#view");
@@ -61,6 +62,7 @@ buildOverlays(viewer);
 buildDragFlows(viewer);
 const runway = createRunway(viewer, $("#hud"));
 const flight = createFlightDemo(viewer, $(".stage"));
+const explode = createExplode(viewer, { LAYERS, COMP_OBJECTS });
 $("#loading").classList.add("done");
 
 const allParts = viewer.partIds();
@@ -115,13 +117,34 @@ const toolbar = $("#toolbar");
 toolbar.innerHTML =
   Object.entries(VIEW_LABELS)
     .map(([k, v]) => `<button class="chip" data-view="${k}">${v}</button>`)
-    .join("") + `<button class="chip" id="ghost" aria-pressed="false">${T("Transparence", "X-ray")}</button><a class="chip ck-chip" href="#/poste">${icon("plane")}${T("Entrer dans le poste de pilotage", "Enter the flight deck")}</a>`;
+    .join("") + `<button class="chip" id="ghost" aria-pressed="false">${T("Transparence", "X-ray")}</button><button class="chip" id="explode" aria-pressed="false" title="${T("Vue éclatée de l'avion, ou du système affiché quand une seule puce de système est active", "Exploded view of the aircraft, or of the system shown when a single system chip is active")}">${T("Vue éclatée", "Exploded view")}</button><a class="chip ck-chip" href="#/poste">${icon("plane")}${T("Entrer dans le poste de pilotage", "Enter the flight deck")}</a>`;
 toolbar.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.view) viewer.setView(b.dataset.view);
   if (b.id === "ghost") setGhost(!ghostOn);
+  if (b.id === "explode") toggleExplode();
 });
+// Vue éclatée : l'avion complet, ou le système affiché quand une seule couche est active
+const syncExplodeBtn = (on = explode.active) => $("#explode").setAttribute("aria-pressed", String(!!on));
+explode.onEnd = () => syncExplodeBtn(false);
+const toggleExplode = (which) => {
+  const w = which ?? (activeLayers.length === 1 ? activeLayers[0] : "aircraft");
+  if (explode.mode === w && explode.active) {
+    explode.stop();
+    syncExplodeBtn(false);
+    return;
+  }
+  if (w === "aircraft") {
+    setLayers([]);
+    setGhost(false);
+  } else {
+    if (!activeLayers.includes(w)) setLayers([w]);
+    setGhost(true);
+  }
+  explode.start(w);
+  syncExplodeBtn(true);
+};
 const setGhost = (on) => {
   ghostOn = on;
   viewer.setGhost(on);
@@ -141,6 +164,10 @@ layersEl.addEventListener("click", (e) => {
   setLayers(activeLayers.includes(id) ? activeLayers.filter((x) => x !== id) : [...activeLayers, id]);
   if (activeLayers.length && !ghostOn) setGhost(true);
   if (!activeLayers.length && ghostOn) setGhost(false);
+  if (explode.mode && explode.mode !== "aircraft" && !activeLayers.includes(explode.mode)) {
+    explode.stop(true);
+    syncExplodeBtn(false);
+  }
 });
 const setLayers = (ids) => {
   activeLayers = ids;
@@ -280,7 +307,11 @@ const showTopic = (t) => {
   viewer.animateTo({ ...base, ...(t.anim ?? {}) });
   if (t.loop) setTimeout(() => viewer.setLoop(LOOPS[t.loop]), 1650);
   if (t.flight) flight.start(t.flight);
-  if (t.scene) runway.enter(t.scene);
+  if (t.explode) {
+    if (t.explode === "aircraft") setGhost(false);
+    explode.start(t.explode);
+    syncExplodeBtn(true);
+  } else if (t.scene) runway.enter(t.scene);
   else if (t.view) viewer.setView(t.view);
   else if (t.partIds.length) viewer.frameParts(t.partIds);
   const list = t.chapter.topics;
@@ -298,6 +329,7 @@ const showTopic = (t) => {
   ${t.partIds.length ? `<div class="tags">${[...new Set(t.partIds.map((id) => groupLabel(id)))].map(([id, label]) => `<a class="tag" href="#/piece/${id}">${label}</a>`).join("")}</div>` : ""}
   ${(t.components ?? []).length ? `<div class="tags">${t.components.map((id) => COMP_OBJECTS.get(id)).filter(Boolean).map((c) => `<a class="tag comp" href="#/composant/${c.data.id}">${c.data.name}</a>`).join("")}</div>` : ""}
   ${attachmentsHtml(t)}
+  ${t.explode && t.explode !== "aircraft" ? `<div class="tags">${[...COMP_OBJECTS.values()].filter((c) => c.data.layer === t.explode).sort((a, b) => b.instances[0].group.position.x - a.instances[0].group.position.x).map((c) => `<a class="tag comp" href="#/composant/${c.data.id}">${c.data.name}</a>`).join("")}</div>` : ""}
   ${t.html}
   ${t.subject.id === "instruments" ? `<div class="box"><span class="t">${T("Poste de pilotage", "Flight deck")}</span><p style="margin:0">${T("Voir ces informations sur les écrans d'un poste de pilotage en 3D, alimentés par un modèle de vol :", "See this information on the displays of a 3D flight deck driven by a flight model:")} <a href="#/poste/${TOPIC_DISPLAY[t.id] ?? "pfd"}">${T("ouvrir le poste", "open the flight deck")} ›</a></p></div>` : ""}
   ${relatedHtml([...shared], t)}
@@ -313,15 +345,27 @@ function attachmentsHtml(t) {
   const has3d = (t.overlays ?? []).some((o) => FLOW_3D.has(o));
   const n2d = (t.html.match(/class="flow"/g) ?? []).length;
   const fl = !!t.flight;
-  if (!has3d && !n2d && !fl) return "";
+  // vues éclatées jointes aux fiches AGK : l'avion pour la structure, le système pour les autres
+  const exs = t.explode
+    ? [t.explode]
+    : t.subject.id === "agk"
+      ? [...(t.chapter.id === "structure" ? ["aircraft"] : []), ...new Set((t.layers ?? []).map((l) => l.split(":")[0]).filter((l) => l !== "feux"))]
+      : [];
+  const exChips = exs
+    .map((w) => `<button type="button" class="chip" data-attach="explode" data-which="${w}">${icon("expand")}${w === "aircraft" ? T("Vue éclatée de l'avion", "Exploded view of the aircraft") : `${T("Vue éclatée : ", "Exploded view: ")}${LAYERS[w].name}`}${t.explode ? ` ${T("(éclater / remonter)", "(explode / reassemble)")}` : ""}</button>`)
+    .join("");
+  if (!has3d && !n2d && !fl && !exs.length) return "";
   return `<div class="box attach"><span class="t">${T("Animations jointes", "Attached animations")}</span><div class="attach-row">${
     has3d ? `<button type="button" class="chip" data-attach="3d">${icon("play")}${T("Écoulement 3D sur l'avion", "3D airflow on the aircraft")}</button>` : ""
-  }${fl ? `<button type="button" class="chip" data-attach="flight">${icon("play")}${T("Dynamique du vol en 3D (rejouer)", "3D flight dynamics (replay)")}</button>` : ""}${n2d ? `<button type="button" class="chip" data-attach="2d">${icon("play")}${T("Animation de l'écoulement", "Airflow animation")}${n2d > 1 ? ` (${n2d})` : ""}</button>` : ""}</div></div>`;
+  }${fl ? `<button type="button" class="chip" data-attach="flight">${icon("play")}${T("Dynamique du vol en 3D (rejouer)", "3D flight dynamics (replay)")}</button>` : ""}${n2d ? `<button type="button" class="chip" data-attach="2d">${icon("play")}${T("Animation de l'écoulement", "Airflow animation")}${n2d > 1 ? ` (${n2d})` : ""}</button>` : ""}${exChips}</div></div>`;
 }
 panel.addEventListener("click", (e) => {
   const b = e.target.closest("[data-attach]");
   if (!b) return;
-  if (b.dataset.attach === "flight") {
+  if (b.dataset.attach === "explode") {
+    toggleExplode(b.dataset.which);
+    $(".stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (b.dataset.attach === "flight") {
     flight.restart();
     $(".stage").scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (b.dataset.attach === "2d") panel.querySelector(".flow")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -396,11 +440,13 @@ const showComponent = (id) => {
   setGhost(true);
   renderControls([]);
   focusComponent(id);
-  viewer.frameObjects(entry.instances.map((i) => i.group), { min: entry.instances.length > 2 ? 10 : 5 });
+  const onBoard = explode.mode === c.layer ? explode.boardObject(id) : null;
+  viewer.frameObjects(onBoard ? [onBoard] : entry.instances.map((i) => i.group), { min: onBoard ? 28 : entry.instances.length > 2 ? 10 : 5 });
   const siblings = COMPONENTS.filter((x) => x.ata === c.ata && x.id !== c.id);
   const topicsFor = [...new Set([...(byComp.get(id) ?? []), ...(byLayer.get(c.layer) ?? [])])];
   panel.innerHTML = `${crumbs(["#/catalogue", T("Équipements", "Equipment")], ["#/catalogue/" + c.ata, `ATA ${c.ata} · ${ATA[c.ata]}`])}
   <h1>${c.name}</h1>
+  ${onBoard ? `<p class="small"><a href="#/agk/eclatees/${c.layer}">${icon("chevLeft")}${T("Retour à la vue éclatée", "Back to the exploded view")} : ${LAYERS[c.layer].name}</a></p>` : ""}
   ${c.alt ? `<p style="color:var(--muted);margin-top:-8px"><span class="f">${c.alt}</span></p>` : ""}
   <div class="tw"><table><tbody>
   <tr><th>${T("Chapitre ATA", "ATA chapter")}</th><td>${c.ata} — ${ATA[c.ata]}</td></tr>
@@ -479,8 +525,21 @@ const routeTo = () => {
   showHome();
 };
 // Animated airflow figures embedded in the course text are (re)mounted after every page change.
+// L'éclaté reste en place quand on ouvre la fiche d'un équipement sorti sur la planche,
+// une pièce de l'avion éclaté, ou qu'on revient à la fiche de la même vue éclatée.
+const keepsExplode = () => {
+  if (!explode.mode) return false;
+  const [a, b, c] = decodeURIComponent(location.hash.replace(/^#\/?/, "")).split("/");
+  if (a === "composant") return COMP_OBJECTS.get(b)?.data.layer === explode.mode;
+  if (a === "piece") return explode.mode === "aircraft";
+  return a === "agk" && b === "eclatees" && (c ?? "avion") === (explode.mode === "aircraft" ? "avion" : explode.mode);
+};
 const route = () => {
   flight.stop();
+  if (!keepsExplode()) {
+    explode.stop(true);
+    syncExplodeBtn(false);
+  }
   routeTo();
   mountFlows(panel);
   // entrée du panneau : un léger fondu à chaque changement de page
