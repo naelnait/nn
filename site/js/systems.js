@@ -36,6 +36,44 @@ function mat(color, { opacity = 1, glow = 0.55 } = {}) {
   return matCache.get(key);
 }
 
+// matériaux des canalisations ouvertes, par matériau de couche
+const FLOW_PERIOD = 0.9; // m entre deux « paquets » de fluide
+const flowTex = (() => {
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 8;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 128, 0);
+  g.addColorStop(0, "rgba(255,255,255,0.08)");
+  g.addColorStop(0.55, "rgba(255,255,255,0.35)");
+  g.addColorStop(0.86, "rgba(255,255,255,1)");
+  g.addColorStop(1, "rgba(255,255,255,0.08)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 8);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+})();
+const FLOW_TEX = [];
+const pipeCache = new Map();
+function pipeMats(m) {
+  if (!pipeCache.has(m)) {
+    const col = m.color.clone();
+    const tex = flowTex?.clone();
+    if (tex) {
+      tex.needsUpdate = true;
+      FLOW_TEX.push(tex);
+    }
+    pipeCache.set(m, {
+      inner: new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(0.55), emissive: col.clone().multiplyScalar(0.22), roughness: 0.55, metalness: 0.1, side: THREE.BackSide }),
+      skin: new THREE.MeshStandardMaterial({ color: col, emissive: col.clone().multiplyScalar(0.3), roughness: 0.3, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false }),
+      flow: new THREE.MeshBasicMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.3), map: tex ?? null, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+    });
+  }
+  return pipeCache.get(m);
+}
+
 export function buildSystems(viewer) {
   const { anchors } = viewer.model;
   const E1 = anchors.engineL; // moteur n°1 (gauche)
@@ -56,9 +94,25 @@ export function buildSystems(viewer) {
     }
     return id;
   };
+  // Canalisation « ouverte » : seule la face intérieure de la paroi du fond est opaque (la paroi
+  // tournée vers la caméra est coupée, quel que soit le point de vue), une pellicule translucide garde
+  // la silhouette, et une veine de fluide animée circule dans le sens de la liste de points.
   const pipe = (pts, r, material) => {
     const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-    return new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24, pts.length * 14), r, 8, false), material);
+    const segs = Math.max(24, pts.length * 14);
+    const geo = new THREE.TubeGeometry(curve, segs, r, 10, false);
+    const g = new THREE.Group();
+    const wall = new THREE.Mesh(geo, pipeMats(material).inner);
+    const skin = new THREE.Mesh(geo, pipeMats(material).skin);
+    skin.renderOrder = 3;
+    const core = new THREE.TubeGeometry(curve, segs, r * 0.52, 6, false);
+    const uv = core.getAttribute("uv");
+    const len = curve.getLength() / FLOW_PERIOD;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * len);
+    const flow = new THREE.Mesh(core, pipeMats(material).flow);
+    flow.renderOrder = 2;
+    g.add(wall, flow, skin);
+    return g;
   };
   const box = (c, size, material) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
@@ -344,7 +398,7 @@ export function buildSystems(viewer) {
   for (const c of COMPONENTS) {
     const color = LAYERS[c.layer].color;
     const instances = c.positions.map((p) => {
-      const built = buildComponent(c.kind, color, { pos: p, lens: c.lens });
+      const built = buildComponent(c.kind, color, { pos: p, lens: c.lens, layer: c.layer, id: c.id });
       built.group.position.set(...p);
       if (c.rot) built.group.rotation.set(...c.rot);
       if (c.size) built.group.scale.setScalar(c.size);
@@ -363,19 +417,38 @@ export function buildSystems(viewer) {
       halo.userData.sys = undefined;
       groups[c.layer].add(built.group);
       built.anim(c.kind === "butterfly" || c.kind === "ball" ? 1 : 0, 0);
+      built.size0 = new THREE.Box3().setFromObject(built.group).getSize(new THREE.Vector3()).length() / Math.abs(built.group.scale.x);
       return built;
     });
     COMP_OBJECTS.set(c.id, { data: c, instances });
   }
   let focused = [];
   const idle = (f) => (f.data.kind === "butterfly" || f.data.kind === "ball" ? 1 : 0);
-  const RUN = ["pump", "fan", "generator", "computer", "motor", "antenna", "igniter", "light", "navlight", "flash", "projector", "patch", "hx", "loop", "sensor", "vane"];
+  const RUN = ["pump", "fan", "generator", "computer", "motor", "antenna", "igniter", "light", "navlight", "flash", "projector", "patch", "hx", "loop", "sensor", "vane", "probe"];
+  // Tout le système affiché fonctionne en même temps : chaque équipement d'une couche visible est animé
+  // (les machines tournent, les vannes et vérins font des cycles décalés). Les unités trop petites à
+  // l'écran sont sautées ; l'équipement sélectionné est toujours animé.
+  const phaseOf = (id) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7) / 997 * Math.PI * 2;
+  for (const f of COMP_OBJECTS.values()) f.phase = phaseOf(f.data.id);
+  const cam = viewer.camera;
+  const wp = new THREE.Vector3();
+  const ws = new THREE.Vector3();
   viewer.tickers.push((dt, t) => {
-    for (const f of focused) {
-      const k = RUN.includes(f.data.kind) ? 1 : 0.5 - 0.5 * Math.cos(t * 1.3);
+    for (const tex of FLOW_TEX) tex.offset.x = (tex.offset.x - dt * 1.4) % 1;
+    for (const f of COMP_OBJECTS.values()) {
+      if (!groups[f.data.layer].visible) continue;
+      const isF = focused.includes(f);
+      const k = RUN.includes(f.data.kind) ? 1 : 0.5 - 0.5 * Math.cos(isF ? t * 1.3 : t * 0.55 + f.phase);
       for (const inst of f.instances) {
+        inst.group.getWorldPosition(wp);
+        inst.group.getWorldScale(ws);
+        // apparent size (rad): the cut-away model is drawn once the unit is big enough on screen to be read
+        const app = (inst.size0 * Math.abs(ws.x)) / Math.max(0.1, wp.distanceTo(cam.position));
+        if (app > 0.018 && !inst.detailed) inst.detail(true);
+        else if (app < 0.013 && inst.detailed) inst.detail(false);
+        if (isF) inst.halo.material.opacity = 0.55 + 0.45 * Math.sin(t * 4);
+        else if (app < 0.008) continue;
         inst.anim(k, t);
-        inst.halo.material.opacity = 0.55 + 0.45 * Math.sin(t * 4);
       }
     }
   });

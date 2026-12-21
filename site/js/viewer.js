@@ -236,10 +236,15 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
 
   // ------------------------------------------------------------ caméra
   let fly = null;
-  const frameBox = (box, { dir, dist: wanted } = {}) => {
+  // aspect of the canvas as laid out now (camera.aspect only follows at the next frame: a route shown
+  // straight after page load would otherwise be framed for the wrong shape)
+  const aspectNow = () => (canvas.clientWidth > 0 && canvas.clientHeight > 0 ? canvas.clientWidth / canvas.clientHeight : camera.aspect);
+  // exact: dist is already fitted to the stage shape (no allowance for a narrow stage added)
+  const frameBox = (box, { dir, dist: wanted, exact = false } = {}) => {
     const centre = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const d = (wanted ?? Math.max(6, size * 1.25)) * Math.max(1, 1.45 / camera.aspect);
+    const d = exact ? wanted : (wanted ?? Math.max(6, size * 1.25)) * Math.max(1, 1.45 / aspectNow());
+    if (d > controls.maxDistance) controls.maxDistance = d * 1.15;
     const from = dir ? dir.clone().normalize() : camera.position.clone().sub(controls.target).normalize();
     flyTo(centre, centre.clone().add(from.multiplyScalar(d)));
   };
@@ -265,7 +270,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   const setView = (name, instant = false) => {
     const v = VIEWS[name] ?? VIEWS.overview;
     const t = new THREE.Vector3(...v.target);
-    const k = Math.max(1, 1.45 / camera.aspect);
+    const k = Math.max(1, 1.45 / aspectNow());
     const p = t.clone().add(new THREE.Vector3(...v.dir).normalize().multiplyScalar(v.dist * k));
     if (instant) {
       controls.target.copy(t);
@@ -434,6 +439,24 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     setLoop,
     cancelTween: () => (tween = null),
     frameBox: (box, opts) => frameBox(box, opts),
+    aspectNow: () => aspectNow(),
+    // close-up inspection of a small object (cut-away equipment): shorter near plane and orbit limit
+    setClose(on) {
+      camera.near = on ? 0.03 : 0.3;
+      camera.updateProjectionMatrix();
+      controls.minDistance = on ? 0.4 : 4;
+    },
+    // frames an object from the side its local +z axis points to (the open side of a cut-away model)
+    inspect(object, { scale = 2.6, up = 0.45, min = 1.1 } = {}) {
+      scene.updateMatrixWorld(true);
+      const box = new THREE.Box3().expandByObject(object);
+      if (box.isEmpty()) return;
+      const e = object.matrixWorld.elements;
+      const z = new THREE.Vector3(e[8], e[9], e[10]).normalize();
+      const x = new THREE.Vector3(e[0], e[1], e[2]).normalize();
+      const dir = z.add(x.multiplyScalar(0.25)).add(new THREE.Vector3(0, up, 0)).normalize();
+      frameBox(box, { dir, dist: Math.max(min, box.getSize(new THREE.Vector3()).length() * scale) });
+    },
     select(ids = []) {
       selected = new Set(ids);
       repaint();

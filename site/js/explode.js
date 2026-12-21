@@ -99,6 +99,18 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS }) {
   };
 
   // ------------------------------------------------------------ system board
+  // box of the solid parts only: light beams, glows, radio waves and particles are left out
+  const bodyBox = (root) => {
+    root.updateWorldMatrix(true, true);
+    const out = new THREE.Box3();
+    const b = new THREE.Box3();
+    root.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.userData.fx) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      out.union(b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+    });
+    return out.isEmpty() ? new THREE.Box3().setFromObject(root) : out;
+  };
   let board = null; // { layer, items: [{inst, base, baseScale, target, line, dot, label}], group }
   const buildBoard = (layer) => {
     const color = LAYERS[layer]?.color ?? "#ffffff";
@@ -109,20 +121,32 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS }) {
     });
     picked.sort((a, b) => b.base.x - a.base.x);
     const n = picked.length;
-    const rows = n > 16 ? 4 : n > 9 ? 3 : n > 3 ? 2 : 1;
-    const cols = Math.ceil(n / rows);
-    const x0 = 4;
-    const span = 58;
-    const dx = cols > 1 ? Math.min(11, span / (cols - 1)) : 0;
-    const xStart = cols > 1 ? -27 + (dx * (cols - 1)) / 2 : -27;
-    void x0;
+    // Grid sized to the stage: on a tall, narrow screen (phone, side panel) the board gets more rows
+    // and fewer columns, so each unit can be drawn larger. W: board width, about the aircraft length.
+    const asp = viewer.aspectNow();
+    const W = 64;
+    const Hmax = Math.min(96, Math.max(16, ((W + 8) / asp) * 0.9 - 18));
+    let best = null;
+    for (let c = 1; c <= n; c++) {
+      const r = Math.ceil(n / c);
+      const u = Math.min(W / c, Hmax / r);
+      if (!best || u > best.u + 1e-6) best = { cols: c, rows: r, u };
+    }
+    const { rows } = best;
+    const px = W / best.cols;
+    const py = Math.min(Hmax / rows, px * 1.05);
+    const cell = Math.min(px, py);
+    const UNIT = 0.8 * cell; // size each unit is enlarged to (m, bounding-box diagonal)
+    const LBL = Math.min(2.2, Math.max(0.8, px / 10.5));
+    const xFront = -33 + W / 2;
+    const yBase = 9;
     const group = new THREE.Group();
     const lineMat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0, depthTest: false });
     const dotMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthTest: false });
     const items = picked.map((p, i) => {
       const col = Math.floor(i / rows);
       const row = i % rows;
-      const target = V(xStart - col * dx, 10 + row * 4.4 + (col % 2) * 1.3, 7);
+      const target = V(xFront - (col + 0.5) * px, yBase + (row + 0.5) * py + (col % 2) * 0.16 * py, 7);
       const geo = new THREE.BufferGeometry().setFromPoints([p.base, p.base.clone()]);
       const line = new THREE.Line(geo, lineMat);
       line.renderOrder = 20;
@@ -132,16 +156,20 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS }) {
       let name = p.c.data.name;
       if (name.length > 30) name = name.replace(/\s*\([^)]*\)/g, "");
       if (name.length > 28) name = name.slice(0, 26).trimEnd() + "…";
-      const lb = label(name, { color, h: 1.0 });
+      const lb = label(name, { color, h: LBL });
       lb.center.set(0.5, 1);
       lb.material.transparent = true;
       lb.material.opacity = 0;
-      lb.position.copy(target).add(V(0, -1.3, 0));
+      lb.position.copy(target).add(V(0, -UNIT * 0.52, 0));
       group.add(line, dot, lb);
-      return { ...p, baseScale: p.inst.group.scale.clone(), target, line, dot, label: lb, delay: (i / Math.max(1, n - 1)) * 0.35 };
+      // every unit is enlarged to about the same size on the board, so the inside of the cut-away can be read
+      p.inst.detail?.(true); // the board shows the cut-away model: size it on that one
+      const diag = bodyBox(p.inst.hiGroup ?? p.inst.group).getSize(V(0, 0, 0)).length();
+      const grow = Math.min(16, Math.max(2.5, UNIT / Math.max(diag, 0.05)));
+      return { ...p, baseScale: p.inst.group.scale.clone(), grow, target, line, dot, label: lb, delay: (i / Math.max(1, n - 1)) * 0.35 };
     });
     labelRoot.add(group);
-    return { layer, items, group, lineMat, dotMat };
+    return { layer, items, group, lineMat, dotMat, top: yBase + rows * py + 0.16 * py + 1, front: xFront, back: xFront - W };
   };
   const dropBoard = () => {
     if (!board) return;
@@ -189,7 +217,7 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS }) {
       const e = ease(clamp01((kk - it.delay) / (1 - it.delay)));
       const g = it.inst.group;
       g.position.lerpVectors(it.base, it.target, e);
-      g.scale.copy(it.baseScale).multiplyScalar(1 + 2.4 * e);
+      g.scale.copy(it.baseScale).multiplyScalar(1 + (it.grow - 1) * e);
       const pos = it.line.geometry.attributes.position;
       pos.setXYZ(1, g.position.x, g.position.y, g.position.z);
       pos.needsUpdate = true;
@@ -213,12 +241,22 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS }) {
 
   const framing = (which) => {
     // model-frame box of the exploded scene, framed from a fixed direction
-    const box = which === "aircraft" ? new THREE.Box3(V(-80, -12, -40), V(22, 12, 40)) : new THREE.Box3(V(-64, -1, -6), V(18, 25, 8));
     viewer.scene.updateMatrixWorld(true);
-    box.applyMatrix4(viewer.model.root.matrixWorld);
-    const dirv = which === "aircraft" ? V(0.62, 0.62, 0.78) : V(0.05, 0.1, 1);
-    const size = box.getSize(V(0, 0, 0)).length();
-    viewer.frameBox(box, { dir: dirv, dist: size * (which === "aircraft" ? 0.95 : 1.12) });
+    if (which === "aircraft") {
+      const box = new THREE.Box3(V(-80, -12, -40), V(22, 12, 40)).applyMatrix4(viewer.model.root.matrixWorld);
+      viewer.frameBox(box, { dir: V(0.62, 0.62, 0.78), dist: box.getSize(V(0, 0, 0)).length() * 0.95 });
+      return;
+    }
+    // board and aircraft fitted to the stage by width and by height, seen almost square-on from +z
+    const x0 = Math.min(board?.back ?? -64, -68) - 1;
+    const x1 = Math.max(board?.front ?? 0, 1) + 1 + 0.08 * ((board?.front ?? 0) - (board?.back ?? -64)); // room for the layer chips
+    const y0 = -6.5;
+    const y1 = (board?.top ?? 25) + 0.1 * ((board?.top ?? 25) + 6.5); // room for the view toolbar above
+    const box = new THREE.Box3(V(x0, y0, -6), V(x1, y1, 8)).applyMatrix4(viewer.model.root.matrixWorld);
+    const vt = Math.tan(THREE.MathUtils.degToRad(viewer.camera.fov / 2));
+    const ht = vt * viewer.aspectNow();
+    const d = Math.max((x1 - x0) / 2 / ht, (y1 - y0) / 2 / vt) * 1.05 + 7;
+    viewer.frameBox(box, { dir: V(0.05, 0.1, 1), dist: d, exact: true });
   };
 
   const api = {

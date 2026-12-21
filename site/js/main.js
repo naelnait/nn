@@ -3,7 +3,7 @@ import { t as T, LANG, setLang } from "./i18n.js";
 import { createViewer } from "./viewer.js";
 import { buildSystems, buildOverlays, LAYERS, COMP_OBJECTS, focusComponent } from "./systems.js";
 import { COMPONENTS, ATA } from "../data/components.js";
-import { KIND_LABELS } from "./components3d.js";
+import { kindLabel } from "./components3d.js";
 import { SUBJECTS } from "../data/index.js";
 import { PART_INFO } from "../data/parts.js";
 import { createRunway } from "./runway.js";
@@ -259,6 +259,7 @@ const reset = () => {
   runway.exit();
   viewer.setLoop(null);
   viewer.select([]);
+  viewer.setClose(false);
   focusComponent(null);
 };
 
@@ -441,7 +442,14 @@ const showComponent = (id) => {
   renderControls([]);
   focusComponent(id);
   const onBoard = explode.mode === c.layer ? explode.boardObject(id) : null;
-  viewer.frameObjects(onBoard ? [onBoard] : entry.instances.map((i) => i.group), { min: onBoard ? 28 : entry.instances.length > 2 ? 10 : 5 });
+  // close-up on one unit, seen from its cut side (the board unit, else the one on the right side)
+  const unit = onBoard ?? [...entry.instances].sort((a, b) => b.group.position.z - a.group.position.z)[0].group;
+  const inspected = entry.instances.find((i) => i.group === unit);
+  inspected?.detail(true); // frame the cut-away model itself
+  viewer.setClose(true);
+  viewer.inspect(unit, onBoard ? { scale: 1.6, min: 3 } : { scale: 1.35, min: 0.9 });
+  if (inspected) inspected.halo.visible = false; // the ring would hide the inside of the cut
+
   const siblings = COMPONENTS.filter((x) => x.ata === c.ata && x.id !== c.id);
   const topicsFor = [...new Set([...(byComp.get(id) ?? []), ...(byLayer.get(c.layer) ?? [])])];
   panel.innerHTML = `${crumbs(["#/catalogue", T("Équipements", "Equipment")], ["#/catalogue/" + c.ata, `ATA ${c.ata} · ${ATA[c.ata]}`])}
@@ -450,12 +458,12 @@ const showComponent = (id) => {
   ${c.alt ? `<p style="color:var(--muted);margin-top:-8px"><span class="f">${c.alt}</span></p>` : ""}
   <div class="tw"><table><tbody>
   <tr><th>${T("Chapitre ATA", "ATA chapter")}</th><td>${c.ata} — ${ATA[c.ata]}</td></tr>
-  <tr><th>Type</th><td>${KIND_LABELS[c.kind] ?? c.kind}</td></tr>
+  <tr><th>Type</th><td>${kindLabel(c)}</td></tr>
   <tr><th>${T("Système", "System")}</th><td><a href="#" data-layer-link="${c.layer}">${LAYERS[c.layer].name}</a></td></tr>
   <tr><th>${T("Représentés", "Shown")}</th><td>${c.positions.length} ${T("sur le modèle", "on the model")}</td></tr></tbody></table></div>
   <h2>${T("Rôle", "Purpose")}</h2><p>${c.role}</p>
   <h2>${T("Fonctionnement", "How it works")}</h2><p>${c.how}</p>
-  <p class="muted small">${T("L'animation montre le principe (ouverture, rotation, course). Position : zone d'implantation, approximative quand elle n'est pas publiée.", "The animation shows the principle (opening, rotation, travel). Position: installation area, approximate where it is not published.")}</p>
+  <p class="muted small">${T("Le modèle est un écorché : le carter est coupé en deux (faces de coupe hachurées) pour montrer les pièces internes, animées en temps réel avec le fluide, l'air ou le courant qui les traverse. Il illustre le principe et non le plan exact de l'équipement. Position : zone d'implantation, approximative quand elle n'est pas publiée.", "The model is a cut-away: the housing is sliced in two (hatched cut faces) to show the internal parts, animated in real time with the fluid, air or current flowing through them. It shows the principle, not the exact design of the unit. Position: installation area, approximate where it is not published.")}</p>
   ${topicsFor.length ? `<div class="related"><h2>${T("Cours liés", "Related lessons")}</h2>${topicLinks(topicsFor)}</div>` : ""}
   ${siblings.length ? `<div class="related"><h2>${T("Même chapitre ATA", "Same ATA chapter")}</h2>${siblings.map((x) => `<a href="#/composant/${x.id}">${x.name}</a>`).join("")}</div>` : ""}`;
   panel.parentElement.scrollTop = 0;
@@ -476,7 +484,7 @@ const showCatalogue = (ata) => {
   panel.innerHTML = `${crumbs(["#/", T("Accueil", "Home")], ["#/catalogue", T("Équipements", "Equipment")])}
   <h1>${ata ? `ATA ${ata} · ${ATA[ata]}` : T("Équipements par chapitre ATA", "Equipment by ATA chapter")}</h1>
   <p>${T(`${list.length} types d'équipements, ${list.reduce((n, c) => n + c.positions.length, 0)} unités placées sur le modèle. Chaque fiche décrit le rôle et le fonctionnement, avec une animation du principe.`, `${list.length} equipment types, ${list.reduce((n, c) => n + c.positions.length, 0)} units placed on the model. Each sheet describes the purpose and operation, with an animation of the principle.`)}</p>
-  ${[...byAta].sort((a, b) => a[0] - b[0]).map(([k, cs]) => `<h2><a href="#/catalogue/${k}">ATA ${k}</a> · ${ATA[k]}</h2>${cs.map((c) => `<a style="display:block;padding:3px 0" href="#/composant/${c.id}">${c.name} <small style="color:var(--muted)">· ${KIND_LABELS[c.kind] ?? ""}</small></a>`).join("")}`).join("")}`;
+  ${[...byAta].sort((a, b) => a[0] - b[0]).map(([k, cs]) => `<h2><a href="#/catalogue/${k}">ATA ${k}</a> · ${ATA[k]}</h2>${cs.map((c) => `<a style="display:block;padding:3px 0" href="#/composant/${c.id}">${c.name} <small style="color:var(--muted)">· ${kindLabel(c)}</small></a>`).join("")}`).join("")}`;
   panel.parentElement.scrollTop = 0;
   markNav(null);
 };
@@ -555,7 +563,7 @@ route();
 const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const searchIndex = [
   ...topics.map((t) => ({ href: t.href, title: t.title, sub: `${t.subject.code} ${t.subject.name} · ${t.chapter.title}`, text: norm(`${t.title} ${t.chapter.title} ${t.keywords ?? ""} ${t.html.replace(/<[^>]+>/g, " ")}`), head: norm(t.title) })),
-  ...COMPONENTS.map((c) => ({ href: `#/composant/${c.id}`, title: c.name, sub: `ATA ${c.ata} · ${ATA[c.ata]} · ${KIND_LABELS[c.kind] ?? ""}`, text: norm(`${c.name} ${c.alt ?? ""} ${c.role} ${c.how} ${KIND_LABELS[c.kind] ?? ""} ata ${c.ata} ${ATA[c.ata]}`), head: norm(`${c.name} ${c.alt ?? ""}`) })),
+  ...COMPONENTS.map((c) => ({ href: `#/composant/${c.id}`, title: c.name, sub: `ATA ${c.ata} · ${ATA[c.ata]} · ${kindLabel(c)}`, text: norm(`${c.name} ${c.alt ?? ""} ${c.role} ${c.how} ${kindLabel(c)} ata ${c.ata} ${ATA[c.ata]}`), head: norm(`${c.name} ${c.alt ?? ""}`) })),
   ...Object.entries(ATA).map(([k, v]) => ({ href: `#/catalogue/${k}`, title: `ATA ${k} · ${v}`, sub: T("Chapitre d'équipements", "Equipment chapter"), text: norm(`ata ${k} ${v}`), head: norm(`ata ${k} ${v}`) })),
   ...[...new Map(allParts.map((id) => [id.replace(/-(l|r)$/, ""), id])).values()].map((id) => ({ href: `#/piece/${id}`, title: groupLabel(id)[1], sub: T("Pièce de l'avion", "Aircraft part"), text: norm(viewer.partLabel(id)), head: norm(viewer.partLabel(id)) })),
 ];
@@ -640,7 +648,8 @@ document.addEventListener("click", (e) => {
   $("#search").placeholder = T("Rechercher un sujet, une pièce…", "Search a topic, a part…");
   $("#layers-toggle").innerHTML = `${T("Systèmes", "Systems")}${icon("chevDown", "chev")}`;
   $("#nav").setAttribute("aria-label", T("Matières et chapitres", "Subjects and chapters"));
-  if (LANG === "en") document.title = "A350-900 · ATPL 3D";
+  // home page title in English (other routes have already set their own title)
+  if (LANG === "en" && (!location.hash || location.hash === "#/")) document.title = "A350-900 · ATPL 3D";
 }
 
 window.__app = { runway, viewer, topics, byPart, SUBJECTS, COMPONENTS };

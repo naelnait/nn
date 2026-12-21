@@ -1,6 +1,7 @@
 // Modèles 3D génériques par type d'équipement. Chaque constructeur renvoie { group, anim(k) } ; k ∈ [0,1] (fermé → ouvert, arrêt → marche).
 import * as THREE from "three";
 import { LANG } from "./i18n.js";
+import { CUT } from "./cutaway.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const cache = new Map();
@@ -446,9 +447,59 @@ const KINDS = {
   },
 };
 
-// extra: données propres à l'instance (pos : position dans le repère avion, lens : couleur de glace)
+// extra : données propres à l'instance (pos : position dans le repère avion, lens : couleur de glace,
+// layer et id : choix de la variante du modèle en coupe). Les modèles en coupe (cutaway.js) ont la priorité.
+//
+// Deux niveaux de détail : le modèle simple (KINDS) sert en vue lointaine ; le modèle en coupe n'est
+// construit qu'à la première demande (detail(true)), puis affiché quand on s'approche.
+// diagonale de la boîte des pièces pleines, dans le repère propre de l'objet (faisceaux, halos et particules exclus)
+const solidDiag = (root) => {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert();
+  const out = new THREE.Box3();
+  const b = new THREE.Box3();
+  const m = new THREE.Matrix4();
+  root.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.userData.fx || !o.visible) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    out.union(b.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld)));
+  });
+  return out.isEmpty() ? 0 : out.getSize(new THREE.Vector3()).length();
+};
 export function buildComponent(kind, color, extra = {}) {
-  return (KINDS[kind] ?? KINDS.sensor)(color, extra);
+  const lo = (KINDS[kind] ?? KINDS.sensor)(color, extra);
+  const make = CUT[kind] ?? CUT.sensor;
+  const group = new THREE.Group();
+  group.add(lo.group);
+  let hi = null;
+  let on = false;
+  return {
+    group,
+    get hiGroup() {
+      return hi?.group ?? null;
+    },
+    get detailed() {
+      return on;
+    },
+    detail(want) {
+      if (want && !hi) {
+        hi = make(color, extra);
+        // same footprint as the simple model it replaces, so it fits where that one was placed
+        const dl = solidDiag(lo.group);
+        const dh = solidDiag(hi.group);
+        if (dl > 0 && dh > 0) hi.group.scale.setScalar(Math.min(2.5, Math.max(0.4, dl / dh)));
+        const sys = lo.group.userData.sys;
+        if (sys) hi.group.traverse((m) => (m.userData.sys = sys));
+        group.add(hi.group);
+      }
+      on = !!want && !!hi;
+      if (hi) hi.group.visible = on;
+      lo.group.visible = !on;
+    },
+    anim(k, t) {
+      (on ? hi : lo).anim(k, t);
+    },
+  };
 }
 const KIND_FR = {
   butterfly: "Vanne papillon",
@@ -509,3 +560,12 @@ const KIND_EN = {
   mask: "Oxygen equipment",
 };
 export const KIND_LABELS = LANG === "fr" ? KIND_FR : KIND_EN;
+// equipment whose model is not the generic one of its kind
+const ID_LABELS = {
+  brakes: ["Frein multidisque carbone", "Carbon multi-disc brake"],
+  "mlg-shock": ["Amortisseur oléopneumatique", "Oleo-pneumatic shock absorber"],
+  "nlg-shock": ["Amortisseur oléopneumatique", "Oleo-pneumatic shock absorber"],
+  piccolo: ["Tube piccolo (antigivrage)", "Piccolo tube (anti-ice)"],
+  eha: ["Actionneur électro-hydrostatique", "Electro-hydrostatic actuator"],
+};
+export const kindLabel = (c) => ID_LABELS[c.id]?.[LANG === "fr" ? 0 : 1] ?? KIND_LABELS[c.kind] ?? c.kind;
