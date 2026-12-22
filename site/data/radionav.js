@@ -126,6 +126,7 @@ ${f("Plan à 3° : hauteur (ft) ≈ 318 × distance (NM) ≈ 300 ft/NM     ;    
 <tr><td>CAT IIIA</td><td>&lt; 100 ft ou pas de DH</td><td>≥ 175–200 m</td></tr>
 <tr><td>CAT IIIB</td><td>&lt; 50 ft ou pas de DH</td><td>50–175 m</td></tr>
 <tr><td>CAT IIIC</td><td>Pas de DH</td><td>Pas de minimum de RVR</td></tr></tbody></table></div>
+<p>Depuis octobre 2022, la réglementation européenne ne garde qu'une <strong>CAT III unique</strong> (DH &lt; 100 ft ou sans DH, RVR &lt; 300 m ou sans limite). Les sous-catégories A, B et C restent utilisées dans les manuels et les questions.</p>
 <p>Les procédures par faible visibilité protègent les <strong>zones critiques et sensibles</strong> de l'ILS (pas de véhicule ni d'avion qui pourrait réfléchir le signal). L'équipement sol est surveillé : coupure ou alarme en cas de dérive du faisceau.</p>
 <h2>MLS</h2><p>Système hyperfréquence (5031–5091 MHz, 200 canaux), à balayage en azimut (±40°) et en site, permettant des approches courbes ; peu déployé.</p>
 ${a350(`<p>Récepteurs multimodes (ILS, GLS, GNSS) ; atterrissage automatique certifié pour les opérations de faible visibilité ; la hauteur est fournie par les radioaltimètres.</p>`)}
@@ -264,7 +265,7 @@ ${f("TSE = √(PDE² + FTE² + NSE²)")}
 <li>Vérifier l'annonce de la bonne précision (RNP) sur l'écran et les capteurs utilisés ; écart latéral affiché.</li>
 <li>En approche RNP APCH, l'écart latéral ne doit pas dépasser environ la moitié de la valeur RNP ; au-delà, ou en cas d'alerte de perte de performance, remise des gaz et information de l'ATC (« UNABLE RNP »).</li>
 <li>Prédiction de disponibilité GNSS (RAIM ou SBAS) avant une approche RNP ; moyens conventionnels de secours selon les exigences.</li></ul>
-${a350(`<p>Le FMS de l'A350 calcule une erreur de position estimée et la compare à la RNP requise ; l'avion vole les approches LNAV, LNAV/VNAV, LPV et, sous autorisation, RNP AR avec segments RF, en pilotage automatique.</p>`)}
+${a350(`<p>Le FMS de l'A350 calcule une erreur de position estimée et la compare à la RNP requise ; l'avion vole les approches LNAV, LNAV/VNAV et, sous autorisation, RNP AR avec segments RF, en pilotage automatique. Les approches LPV dépendent du récepteur SBAS installé (option de l'exploitant).</p>`)}
 ${exam(`<ul><li>RNP = RNAV + surveillance et alerte à bord.</li><li>TSE = √(PDE² + FTE² + NSE²).</li><li>RNAV 5 en route Europe ; RNAV 1 SID/STAR ; RNP APCH : LNAV, LNAV/VNAV, LPV ; RNP AR : autorisation spécifique.</li></ul>`)}
 ${quiz(
   q("Quelle différence fondamentale entre RNAV 1 et RNP 1 ?", "Les deux exigent ±1 NM pendant 95 % du temps ; RNP 1 impose en plus une surveillance de performance et une alerte à bord."),

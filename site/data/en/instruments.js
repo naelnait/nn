@@ -19,10 +19,11 @@ export default {
 <li><strong>Bimetallic strip</strong>: two metals with different expansion; simple, limited to moderate temperatures (outside-air thermometer on light aircraft).</li></ul>
 <h2>Air temperature: SAT and TAT</h2>
 <ul><li><strong>SAT</strong> (static): the temperature of the undisturbed air; it cannot be measured directly at high speed.</li>
-<li><strong>TAT</strong> (total): air brought to rest by the probe, heated by adiabatic compression (kinetic heating). The probe measures the <strong>RAT</strong> (ram air temperature), equal to TAT × recovery factor <em>kr</em> (close to 1).</li></ul>
-${f(`TAT = SAT × (1 + 0.2 · kr · M²)   (temperatures in kelvin)`)}
+<li><strong>TAT</strong> (total): air brought to rest by the probe, heated by adiabatic compression (kinetic heating). The probe measures the <strong>RAT</strong> (ram air temperature), slightly lower because the heating is not fully recovered: the recovery factor <em>kr</em> (close to 1 on modern probes) applies to the temperature rise, not to the temperature itself.</li></ul>
+${f(`TAT = SAT × (1 + 0.2 · M²)      RAT = SAT × (1 + 0.2 · kr · M²)      (in kelvin)`)}
+<p>With kr = 1, RAT = TAT: this is the usual assumption in exercises.</p>
 <p>Example: SAT = −56.5 °C (216.65 K), M 0.85, kr = 1 → TAT = 216.65 × 1.1445 ≈ 248 K, i.e. −25 °C. On the ground at rest, TAT = SAT. The TAT probe is heated (the heating is designed not to bias the reading), and some probes are aspirated on the ground.</p>
-${exam(`<ul><li>Bourdon: high pressures; aneroid capsule: absolute pressure (altimeter).</li><li>Thermocouple: no power, EGT; resistance: power, Wheatstone bridge.</li><li>TAT > SAT in flight; formula 1 + 0.2 kr M² in kelvin.</li></ul>`)}
+${exam(`<ul><li>Bourdon: high pressures; aneroid capsule: absolute pressure (altimeter).</li><li>Thermocouple: no power, EGT; resistance: power, Wheatstone bridge.</li><li>TAT > SAT in flight; factor 1 + 0.2 M² in kelvin (0.2 kr M² for the measured temperature).</li></ul>`)}
 ${quiz(
   q("Why is EGT measured with thermocouples rather than a resistance thermometer?", "A thermocouple withstands very high temperatures and generates its own voltage, with no power supply."),
   q("At M 0.80 and SAT = 223 K, kr = 1: what is the TAT?", "223 × (1 + 0.2 × 0.64) = 223 × 1.128 ≈ 251.5 K (≈ −21.5 °C)."),
@@ -48,7 +49,7 @@ ${quiz(
 <li><strong>Mass flowmeter</strong>: measures the mass of fuel per unit time; fuel used is obtained by <strong>integration</strong> over time.</li></ul>
 <h2>Colour codes</h2>
 <p>Green: normal operation. Yellow / amber: caution or exceptional range. Red: limit (red line) or exceedance. On electronic displays, the indication changes colour when exceeded, and an exceedance may be stored.</p>
-${a350(`<p>Trent XWB engines controlled by FADEC; displayed thrust parameter: N1 (thrust percentage in THR mode). Fuel quantity computed by the fuel management system from probes and densitometers in each tank.</p>`)}
+${a350(`<p>Trent XWB engines controlled by FADEC; main displayed thrust parameter: <strong>THR %</strong>, thrust as a percentage of the maximum available in the day's conditions, with N1 and TGT. The engine controller (EEC) controls on N1; in degraded mode N1 becomes the reference again. Fuel quantity computed by the fuel management system from probes and densitometers in each tank.</p>`)}
 ${exam(`<ul><li>Electrical tachometer: frequency → independent of voltage.</li><li>EPR = P turbine exit / P compressor inlet.</li><li>Capacitance gauging → mass; float → volume.</li><li>Fuel used = integrated flow.</li></ul>`)}
 ${quiz(
   q("Why can capacitance gauging give a mass without measuring density separately?", "The dielectric constant of fuel varies in the same direction as its density, so the measured capacitance reflects mass (a compensation refines the result)."),

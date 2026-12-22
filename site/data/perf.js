@@ -23,7 +23,7 @@ export default {
 <tr><td>Vent de face</td><td>Distances au sol ↓, pente sol ↑ ; le taux de montée n'est pas modifié</td></tr>
 <tr><td>Pente de piste montante</td><td>Décollage plus long, arrêt plus court ; à l'atterrissage, distance ↓</td></tr>
 <tr><td>Piste mouillée ou contaminée</td><td>Freinage ↓ : distances d'arrêt ↑ ; contaminant épais : traînée d'accélération ↑</td></tr>
-<tr><td>Volets</td><td>Vitesses et distances de roulement ↓, mais traînée et pente de montée ↓</td></tr></tbody></table></div>
+<tr><td>Volets</td><td>Vitesses et distances de roulement ↓, mais traînée ↑ et pente de montée ↓</td></tr></tbody></table></div>
 <p><strong>Altitude-pression</strong> : altitude lue avec 1013,25 hPa. <strong>Altitude-densité</strong> : altitude-pression corrigée de l'écart de température à l'atmosphère standard (environ 120 ft par °C). C'est elle qui gouverne les performances.</p>
 ${exam(`<ul><li>Classe A : tous les multiréacteurs ; classe B : hélices ≤ 9 sièges et ≤ 5 700 kg.</li><li>Net = brut − marge ; obstacles = trajectoire nette.</li><li>Vent : 50 % face, 150 % arrière.</li></ul>`)}
 ${quiz(
@@ -120,7 +120,7 @@ ${quiz(
 <li><strong>Distance accélération-arrêt</strong> (ASD) : accélération jusqu'à VEF, reconnaissance jusqu'à V1, puis l'équivalent de 2 s à V1, et arrêt complet ; la plus grande des valeurs tous moteurs et un moteur en panne. Freinage supposé commencer à V1. Doit être ≤ ASDA. Les inverseurs ne sont crédités que sur piste mouillée ou contaminée.</li>
 <li>Piste <strong>mouillée</strong> : la hauteur de fin de décollage un moteur en panne est réduite à <strong>15 ft</strong> (au lieu de 35 ft) ; V1 est souvent plus basse.</li>
 <li>Les facteurs (masse, altitude, température, vent, pente) font varier ces distances ; la masse maximale au décollage est la plus faible des masses limitées par la piste, la montée, les obstacles, les pneus, l'énergie freins et les structures.</li></ul>
-${exam(`<ul><li>VMCG ≤ VEF < V1 ≤ VR ; V1 ≤ VMBE.</li><li>V2 ≥ 1,13 VSR et ≥ 1,1 VMCA ; VR ≥ 1,05 VMCA.</li><li>TOD = max(OEI, 1,15 × AEO).</li><li>Piste mouillée : 15 ft.</li></ul>`)}
+${exam(`<ul><li>VMCG ≤ VEF &lt; V1 ≤ VR ; V1 ≤ VMBE.</li><li>V2 ≥ 1,13 VSR et ≥ 1,1 VMCA ; VR ≥ 1,05 VMCA.</li><li>TOD = max(OEI, 1,15 × AEO).</li><li>Piste mouillée : 15 ft.</li></ul>`)}
 ${quiz(
   q("Pourquoi V1 ne peut-elle pas être inférieure à VMCG ?", "Si un moteur tombe en panne et que le pilote poursuit, il doit pouvoir garder le contrôle sur la piste avec la seule gouverne de direction, ce qui exige d'être au-dessus de VMCG."),
   q("La distance de décollage un moteur en panne vaut 2 400 m ; tous moteurs 2 000 m. Quelle est la TOD retenue ?", "2 400 m (1,15 × 2 000 = 2 300 m, inférieur à 2 400 m)."),
@@ -132,7 +132,7 @@ ${quiz(
 <p>Plus de volets : vitesses et distances de roulement ↓, mais pente de montée ↓ (traînée). Piste courte → configuration plus braquée ; obstacles lointains ou piste longue → configuration moins braquée pour la montée. Un obstacle lointain est mieux franchi avec peu de volets (meilleure pente), un obstacle proche avec plus de volets (décollage plus court).</p>
 <h2>Poussée réduite</h2>
 <ul><li><strong>Température assumée (FLEX)</strong> : on calcule la poussée pour une température fictive plus élevée que l'ambiante, tant que les performances restent suffisantes. Réduction au plus de <strong>25 %</strong> de la poussée maximale de décollage. La poussée maximale (TOGA) peut être sélectionnée à tout moment. Les vitesses de contrôle restent celles de la poussée maximale.</li>
-<li><strong>Derate</strong> : poussée de décollage réduite certifiée comme une limite à part entière. On ne peut pas revenir à TOGA en cas de panne (les vitesses ont été calculées avec une VMCG plus basse). Intérêt : VMCG plus faible, donc V1 plus basse et masse plus élevée sur piste courte ou contaminée ; autorisée sur piste mouillée ou contaminée, contrairement à la FLEX en général.</li>
+<li><strong>Derate</strong> : poussée de décollage réduite certifiée comme une limite à part entière. On ne peut pas revenir à TOGA en cas de panne (les vitesses ont été calculées avec une VMCG plus basse). Intérêt : VMCG plus faible, donc V1 plus basse et masse plus élevée sur piste courte ou contaminée ; autorisé sur piste contaminée, contrairement à la FLEX (admise en général sur piste mouillée si les données de performance la couvrent, interdite sur piste contaminée).</li>
 <li>Avantages : moins d'usure, d'EGT et de coûts d'entretien.</li></ul>
 <h2>Masse maximale au décollage</h2>
 <p>La masse retenue est la plus faible de :</p>

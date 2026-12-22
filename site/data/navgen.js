@@ -68,7 +68,7 @@ ${f("360° = 24 h   →   15° = 1 h   ;   1° = 4 min   ;   1′ = 4 s")}
 <li><strong>Lever / coucher</strong> : bord supérieur du soleil sur l'horizon. Les tables les donnent en LMT ; à date et latitude données, l'heure LMT est la même quelle que soit la longitude. Il faut ensuite convertir en UTC.</li>
 <li><strong>Crépuscule civil</strong> : jusqu'à ce que le centre du soleil soit 6° sous l'horizon (nautique 12°, astronomique 18°). Sa durée augmente avec la latitude et est maximale en été. La « nuit » aéronautique est souvent définie à partir de la fin du crépuscule civil du soir jusqu'au début de celui du matin.</li>
 <li>Au-delà du cercle polaire (66,56°), soleil de minuit en été et nuit polaire en hiver.</li></ul>
-${exam(`<ul><li>Longitude Est : heure locale en avance sur UTC (UTC + longitude) ; Ouest : en retard (UTC − longitude).</li><li>Les tables de lever/coucher sont en LMT : toujours convertir la longitude en temps.</li><li>Vol de nuit, réglementations FTL et éclairage : basés sur le crépuscule civil.</li></ul>`)}
+${exam(`<ul><li>Longitude Est : heure locale en avance sur UTC (UTC + longitude) ; Ouest : en retard (UTC − longitude).</li><li>Les tables de lever/coucher sont en LMT : toujours convertir la longitude en temps.</li><li>Nuit aéronautique (vol de nuit, feux) : basée sur le crépuscule civil. Les règles de temps de vol (FTL) utilisent, elles, l'heure locale.</li></ul>`)}
 ${quiz(
   q("Coucher du soleil 1842 LMT à 52° N 004° E. Heure UTC ?", "004° E = 16 min ; UTC = LMT − 16 min = 1826 UTC."),
   q("On franchit la ligne de changement de date en volant vers l'Est. Que devient la date locale ?", "On retranche un jour (vers l'Ouest, on en ajoute un). L'heure UTC, elle, ne change pas."),
@@ -135,7 +135,7 @@ ${quiz(
 <li>L'angle entre nord vrai et nord grille en un point est la <strong>convergence</strong> entre le méridien local et le méridien de référence : ch.long × n (n = 1 en stéréographique polaire, n = sin du parallèle d'origine en Lambert).</li></ul>
 ${f("Hémisphère nord, référence Greenwich : route grille = route vraie + longitude Ouest (− longitude Est) × n")}
 <p>Exemple : point à 80° N 060° W, stéréographique polaire, route vraie 030° → route grille = 030 + 60 = <strong>090°</strong>.</p>
-<h2>Grivation</h2><p>La <strong>grivation</strong> est l'angle entre le nord grille et le nord magnétique : elle combine la déclinaison et la convergence. Des lignes d'égale grivation (isogrives) figurent sur les cartes polaires. Dans l'exemple précédent, avec une déclinaison de 20° W, la route magnétique est 050° et la route grille 090° : la grivation vaut 40° W.</p>
+<h2>Grivation</h2><p>La <strong>grivation</strong> est l'angle entre le nord grille et le nord magnétique : elle combine la déclinaison et la convergence. Des lignes d'égale grivation (isogrives) figurent sur les cartes polaires. Dans l'exemple précédent, avec une déclinaison de 20° W, la route magnétique est 050° et la route grille 090° : la grivation vaut <strong>40° E</strong>. Vérification : le nord vrai est à 60° à l'est du nord grille et le nord magnétique à 20° à l'ouest du nord vrai, donc à 40° à l'est du nord grille ; 090 − 40 = 050°.</p>
 <h2>Pratique en vol</h2><ul><li>Les centrales inertielles fournissent cap vrai et cap grille ; le compas magnétique n'est plus fiable dans la zone où la composante horizontale du champ est faible.</li>
 <li>L'équipage passe la référence de cap en <strong>TRUE</strong> à l'entrée dans la zone polaire publiée, puis revient en magnétique à la sortie.</li>
 <li>Points d'attention : choix des aérodromes de dégagement, température du carburant (risque de gel), communications HF/SATCOM, rayonnement cosmique et activité solaire.</li></ul>
@@ -167,9 +167,11 @@ ${f("Angle de rapprochement (°) = écart latéral × 60 / distance restante   ;
 <p>Exemple : après 40 NM, l'avion est 4 NM à droite de la route ; il reste 80 NM. Erreur de route = 4 × 60 / 40 = 6°. Angle de rapprochement = 4 × 60 / 80 = 3°. Virer de <strong>9° à gauche</strong> pour arriver à destination ; virer de 6° seulement donnerait une route parallèle.</p>
 <p>Pour <strong>rejoindre la route</strong> à mi-distance restante : doubler l'erreur de route, puis revenir à la correction simple une fois sur la route.</p>
 <h2>Révision d'estimée</h2><p>Nouvelle GS = distance parcourue / temps ; ETA = heure actuelle + distance restante / GS. En descente, la règle sert aussi pour les plans : 1° ≈ 100 ft/NM (précisément 106 ft).</p>
+<h2>Trois usages en ligne</h2><ul><li><strong>Écart au VOR</strong> : 1° à 60 NM = 1 NM. À 30 NM avec 4° d'écart : 4 × 30 / 60 = 2 NM.</li><li><strong>Plan de descente</strong> : 3° à 10 NM ≈ 3 × 10 × 100 = 3000 ft au-dessus du seuil (3180 ft exactement).</li><li><strong>Dérive</strong> : dérive (°) ≈ vent traversier × 60 / TAS. Vent traversier 30 kt, TAS 450 kt : 4°.</li></ul><h2>Vérifier la limite de la règle</h2><p>L'approximation reste à mieux de 10 % jusqu'à environ 20°. Au-delà, utiliser la tangente ou le sinus : à 45°, la règle donnerait 45/60 = 0,75 au lieu de 1.</p><p>Exemple de révision d'estimée : 90 NM parcourus en 13 min → GS = 90 × 60 / 13 ≈ <strong>415 kt</strong> ; reste 240 NM → 240 × 60 / 415 ≈ <strong>35 min</strong>. Si l'écart avec l'estimée transmise dépasse 2 min en espace contrôlé, prévenir l'ATC.</p>
 ${quiz(
   q("Écart de 3 NM à gauche après 30 NM ; reste 90 NM. Correction ?", "Erreur = 6°, rapprochement = 2°, virer de 8° à droite."),
   q("Combien de pieds par NM pour un plan de 3° ?", "≈ 3 × 106 ≈ 318 ft/NM (règle courante : 300 ft/NM)."),
+  q("Vent traversier de 25 kt, TAS 300 kt : dérive ?", "25 × 60 / 300 = 5°."),
 )}` },
       { id: "montee-descente", title: "Profils de montée et de descente", parts: ["engine-*"], view: "side",
         keywords: "pente pourcentage ft/NM vitesse verticale début de descente 3° distance de descente",
@@ -178,9 +180,11 @@ ${quiz(
 <p>Exemple : FL350 vers une altitude de 3000 ft à l'approche : 32 000 ft à perdre → ≈ 107 NM, plus une marge pour décélérer (≈ 10 NM). À GS 420 kt, un plan de 3° demande ≈ 2100 ft/min.</p>
 <p>Montée : à pente constante, la vitesse verticale croît avec la vitesse sol. Avec une pente requise de 3,3 % (procédure de départ standard) et une GS de 180 kt : 3,3 × 180 ≈ 600 ft/min.</p>
 ${a350(`<p>Le FMS calcule le point de début de descente (T/D) et un profil vertical géré ; l'équipage le contrôle avec ces règles simples.</p>`)}
+<h2>Exemple complet de descente</h2><p>FL370, altitude à atteindre 4000 ft, vent arrière 40 kt, TAS moyenne 400 kt :</p><ol><li>À perdre : 33 000 ft → 33 000 / 300 = <strong>110 NM</strong>.</li><li>Décélération : + 10 NM → <strong>120 NM</strong>.</li><li>GS moyenne = 440 kt ; vitesse verticale pour 3° ≈ 5 × 440 = <strong>2200 ft/min</strong>.</li><li>Durée : 33 000 / 2200 = <strong>15 min</strong>. Contrôle : 110 NM à 440 kt = 15 min.</li></ol><p>Si l'on descend au ralenti, c'est la pente <em>air</em> qui est fixe et le vent déplace l'avion pendant toute la descente : distance à ajouter = vent × durée = 40 kt × 15 min = <strong>10 NM</strong> (à retrancher avec un vent de face).</p><p><strong>Piège</strong> : pente <em>air</em> (performance de l'avion) et pente <em>sol</em> (obstacles, procédures). Les pentes publiées sont des pentes sol : par vent arrière en montée, la pente sol diminue alors que la pente air n'a pas changé.</p>
 ${quiz(
   q("Pente de 5 % à GS 200 kt : vitesse verticale ?", "≈ 5 × 200 = 1000 ft/min."),
   q("Perdre 9000 ft sur un plan de 3° : quelle distance ?", "≈ 30 NM."),
+  q("Une SID exige 5 % jusqu'à 4000 ft. L'avion monte à 1500 ft/min, GS 280 kt. Est-ce suffisant ?", "Il faut 5 × 280 ≈ 1400 ft/min : oui, avec peu de marge. Avec 40 kt de vent arrière de plus (GS 320), il faudrait 1600 ft/min : non."),
 )}` },
       { id: "calculs", title: "Calculs de navigation : TAS, Mach, temps et carburant", components: ["adiru", "pitot", "tat", "fms"], layers: ["sondes"], view: "cockpit",
         keywords: "calculateur TAS CAS Mach vitesse du son température temps distance carburant consommation horaire ETA vent calculé",

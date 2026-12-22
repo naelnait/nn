@@ -77,8 +77,10 @@ ${quiz(
 <li>Gear down, flaps, speed brakes: large increase. Flap-track and gear fairings reduce drag.</li></ul>
 <p>The other kinds of drag have their own topics: <a href="#/pof/trainee/induite">induced drag</a> (due to lift) and <a href="#/pof/trainee/onde">wave drag</a> (compressibility, above the critical Mach number). Each topic shows the airflow in 3D on the aircraft and in an animation.</p>
 ${exam(`<p>Parasite drag ∝ V²; induced drag ∝ 1/V². At twice the speed: parasite ×4, induced ÷4.</p>`)}
+<h2>Worked example</h2><p>At the best lift/drag speed, parasite and induced drag are <strong>equal</strong>: 50 + 50. Accelerate by 20 %:</p><ul><li>parasite: 50 × 1.2² = <strong>72</strong>;</li><li>induced: 50 / 1.2² = <strong>34.7</strong>;</li><li>total: 106.7, only <strong>+7 %</strong> drag for +20 % speed. This is why aircraft cruise faster than the best lift/drag speed.</li></ul><h2>Where does an airliner's drag come from?</h2><div class="tw"><table><thead><tr><th>Origin</th><th>Share in cruise (order of magnitude)</th><th>Lever</th></tr></thead><tbody><tr><td>Friction</td><td>≈ half</td><td>Less wetted area, smooth surface, laminar flow</td></tr><tr><td>Induced</td><td>≈ more than a third</td><td>Aspect ratio, wing tips</td></tr><tr><td>Form, interference, wave, other</td><td>The rest</td><td>Fairings, sweep, supercritical aerofoils</td></tr></tbody></table></div><p>Effect of shape: for the same frontal area, a flat plate facing the wind has a CD of about 1.1 to 1.3, a cylinder ≈ 1, a well-streamlined body less than 0.1. The wake matters far more than the frontal area.</p>
 ${quiz(
   q("What are the three components of parasite drag?", "Skin friction, form (pressure) and interference."),
+  q("At Vmd drag is 100. What is it at 1.5 Vmd?", "Parasite 50 × 2.25 = 112.5; induced 50 / 2.25 = 22.2; total ≈ 135."),
 )}` },
       { id: "frottement", title: "Skin-friction drag", parts: ["fuselage", "wing-*"], overlays: ["flow-friction"], view: "skin",
         keywords: "skin friction boundary layer laminar turbulent transition viscosity no-slip Reynolds number wetted area roughness laminar aerofoil ice insects shear",
@@ -448,9 +450,11 @@ ${quiz(
 <li><strong>Coordinated</strong> turn: ball centred. Skid: ball to the outside; slip: ball to the inside.</li>
 <li>Radius and rate depend only on true airspeed and bank, not on mass.</li></ul>
 ${exam(`<ul><li>n = 1/cos φ; Vs√n.</li><li>R = V²/(g tan φ).</li><li>Rate one: 3°/s, bank ≈ TAS/10 + 7.</li></ul>`)}
+<h2>Values to know</h2><div class="tw"><table><thead><tr><th>Bank</th><th>n</th><th>Vs × √n</th><th>Induced drag × n²</th></tr></thead><tbody><tr><td>15°</td><td>1.04</td><td>+2 %</td><td>+7 %</td></tr><tr><td>30°</td><td>1.15</td><td>+7 %</td><td>+33 %</td></tr><tr><td>45°</td><td>1.41</td><td>+19 %</td><td>× 2</td></tr><tr><td>60°</td><td>2</td><td>+41 %</td><td>× 4</td></tr></tbody></table></div><ul><li>Why airliners do not turn at rate one: at 480 kt TAS it would take ≈ 480/10 + 7 = <strong>55°</strong> of bank (n = 1.74). Automation is limited to 25–30°, hence a lower rate and a much larger radius.</li><li>Radius at 25°: ≈ 1.2 NM at 200 kt, but ≈ 7 NM at 480 kt. Hence the FMS fly-by turns that anticipate.</li><li>At altitude the margin between Vs and high-speed buffet is narrow: the higher n in a turn can trigger <strong>buffet</strong>. Bank is limited near the ceiling.</li></ul><p><strong>Steady</strong> level turn: more lift → more angle of attack → more drag → thrust must be added to hold the speed.</p>
 ${quiz(
   q("60° banked turn: load factor and increase in Vs?", "n = 2; Vs × 1.41 (+41 %)."),
   q("Radius of a 25° banked turn at 200 kt (103 m/s)?", "R = 103² / (9.81 × 0.466) ≈ 2,320 m ≈ 1.25 NM."),
+  q("Vs = 120 kt in straight flight. Vs in a level turn at 45° of bank?", "120 × √1.41 = 120 × 1.19 ≈ 143 kt."),
 )}` },
       { id: "montee-descente", title: "Climb, descent and glide", parts: ["engine-*"], overlays: ["forces"], view: "side",
         keywords: "climb gradient excess thrust rate of climb Vx Vy glide L/D minimum sink speed wind mass",

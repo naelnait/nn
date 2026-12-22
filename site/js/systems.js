@@ -136,11 +136,14 @@ export function buildSystems(viewer) {
     const G = mat("#3ccf6e");
     const Y = mat("#f2c230");
     const rearSpar = (s, h, sgn) => side(wingPoint(s, 0.66, h), sgn);
-    const net = (m, E, sgn, h, zOff) => {
+    const net = (m, dz, sgn, h, zOff) => {
       const parts = [];
       const root = rearSpar(3.0, h, sgn);
-      // pompes moteur → mât → longeron arrière
-      parts.push(pipe([gearbox(E), V(gearbox(E).x - 1.5, E.y - 0.5, E.z), V(pylonTop(E).x - 1.5, pylonTop(E).y - 0.4, E.z), rearSpar(9.9, h, sgn)], 0.07, m));
+      // une pompe de chaque circuit par moteur (dz : pompe intérieure ou extérieure) → mât → longeron arrière
+      for (const E of [E1, E2]) {
+        const z = E.z + dz * Math.sign(E.z);
+        parts.push(pipe([V(gearbox(E).x - 0.3, gearbox(E).y + 0.05, z), V(gearbox(E).x - 1.5, E.y - 0.5, z), V(pylonTop(E).x - 1.5, pylonTop(E).y - 0.4, E.z + dz * 0.6 * Math.sign(E.z)), rearSpar(9.9 + dz * 0.6, h, Math.sign(E.z))], 0.07, m));
+      }
       // longerons arrière des deux ailes (chaque circuit alimente les deux ailes)
       for (const s of [1, -1]) {
         const pts = [];
@@ -152,12 +155,12 @@ export function buildSystems(viewer) {
       const tailPts = [V(root.x, root.y, zOff), V(root.x - 4, -2.0, zOff), V(-50, -1.4, zOff), V(-56.5, 0.4, zOff), V(-58.5, 0.85, zOff * 0.6)];
       parts.push(pipe(tailPts, 0.055, m));
       parts.push(pipe([V(-56.5, 0.4, zOff), V(-57.5, 2.0, zOff * 0.4), V(-60.5, 5.5, 0)], 0.045, m));
-      parts.push(pipe([V(-58.5, 0.85, zOff * 0.6), V(-59.5, 1.0, 5.0), V(-62.5, 1.6, 8.0)], 0.04, m));
-      parts.push(pipe([V(-58.5, 0.85, zOff * 0.6), V(-59.5, 1.0, -5.0), V(-62.5, 1.6, -8.0)], 0.04, m));
+      // profondeur : vert à gauche, jaune à droite
+      parts.push(pipe([V(-58.5, 0.85, zOff * 0.6), V(-59.5, 1.0, 5.0 * sgn), V(-62.5, 1.6, 8.0 * sgn)], 0.04, m));
       return parts;
     };
-    const green = net(G, E1, -1, -0.15, -0.6);
-    const yellow = net(Y, E2, 1, 0.3, 0.6);
+    const green = net(G, -0.3, -1, -0.15, -0.6);
+    const yellow = net(Y, 0.3, 1, 0.3, 0.6);
     // train : vert → trains principaux, jaune → train avant (schéma)
     green.push(pipe([V(-32.9, -1.8, -0.6), V(-34.6, -2.0, -2.5), V(-34.6, -2.0, -5.2)], 0.05, G));
     green.push(pipe([V(-32.9, -1.8, -0.6), V(-34.6, -2.0, 2.5), V(-34.6, -2.0, 5.2)], 0.05, G));
@@ -166,14 +169,14 @@ export function buildSystems(viewer) {
       "hydraulique",
       "green",
       tl("Circuit hydraulique vert (Green)", "Green hydraulic system"),
-      tl(`<p>Circuit principal alimenté par les <strong>deux pompes entraînées par le moteur n°1</strong> (EDP) et, en appoint ou au sol, par une pompe électrique. Pression nominale <strong>5000 psi</strong> (≈ 345 bar), choisie pour réduire la taille des actionneurs et des tuyauteries.</p><p>Le réservoir vert est situé dans la partie arrière du carénage ventral.</p>`, `<p>Main system powered by the <strong>two engine-driven pumps (EDP) on engine 1</strong> and, as a backup or on the ground, by an electric pump. Nominal pressure <strong>5000 psi</strong> (≈ 345 bar), chosen to reduce the size of actuators and pipes.</p><p>The green reservoir is in the aft part of the belly fairing.</p>`),
+      tl(`<p>Circuit alimenté par <strong>deux pompes entraînées par moteur (EDP), une sur chaque moteur</strong>, et au sol par une pompe électrique. Pression nominale <strong>5000 psi</strong> (≈ 345 bar), choisie pour réduire la taille des actionneurs et des tuyauteries.</p><p>Il alimente notamment les trains principaux, un moteur de volets, la profondeur gauche et une partie des ailerons, des spoilers et des freins. Le réservoir vert est situé dans la partie arrière du carénage ventral.</p>`, `<p>System powered by <strong>two engine-driven pumps (EDP), one on each engine</strong>, and on the ground by an electric pump. Nominal pressure <strong>5000 psi</strong> (≈ 345 bar), chosen to reduce the size of actuators and pipes.</p><p>It feeds the main gears, one flap motor, the left elevator and some of the ailerons, spoilers and brakes. The green reservoir is in the aft part of the belly fairing.</p>`),
       green,
     );
     item(
       "hydraulique",
       "yellow",
       tl("Circuit hydraulique jaune (Yellow)", "Yellow hydraulic system"),
-      tl(`<p>Circuit alimenté par les <strong>deux EDP du moteur n°2</strong> et par une pompe électrique. Même pression (5000 psi). Le réservoir jaune est implanté dans la case de train principal.</p><p>Les deux circuits alimentent des actionneurs répartis sur les deux ailes et l'empennage : la perte d'un circuit n'entraîne la perte d'aucun axe de pilotage.</p>`, `<p>System powered by the <strong>two EDPs on engine 2</strong> and by an electric pump. Same pressure (5000 psi). The yellow reservoir is in the main landing gear bay.</p><p>Both systems supply actuators spread over both wings and the tail: losing one system does not lose any control axis.</p>`),
+      tl(`<p>Circuit alimenté lui aussi par <strong>une EDP sur chaque moteur</strong> et, au sol, par une pompe électrique. Même pression (5000 psi). Il alimente notamment le train avant et son orientation, les becs, l'autre moteur de volets, la profondeur droite et les portes de soute. Le réservoir jaune est implanté dans la case de train principal.</p><p>Les deux circuits alimentent des actionneurs répartis sur les deux ailes et l'empennage : la perte d'un circuit n'entraîne la perte d'aucun axe de pilotage, et l'arrêt d'un moteur n'arrête aucun circuit.</p>`, `<p>System also powered by <strong>one EDP on each engine</strong> and, on the ground, by an electric pump. Same pressure (5000 psi). It feeds the nose gear and its steering, the slats, the other flap motor, the right elevator and the cargo doors. The yellow reservoir is in the main landing gear bay.</p><p>Both systems supply actuators spread over both wings and the tail: losing one system does not lose any control axis, and shutting down an engine does not stop either system.</p>`),
       yellow,
     );
   }
@@ -182,6 +185,8 @@ export function buildSystems(viewer) {
   {
     const T = mat("#e0a03a", { opacity: 0.42, glow: 0.35 });
     const L = mat("#e0a03a");
+    const LX = mat("#e0a03a"); // intercommunication : le carburant peut passer dans les deux sens
+    if (pipeMats(LX).flow.map) pipeMats(LX).flow.map.userData.swing = true;
     const wingTank = new THREE.Mesh(wingVolume(3.3, 26.8, 0.16, 0.64, 0.8, 10), T);
     const wingTankL = new THREE.Mesh(wingVolume(3.3, 26.8, 0.16, 0.64, 0.8, 10), T);
     wingTankL.scale.z = -1;
@@ -206,7 +211,7 @@ export function buildSystems(viewer) {
       tl("Réservoirs de mise à l'air libre (vent / surge)", "Vent / surge tanks"),
       tl(`<p>En bout d'aile, ils recueillent le carburant qui déborderait lors des dilatations et mettent les réservoirs à la pression ambiante via une prise NACA, sans dépression ni surpression excessive.</p>`, `<p>At the wingtips, they collect fuel that would overflow through thermal expansion and keep the tanks at ambient pressure through a NACA inlet, with no excessive under- or overpressure.</p>`), [vent, ventL]);
     const feed = (E, s) => pipe([side(wingPoint(9.9, 0.3, -0.3), s), V(pylonTop(E).x + 1, pylonTop(E).y - 0.5, E.z), V(E.x - 3.2, E.y + 1.1, E.z), V(E.x - 3.2, E.y + 0.6, E.z)], 0.06, L);
-    const xfeed = pipe([wingPoint(5, 0.3, -0.3), V(-26.5, -1.6, 0), mirror(wingPoint(5, 0.3, -0.3))], 0.05, L);
+    const xfeed = pipe([wingPoint(5, 0.3, -0.3), V(-26.5, -1.6, 0), mirror(wingPoint(5, 0.3, -0.3))], 0.05, LX);
     item(
       "carburant",
       "feed",
@@ -234,7 +239,7 @@ export function buildSystems(viewer) {
       "electrique",
       "feeders",
       tl("Feeders et distribution", "Feeders and distribution"),
-      tl(`<p>Les câbles de puissance (feeders) relient les sources aux centres de distribution primaire. Un réseau 230 V AC alimente les gros consommateurs ; des convertisseurs (ATRU, TRU) produisent le <strong>540 V DC</strong> (±270 V) des actionneurs électriques et le <strong>28 V DC</strong> de l'avionique.</p>`, `<p>Power cables (feeders) connect the sources to the primary distribution centres. A 230 V AC network supplies the large loads; converters (ATRU, TRU) produce the <strong>540 V DC</strong> (±270 V) for electrical actuators and the <strong>28 V DC</strong> for avionics.</p>`), feeders);
+      tl(`<p>Les câbles de puissance (feeders) relient les sources aux centres de distribution primaire. Un réseau 230 V AC alimente les gros consommateurs, dont les actionneurs électriques de commandes de vol ; des autotransformateurs (ATU) en tirent le <strong>115 V AC</strong> et des transformateurs-redresseurs (TRU) le <strong>28 V DC</strong> de l'avionique.</p>`, `<p>Power cables (feeders) connect the sources to the primary distribution centres. A 230 V AC network supplies the large loads, including the electric flight control actuators; autotransformers (ATU) derive the <strong>115 V AC</strong> from it, and transformer rectifiers (TRU) the <strong>28 V DC</strong> for avionics.</p>`), feeders);
     const bay = box(V(-8.0, -1.9, 0), [3.2, 1.0, 2.8], mat("#7aa8ff", { opacity: 0.45, glow: 0.3 }));
     item(
       "electrique",
@@ -328,6 +333,7 @@ export function buildSystems(viewer) {
     const lamp = (c, color, r = 0.16) => {
       const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color }));
       m.position.copy(c);
+      LAMPS.push(m);
       return m;
     };
     const tipR = wingPoint(30.2, 0.6, 0);
@@ -408,7 +414,7 @@ export function buildSystems(viewer) {
         if (c.mirrorRot && c.rot) built.group.rotation.set(-c.rot[0], -c.rot[1], c.rot[2]);
       }
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ring, color: 0xffffff, depthTest: false, transparent: true, sizeAttenuation: false }));
-      halo.scale.setScalar(0.05);
+      halo.scale.setScalar(0.026);
       halo.visible = false;
       halo.renderOrder = 10;
       built.group.add(halo);
@@ -434,7 +440,7 @@ export function buildSystems(viewer) {
   const wp = new THREE.Vector3();
   const ws = new THREE.Vector3();
   viewer.tickers.push((dt, t) => {
-    for (const tex of FLOW_TEX) tex.offset.x = (tex.offset.x - dt * 1.4) % 1;
+    for (const tex of FLOW_TEX) tex.offset.x = (tex.offset.x - dt * 1.4 * (tex.userData.swing ? Math.sin(performance.now() / 1300) : 1)) % 1;
     for (const f of COMP_OBJECTS.values()) {
       if (!groups[f.data.layer].visible) continue;
       const isF = focused.includes(f);
@@ -452,6 +458,22 @@ export function buildSystems(viewer) {
       }
     }
   });
+  // Close-up of one unit: the other units and the lamps of the airframe are hidden, the pipes fade,
+  // so that nothing crosses the cut-away. null puts everything back.
+  isoApi.set = (group) => {
+    for (const f of COMP_OBJECTS.values()) for (const inst of f.instances) inst.group.visible = !group || inst.group === group;
+    for (const m of LAMPS) m.scale.setScalar(group ? 1e-4 : 1);
+    for (const p of pipeCache.values()) {
+      if (p.inner.transparent !== !!group) {
+        p.inner.transparent = !!group;
+        p.inner.needsUpdate = true;
+      }
+      p.inner.opacity = group ? 0.12 : 1;
+      p.inner.depthWrite = !group;
+      p.flow.opacity = group ? 0.1 : 1;
+      p.skin.opacity = group ? 0.05 : 0.16;
+    }
+  };
   focusApi.set = (ids) => {
     for (const f of focused)
       for (const inst of f.instances) {
@@ -466,6 +488,9 @@ export function buildSystems(viewer) {
 
 export const COMP_OBJECTS = new Map();
 const focusApi = { set: () => null };
+const isoApi = { set: () => null };
+const LAMPS = [];
+export const isolate = (group) => isoApi.set(group ?? null);
 export const focusComponent = (id) => focusApi.set(id);
 
 // Surimpressions pédagogiques (pas de puce de couche) : forces et tourbillons marginaux.

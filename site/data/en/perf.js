@@ -120,7 +120,7 @@ ${quiz(
 <li><strong>Accelerate-stop distance</strong> (ASD): acceleration to VEF, recognition to V1, then the equivalent of 2 s at V1, and a full stop; the greater of the all-engine and one-engine-inoperative values. Braking is assumed to start at V1. Must be ≤ ASDA. Reversers are credited only on wet or contaminated runways.</li>
 <li><strong>Wet</strong> runway: the one-engine-inoperative screen height is reduced to <strong>15 ft</strong> (instead of 35 ft); V1 is often lower.</li>
 <li>Mass, altitude, temperature, wind and slope change these distances; the maximum take-off mass is the lowest of the masses limited by runway, climb, obstacles, tyres, brake energy and structure.</li></ul>
-${exam(`<ul><li>VMCG ≤ VEF < V1 ≤ VR; V1 ≤ VMBE.</li><li>V2 ≥ 1.13 VSR and ≥ 1.1 VMCA; VR ≥ 1.05 VMCA.</li><li>TOD = max(OEI, 1.15 × AEO).</li><li>Wet runway: 15 ft.</li></ul>`)}
+${exam(`<ul><li>VMCG ≤ VEF &lt; V1 ≤ VR; V1 ≤ VMBE.</li><li>V2 ≥ 1.13 VSR and ≥ 1.1 VMCA; VR ≥ 1.05 VMCA.</li><li>TOD = max(OEI, 1.15 × AEO).</li><li>Wet runway: 15 ft.</li></ul>`)}
 ${quiz(
   q("Why can V1 not be lower than VMCG?", "If an engine fails and the pilot continues, they must be able to keep control on the runway with the rudder alone, which requires being above VMCG."),
   q("The one-engine-inoperative take-off distance is 2,400 m; all engines 2,000 m. Which TOD is used?", "2,400 m (1.15 × 2,000 = 2,300 m, less than 2,400 m)."),
@@ -132,7 +132,7 @@ ${quiz(
 <p>More flap: speeds and ground roll ↓, but climb gradient ↓ (drag). Short runway → more flap; distant obstacles or long runway → less flap for the climb. A distant obstacle is better cleared with little flap (better gradient), a close one with more flap (shorter take-off).</p>
 <h2>Reduced thrust</h2>
 <ul><li><strong>Assumed temperature (FLEX)</strong>: thrust is computed for a fictitious temperature higher than ambient, as long as performance remains sufficient. Reduction of at most <strong>25 %</strong> of maximum take-off thrust. Maximum thrust (TOGA) can be selected at any time. Control speeds remain those for maximum thrust.</li>
-<li><strong>Derate</strong>: a reduced take-off thrust certified as a limit in its own right. You cannot return to TOGA after a failure (speeds were computed with a lower VMCG). Benefit: lower VMCG, hence lower V1 and higher mass on a short or contaminated runway; permitted on wet or contaminated runways, unlike FLEX in general.</li>
+<li><strong>Derate</strong>: a reduced take-off thrust certified as a limit in its own right. You cannot return to TOGA after a failure (speeds were computed with a lower VMCG). Benefit: lower VMCG, hence lower V1 and higher mass on a short or contaminated runway; permitted on contaminated runways, unlike FLEX (generally accepted on a wet runway if the performance data cover it, prohibited on a contaminated one).</li>
 <li>Benefits: less wear, lower EGT and maintenance costs.</li></ul>
 <h2>Maximum take-off mass</h2>
 <p>The mass used is the lowest of:</p>

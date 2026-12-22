@@ -441,21 +441,33 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     frameBox: (box, opts) => frameBox(box, opts),
     aspectNow: () => aspectNow(),
     // close-up inspection of a small object (cut-away equipment): shorter near plane and orbit limit
+    isClose: () => camera.near < 0.1,
     setClose(on) {
       camera.near = on ? 0.03 : 0.3;
       camera.updateProjectionMatrix();
       controls.minDistance = on ? 0.4 : 4;
     },
     // frames an object from the side its local +z axis points to (the open side of a cut-away model)
-    inspect(object, { scale = 2.6, up = 0.45, min = 1.1 } = {}) {
+    // inset: height of the stage covered by the toolbar (px); the object is centred in what is left
+    inspect(object, { scale = 2.6, up = 0.45, min = 1.1, inset = 0 } = {}) {
       scene.updateMatrixWorld(true);
-      const box = new THREE.Box3().expandByObject(object);
+      // solid parts only: light beams, glows and particles would throw the framing off
+      const box = new THREE.Box3();
+      const b = new THREE.Box3();
+      object.traverseVisible((o) => {
+        if (!o.isMesh || o.isInstancedMesh || o.userData.fx) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        box.union(b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+      });
       if (box.isEmpty()) return;
       const e = object.matrixWorld.elements;
       const z = new THREE.Vector3(e[8], e[9], e[10]).normalize();
       const x = new THREE.Vector3(e[0], e[1], e[2]).normalize();
       const dir = z.add(x.multiplyScalar(0.25)).add(new THREE.Vector3(0, up, 0)).normalize();
-      frameBox(box, { dir, dist: Math.max(min, box.getSize(new THREE.Vector3()).length() * scale) });
+      const dist = Math.max(min, box.getSize(new THREE.Vector3()).length() * scale);
+      const shown = 2 * dist * Math.max(1, 1.45 / aspectNow()) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // height seen at the object
+      box.translate(new THREE.Vector3(0, (inset / 2 / (canvas.clientHeight || 1)) * shown, 0));
+      frameBox(box, { dir, dist });
     },
     select(ids = []) {
       selected = new Set(ids);

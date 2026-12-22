@@ -126,6 +126,7 @@ ${f("3° path: height (ft) ≈ 318 × distance (NM) ≈ 300 ft/NM     ;     ROD 
 <tr><td>CAT IIIA</td><td>&lt; 100 ft or no DH</td><td>≥ 175–200 m</td></tr>
 <tr><td>CAT IIIB</td><td>&lt; 50 ft or no DH</td><td>50–175 m</td></tr>
 <tr><td>CAT IIIC</td><td>No DH</td><td>No RVR minimum</td></tr></tbody></table></div>
+<p>Since October 2022 European rules keep a <strong>single CAT III</strong> (DH &lt; 100 ft or no DH, RVR &lt; 300 m or no limit). Sub-categories A, B and C are still used in manuals and questions.</p>
 <p>Low visibility procedures protect the ILS <strong>critical and sensitive areas</strong> (no vehicle or aircraft that could reflect the signal). The ground equipment is monitored: shutdown or alarm if the beam drifts.</p>
 <h2>MLS</h2><p>Microwave system (5031–5091 MHz, 200 channels), scanning in azimuth (±40°) and elevation, allowing curved approaches; little used.</p>
 ${a350(`<p>Multi-mode receivers (ILS, GLS, GNSS); autoland certified for low visibility operations; height is provided by the radio altimeters.</p>`)}
@@ -264,7 +265,7 @@ ${f("TSE = √(PDE² + FTE² + NSE²)")}
 <li>Check that the correct accuracy (RNP) and the sensors in use are displayed; lateral deviation shown.</li>
 <li>On an RNP APCH, lateral deviation must not exceed about half the RNP value; beyond that, or on a loss-of-performance alert, go around and inform ATC ("UNABLE RNP").</li>
 <li>GNSS availability prediction (RAIM or SBAS) before an RNP approach; conventional back-up as required.</li></ul>
-${a350(`<p>The A350 FMS computes an estimated position error and compares it with the required RNP; the aircraft flies LNAV, LNAV/VNAV, LPV and, under authorisation, RNP AR approaches with RF legs, on autopilot.</p>`)}
+${a350(`<p>The A350 FMS computes an estimated position error and compares it with the required RNP; the aircraft flies LNAV, LNAV/VNAV and, under authorisation, RNP AR approaches with RF legs, on autopilot. LPV approaches depend on the SBAS receiver fitted (operator option).</p>`)}
 ${exam(`<ul><li>RNP = RNAV + on-board monitoring and alerting.</li><li>TSE = √(PDE² + FTE² + NSE²).</li><li>RNAV 5 en route Europe; RNAV 1 SID/STAR; RNP APCH: LNAV, LNAV/VNAV, LPV; RNP AR: specific authorisation.</li></ul>`)}
 ${quiz(
   q("What is the fundamental difference between RNAV 1 and RNP 1?", "Both require ±1 NM for 95 % of the time; RNP 1 also requires on-board performance monitoring and alerting."),

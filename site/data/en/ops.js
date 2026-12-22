@@ -110,19 +110,21 @@ ${quiz(
   q("At 600 ft the RVR drops below minima. Must the approach be discontinued?", "No: you are already below 1000 ft; continue to the DA and land only if the required visual references are acquired."),
 )}` },
       { id: "lvo", title: "Low visibility operations", components: ["ils-ant", "radalt", "mmr"], layers: ["sondes", "feux"], view: "front",
-        keywords: "LVP CAT II CAT III RVR DH alert height fail passive fail operational critical sensitive areas",
+        keywords: "LVTO 550 m 400 m LVP CAT II CAT III RVR DH alert height fail passive fail operational critical sensitive areas",
         html: `<ul><li>Approval of the operator (SPA.LVO), the aircraft (certification) and the crew (specific training and checking).</li>
 <li><strong>LVP</strong> in force at the aerodrome: protection of the ILS critical and sensitive areas, control of ground movements, lighting and standby power.</li>
 <li><strong>CAT II</strong>: DH 100–200 ft, RVR ≥ 300 m; <strong>CAT IIIA</strong>: DH &lt; 100 ft, RVR ≥ 175–200 m; <strong>CAT IIIB</strong>: DH &lt; 50 ft or no DH, RVR ≥ 75 m (50 m depending on approval).</li>
+<li>Current rule (since October 2022): <strong>CAT III is a single category</strong> (DH &lt; 100 ft or no DH, RVR &lt; 300 m or no limit); IIIA, IIIB and IIIC are former labels, still found in manuals and questions.</li>
+<li><strong>Low visibility take-off (LVTO)</strong>: RVR &lt; <strong>550 m</strong>. The SPA.LVO approval is required only below <strong>400 m</strong>.</li>
 <li><strong>Fail-passive</strong> system: a failure disengages without a path deviation; the crew continues visually or goes around (CAT IIIA with DH).</li>
-<li><strong>Fail-operational</strong> system: after a failure, the automatic landing continues (CAT IIIB, possibly with no DH). The <strong>alert height</strong> (often 100 ft): above it, a failure of a redundant system requires a go-around; below it, the approach continues unless there is an autoland warning.</li>
+<li><strong>Fail-operational</strong> system: after a failure, the automatic landing continues (CAT IIIB, possibly with no DH). The <strong>alert height</strong> (100 to 200 ft depending on the aircraft): above it, a failure of a redundant system requires a go-around; below it, the approach continues unless there is an autoland warning.</li>
 <li>Visual references required at DH: a segment of approach, threshold or touchdown zone lighting, depending on the category.</li></ul>
 ${a350(`<p>The A350 is certified for CAT IIIB fail-operational autoland; the landing capability display shows the category available according to system status.</p>`)}
 ${quiz(
   q("In CAT IIIB with no DH, a computer fails at 60 ft. What happens?", "Below the alert height the approach continues: the fail-operational system completes the automatic landing with the remaining redundancy."),
 )}` },
       { id: "planification", title: "Alternate aerodromes and planning minima", components: ["fms"], view: "top",
-        keywords: "take-off alternate 1 h 2 h destination alternate two alternates planning minima +200 ft +1000 m isolated aerodrome",
+        keywords: "take-off alternate 1 h 2 h destination alternate two alternates planning minima +200 ft +800 m +400 ft +1500 m +1000 m type A type B isolated aerodrome CAT.OP.MPA.182",
         html: `<h2>Take-off alternate</h2>
 <p>Required if conditions at departure do not allow a return to land there. Distance: <strong>1 h</strong> of flight at one-engine-inoperative cruise speed (still air) for a twin; <strong>2 h</strong> all engines operating for an aeroplane with 3 or more engines; for an ETOPS twin, the approved diversion time, capped at 2 h. Forecast weather: at least the landing minima, from 1 h before to 1 h after the estimated time.</p>
 <h2>Destination alternate</h2>
@@ -130,16 +132,21 @@ ${quiz(
 <li><strong>Two</strong> alternates if, at the estimated time ±1 h, destination weather is below planning minima or no weather information is available.</li>
 <li><strong>Isolated aerodrome</strong> (no alternate): additional fuel (2 h of flight at normal cruise consumption above the destination, final reserve included, for turbojets) and a point of no return.</li></ul>
 <h2>Planning minima (destination alternate)</h2>
+<p><strong>Current rule</strong>, basic fuel scheme (AMC6 CAT.OP.MPA.182, applicable since 30 October 2022). It applies to the destination alternate, the fuel en-route alternate (ERA) and the isolated aerodrome:</p>
+<div class="tw"><table><thead><tr><th>Approach available</th><th>Ceiling</th><th>RVR / visibility</th></tr></thead><tbody>
+<tr><td>Type B (DH &lt; 250 ft: ILS CAT I, LPV 200…)</td><td>DA/H + <strong>200 ft</strong></td><td>+ <strong>800 m</strong></td></tr>
+<tr><td>Type A (DH or MDH ≥ 250 ft: VOR, LNAV…)</td><td>DA/H or MDA/H + <strong>400 ft</strong></td><td>+ <strong>1500 m</strong></td></tr></tbody></table></div>
+<p>Approved variations reduce these margins. <strong>Former rule</strong>, still used in many questions:</p>
 <div class="tw"><table><thead><tr><th>Approach available</th><th>Weather required</th></tr></thead><tbody>
 <tr><td>CAT II/III</td><td>CAT I minima</td></tr>
 <tr><td>CAT I</td><td>Non-precision minima</td></tr>
 <tr><td>Non-precision approach</td><td>Minima + <strong>200 ft</strong> ceiling and + <strong>1000 m</strong> visibility</td></tr>
 <tr><td>Circling</td><td>Circling minima</td></tr></tbody></table></div>
 <p>The MDH is referenced to the runway threshold if it lies more than 2 m (7 ft) below aerodrome elevation.</p>
-${exam(`<ul><li>Take-off alternate: twin 1 h OEI; three/four engines 2 h AEO.</li><li>Two alternates if destination below planning minima ±1 h.</li><li>Non-precision: +200 ft, +1000 m.</li></ul>`)}
+${exam(`<ul><li>Take-off alternate: twin 1 h OEI; three/four engines 2 h AEO.</li><li>Two alternates if destination below planning minima ±1 h.</li><li>Planning minima: type B +200 ft/+800 m, type A +400 ft/+1500 m. Former rule: non-precision +200 ft/+1000 m. Read the question to see which one is meant.</li></ul>`)}
 ${quiz(
   q("Twin departing in fog (RVR 150 m), no means of returning. What is needed?", "A take-off alternate within one hour of flight with one engine inoperative, with weather at least at landing minima from −1 h to +1 h of the estimated time."),
-  q("The only alternate has a VOR approach (MDH 400 ft, 1500 m). Planning weather minima?", "Ceiling 600 ft and visibility 2500 m."),
+  q("The only alternate has a VOR approach (MDH 400 ft, 1500 m). Planning weather minima?", "Current rule (type A: +400 ft, +1500 m): ceiling 800 ft and visibility 3000 m. Former rule (+200 ft, +1000 m): 600 ft and 2500 m."),
 )}` },
     ] },
     { id: "longs-courriers", title: "Long-range flights", topics: [
@@ -160,28 +167,30 @@ ${quiz(
   q("Why is the ETOPS threshold expressed as one-engine-inoperative time rather than distance?", "Time reflects exposure to the risk of a second failure; the corresponding distance depends on the approved OEI cruise speed."),
 )}` },
       { id: "nat", title: "North Atlantic, RVSM and polar flights", components: ["hf", "satcom", "fms", "compass"], layers: ["sondes"], view: "top",
-        keywords: "NAT HLA MNPS FL285 FL420 OTS tracks oceanic clearance 40 min SLOP contingency weather deviation 300 ft RVSM 1000 ft PBCS CPDLC ADS-C 123.45 polar true north",
+        keywords: "NAT HLA MNPS FL285 FL420 OTS tracks oceanic clearance OCR RCL 40 min SLOP SAND contingency weather deviation 300 ft RVSM 1000 ft PBCS CPDLC ADS-C 123.45 polar true north",
         html: `<h2>NAT HLA airspace</h2>
 <ul><li>North Atlantic, between <strong>FL285 and FL420</strong>: specific approval (formerly MNPS); two long-range navigation systems, RNP 10 or RNP 4 depending on the routes. Below FL285, no HLA requirement.</li>
 <li><strong>Organised track system (OTS)</strong> published twice a day according to the winds: westbound by day (≈ 1130–1900 UTC at 30°W), eastbound by night (≈ 0100–0800 UTC at 30°W).</li>
 <li><strong>Oceanic clearance</strong> requested at least 40 min before entry (preferably by data link); route, level and Mach number to be held (constant Mach for longitudinal spacing). An estimate error of more than 3 min is reported.</li>
+<li><strong>Since December 2024</strong> most centres no longer issue an oceanic clearance ("Oceanic Clearance Removal"): the crew still sends an <strong>RCL</strong> message before entry (for example 90 to 60 min before for Gander), then follows the route and level cleared by ATC. <strong>Shanwick</strong> still issues a clearance after the RCL (sent 90 to 30 min before) according to the 2026 edition of NAT Doc 007; check the edition in force and NOTAMs. In the exam, the 40 min rule remains the reference.</li>
 <li>Communications: HF (with a SELCAL check before entry), CPDLC and ADS-C; some tracks require performance-based communication and surveillance (PBCS). Air-to-air frequency 123.45 MHz, guard 121.5 MHz.</li>
 <li><strong>SLOP</strong> (strategic lateral offset procedure): on the centreline, or 1 or 2 NM <strong>right</strong>, never left, to reduce the collision risk created by highly accurate navigation.</li>
 <li>Transponder: code 2000 after entering oceanic airspace, unless instructed otherwise.</li></ul>
 <h2>Contingency procedures (without clearance)</h2>
-<ul><li>Leave the track by turning at least 30° to establish a 5 NM offset, broadcast (121.5 / 123.45 MHz, lights), then change level by 500 ft once offset.</li>
+<ul><li>Leave the track by turning at least 30° to establish a 5 NM offset, broadcast (121.5 / 123.45 MHz, lights), then establish a <strong>500 ft</strong> vertical offset once clear (1000 ft above FL410), or descend below FL290.</li>
 <li><strong>Weather deviation</strong> of more than 5 NM without clearance: climb or descend <strong>300 ft</strong> depending on the track direction and the side of the deviation:</li></ul>
 <div class="tw"><table><thead><tr><th>Track</th><th>Deviating north</th><th>Deviating south</th></tr></thead><tbody>
 <tr><td>Eastbound (000–179° mag.)</td><td>Descend 300 ft</td><td>Climb 300 ft</td></tr>
-<tr><td>Westbound (180–359° mag.)</td><td>Climb 300 ft</td><td>Descend 300 ft</td></tr></tbody></table></div>
+<tr><td>Westbound (180–359° mag.)</td><td>Descend 300 ft</td><td>Climb 300 ft</td></tr></tbody></table></div>
+<p>So the direction depends only on the side, not on the way you are flying. Mnemonic <strong>SAND</strong>: <em>South Ascend, North Descend</em>. The level change is made from 5 NM off track; return to the original level when back within 5 NM of the track.</p>
 <h2>RVSM</h2>
 <p>Vertical separation of <strong>1000 ft</strong> between FL290 and FL410. Requirements: two independent altitude measuring systems, an automatic altitude control system, an altitude alerting system (about ±200 ft), an altitude-reporting transponder. Maximum difference between the primary altimeters checked before entry. Any failure is reported to ATC ("UNABLE RVSM").</p>
 <h2>Polar flights</h2>
 <ul><li>Near the magnetic pole the compass is unusable: navigation in <strong>true</strong> or grid; in northern Canada, VORs and routes are referenced to true north.</li>
 <li>Points of attention: fuel temperature (freezing risk), cosmic radiation and solar flares, degraded HF communications, few and cold alternates, polar clothing.</li></ul>
-${exam(`<ul><li>NAT HLA: FL285–FL420; clearance ≥ 40 min before entry.</li><li>SLOP: centreline, 1 or 2 NM right.</li><li>Weather deviation &gt; 5 NM: 300 ft (table).</li><li>RVSM FL290–410: 2 altimeters, autopilot, alerting, transponder.</li></ul>`)}
+${exam(`<ul><li>NAT HLA: FL285–FL420; clearance ≥ 40 min before entry.</li><li>SLOP: centreline, 1 or 2 NM right.</li><li>Weather deviation &gt; 5 NM: 300 ft, north = descend, south = climb (SAND).</li><li>RVSM FL290–410: 2 altimeters, autopilot, alerting, transponder.</li></ul>`)}
 ${quiz(
-  q("Westbound track, deviating 15 NM south of a storm without clearance. Level?", "Descend 300 ft from the assigned level."),
+  q("Westbound track, deviating 15 NM south of a storm without clearance. Level?", "Climb 300 ft: south of track you climb, whichever way you are flying (SAND)."),
   q("Why does SLOP allow only right offsets?", "So that two aircraft in opposite directions on the same track move apart, and aircraft in the same direction spread over three positions."),
 )}` },
     ] },
@@ -260,9 +269,14 @@ ${quiz(
 <h2>ICAO categories and separations</h2>
 <p>L: ≤ 7000 kg; M: 7000–136,000 kg; H: ≥ 136,000 kg; J: A380.</p>
 <div class="tw"><table><thead><tr><th>Leader / follower</th><th>Radar distance on approach</th></tr></thead><tbody>
-<tr><td>J / H</td><td>6 NM</td></tr><tr><td>J / M</td><td>7 NM</td></tr><tr><td>J / L</td><td>8 NM</td></tr>
+<tr><td>J / H</td><td>5 NM</td></tr><tr><td>J / M</td><td>7 NM</td></tr><tr><td>J / L</td><td>8 NM</td></tr>
 <tr><td>H / H</td><td>4 NM</td></tr><tr><td>H / M</td><td>5 NM</td></tr><tr><td>H / L</td><td>6 NM</td></tr><tr><td>M / L</td><td>5 NM</td></tr></tbody></table></div>
-<p>Time separations (without radar, or on departure): <strong>2 min</strong> for L or M behind H departing from the same runway; <strong>3 min</strong> for an intersection departure or opposite direction, and for L behind M in some cases; 2 to 4 min behind a J depending on category and departure point. In Europe, RECAT-EU refines these categories.</p>
+<p>J / H was 6 NM before the 2020 amendment to Doc 4444.</p>
+<div class="tw"><table><thead><tr><th>Time separation (non-radar)</th><th>Arrival</th><th>Departure, same point</th><th>Intersection departure</th></tr></thead><tbody>
+<tr><td>M behind H</td><td>2 min</td><td>2 min</td><td>3 min</td></tr>
+<tr><td>L behind H</td><td>3 min</td><td>2 min</td><td>3 min</td></tr>
+<tr><td>L behind M</td><td>3 min</td><td>2 min</td><td>3 min</td></tr></tbody></table></div>
+<p>Behind a J, generally add one minute for M and L. In Europe, RECAT-EU refines these categories.</p>
 ${a350(`<p>The A350 is category H (heavy); it adds "HEAVY" on first contact.</p>`)}
 ${exam(`<ul><li>Strongest wake: heavy, slow, clean.</li><li>H/M 5 NM, H/L 6 NM, M/L 5 NM; departure 2 min (3 min intersection).</li><li>Wind shear: max thrust, pitch, configuration unchanged.</li></ul>`)}
 ${quiz(

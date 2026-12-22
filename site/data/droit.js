@@ -129,7 +129,7 @@ ${quiz(
 )}` },
       { id: "immatriculation", title: "Marques de nationalité et d'immatriculation", parts: ["fuselage", "fin", "wing-l"], view: "below",
         keywords: "annexe 7 marques de nationalité immatriculation dimensions 50 cm 30 cm aile gauche intrados plaque d'identification ignifugée marque commune une seule immatriculation SOS PAN XXX TTT",
-        html: `<ul><li>Chaque aéronef porte une <strong>marque de nationalité</strong> (lettres attribuées par l'OACI : F pour la France, D pour l'Allemagne, N pour les États-Unis…) suivie d'une <strong>marque d'immatriculation</strong> (lettres et/ou chiffres) attribuée par l'État d'immatriculation. Si la nationalité est une lettre, un trait d'union les sépare (F-HTYA).</li>
+        html: `<ul><li>Chaque aéronef porte une <strong>marque de nationalité</strong> (lettres attribuées par l'OACI : F pour la France, D pour l'Allemagne, N pour les États-Unis…) suivie d'une <strong>marque d'immatriculation</strong> (lettres et/ou chiffres) attribuée par l'État d'immatriculation. Si le premier caractère de l'immatriculation est une lettre, un trait d'union la précède (F-HTYA) ; s'il est un chiffre, il n'y en a pas (N12345).</li>
 <li>Un aéronef ne peut être valablement immatriculé que dans <strong>un seul État</strong> ; il peut changer d'immatriculation.</li>
 <li><strong>Marque commune</strong> : attribuée par l'OACI à une autorité d'immatriculation commune, pour les aéronefs d'une agence d'exploitation internationale immatriculés sur une base autre que nationale.</li>
 <li>Sont interdites les combinaisons pouvant être confondues avec les signaux de détresse ou d'urgence (SOS, PAN, XXX, TTT) ou avec les codes Q à trois lettres.</li></ul>
@@ -164,7 +164,7 @@ ${quiz(
 <li><strong>Prorogation</strong> (revalidation) : action administrative <em>pendant</em> la validité, qui la prolonge. <strong>Renouvellement</strong> : après expiration.</li>
 <li><strong>Expérience récente</strong> : pour transporter des passagers comme commandant ou copilote, 3 décollages, approches et atterrissages dans les 90 jours précédents sur le type ou un simulateur qualifié.</li>
 <li><strong>Compétence linguistique</strong> (anglais ou langue utilisée) : niveau 4 valable 4 ans, niveau 5 valable 6 ans, niveau 6 sans limite.</li>
-<li>Âge : en transport commercial, pas de fonction de pilote au-delà de 65 ans ; entre 60 et 65 ans, seulement en équipage multipilote avec l'autre pilote de moins de 60 ans.</li></ul>
+<li>Âge : en transport commercial, pas de fonction de pilote au-delà de 65 ans ; entre 60 et 65 ans, seulement en équipage multipilote (FCL.065). L'ancienne condition « l'autre pilote a moins de 60 ans » a été supprimée en 2015 ; elle figure encore dans des banques de questions anciennes.</li></ul>
 <h2>Aptitude médicale (Part-MED)</h2>
 <ul><li><strong>Classe 1</strong> : CPL, MPL, ATPL. Validité <strong>12 mois</strong>, réduite à 6 mois à partir de 40 ans en transport commercial de passagers monopilote, et à partir de 60 ans.</li>
 <li><strong>Classe 2</strong> : PPL. Validité 60 mois jusqu'à 40 ans, 24 mois de 40 à 50 ans, 12 mois au-delà.</li>
@@ -210,11 +210,11 @@ ${quiz(
 <p>Entre FL290 et FL410 (RVSM), la séparation est de 1 000 ft : niveaux impairs 290, 310…410 à l'est, pairs 300, 320…400 à l'ouest. Au-dessus du FL410, 2 000 ft. Un vol IFR respecte ces niveaux même en espace non contrôlé, sauf instruction ATC. Limite de vitesse : <strong>250 kt IAS sous le FL100</strong>, sauf en classes A et B, et pour les IFR en classe C.</p>
 <h2>Plan de vol et comptes rendus</h2>
 <ul><li>Plan de vol obligatoire pour tout vol contrôlé, tout vol IFR en espace consultatif, tout vol transfrontière, et lorsque l'autorité l'exige. Déposé au moins 60 min avant le départ (davantage pour certains flux) ; un vol retardé de plus de 30 min (vol contrôlé) ou 60 min (non contrôlé) modifie ou annule son plan de vol.</li>
-<li>En vol contrôlé, informer l'ATC si la <strong>TAS moyenne varie de ± 5 %</strong> par rapport au plan de vol, ou si l'estimée au prochain point, limite de FIR ou destination change de plus de <strong>2 min</strong>.</li>
+<li>En vol contrôlé, informer l'ATC si la vitesse au niveau de croisière s'écarte du plan de vol de <strong>± 10 kt de TAS ou ± Mach 0,02</strong> ou plus (SERA.8020 ; l'ancien seuil était ± 5 % de la TAS), ou si l'estimée au prochain point, limite de FIR ou destination change de plus de <strong>2 min</strong>.</li>
 <li>Comptes rendus de position aux points obligatoires : identification, position, heure, niveau, point suivant et heure estimée, point significatif suivant.</li>
 <li>Clôture du plan de vol à l'arrivée : identification, aérodromes de départ, de destination (en cas de déroutement) et d'arrivée, heure d'arrivée.</li>
 <li>Passage IFR → VFR : le commandant annonce « annulation de mon vol IFR » ; l'ATC ne le propose pas. Un vol VFR contrôlé qui ne peut plus rester en VMC demande un VFR spécial (en CTR) ou passe en IFR.</li></ul>
-${exam(`<ul><li>Convergence : céder à l'aéronef de droite ; face à face et dépassement : à droite.</li><li>VMC : 8 km au-dessus du FL100, 5 km en dessous ; 1 500 m / 1 000 ft.</li><li>IFR : 1 000 ft / 2 000 ft dans 8 km.</li><li>Route 000–179 : impair ; 180–359 : pair ; VFR + 500.</li><li>TAS ± 5 % ; estimée ± 2 min.</li></ul>`)}
+${exam(`<ul><li>Convergence : céder à l'aéronef de droite ; face à face et dépassement : à droite.</li><li>VMC : 8 km au-dessus du FL100, 5 km en dessous ; 1 500 m / 1 000 ft.</li><li>IFR : 1 000 ft / 2 000 ft dans 8 km.</li><li>Route 000–179 : impair ; 180–359 : pair ; VFR + 500.</li><li>Écart de vitesse : ± 10 kt TAS ou M 0,02 (ancienne règle : ± 5 %) ; estimée ± 2 min.</li></ul>`)}
 ${quiz(
   q("Un vol IFR suit une route magnétique de 185°. Peut-il voler au FL370 ?", "Non : de 180° à 359°, les niveaux IFR sont pairs (FL360 ou FL380)."),
   q("Quelle est la visibilité VMC minimale au FL120 en classe E ?", "8 km, avec 1 500 m horizontalement et 1 000 ft verticalement des nuages."),
@@ -226,7 +226,7 @@ ${quiz(
 <ul><li><strong>Feux de navigation</strong> : rouge à gauche et vert à droite, chacun sur 110° vers l'avant ; blanc arrière sur 140° (70° de chaque côté). Total : 110 + 110 + 140 = 360°.</li>
 <li><strong>Feux anticollision</strong> : obligatoires de nuit en vol ; de jour selon l'équipement. Au sol de nuit sur l'aire de mouvement : feux de navigation et feu signalant que les moteurs tournent.</li>
 <li>Le pilote peut éteindre ou réduire les feux à éclats s'ils gênent (éblouissement dans les nuages), mais pas les feux de navigation.</li>
-<li>Si l'on voit le feu <strong>rouge</strong> d'un autre aéronef en route convergente, celui-ci est sur la droite ou de face : il faut s'en écarter ; le vert signifie qu'il voit notre droite et doit céder.</li></ul>
+<li>Voir le feu <strong>rouge</strong> d'un autre aéronef, c'est voir son côté gauche : en route convergente, il vient de notre droite et nous devons céder. Voir son feu <strong>vert</strong>, c'est voir son côté droit : il vient de notre gauche, voit notre feu rouge et doit céder. Rouge et vert ensemble : face à face, chacun s'écarte à droite.</li></ul>
 <h2>Signaux lumineux de la tour</h2>
 <div class="tw"><table><thead><tr><th>Signal</th><th>Aéronef en vol</th><th>Aéronef au sol</th></tr></thead><tbody>
 <tr><td>Vert fixe</td><td>Autorisé à atterrir</td><td>Autorisé à décoller</td></tr>
@@ -401,8 +401,8 @@ ${quiz(
 <tr><td>Léger (L)</td><td>≤ 7 000 kg</td></tr></tbody></table></div>
 <div class="tw"><table><thead><tr><th>Précédent → suivant</th><th>Minimum radar</th></tr></thead><tbody>
 <tr><td>H → H</td><td>4 NM</td></tr><tr><td>H → M</td><td>5 NM</td></tr><tr><td>H → L</td><td>6 NM</td></tr><tr><td>M → L</td><td>5 NM</td></tr>
-<tr><td>J → H / M / L</td><td>6 / 7 / 8 NM</td></tr></tbody></table></div>
-<p>Départs (sans radar) : 2 min derrière un avion lourd pour un avion moyen ou léger partant de la même piste ; 3 min s'il part d'une intersection plus loin sur la piste. En Europe, le système <strong>RECAT-EU</strong> affine ces catégories (6 catégories de A à F).</p>
+<tr><td>J → H / M / L</td><td>5 / 7 / 8 NM</td></tr></tbody></table></div>
+<p>J → H valait 6 NM avant l'amendement de 2020 du Doc 4444. Départs (sans radar) : 2 min derrière un avion lourd pour un avion moyen ou léger partant de la même piste ; 3 min s'il part d'une intersection plus loin sur la piste. En Europe, le système <strong>RECAT-EU</strong> affine ces catégories (6 catégories de A à F).</p>
 <h2>Procédures du contrôle</h2>
 <ul><li><strong>Guidage radar</strong> : par des <strong>caps</strong> (l'ATC corrige du vent), pas des routes. Pendant le guidage d'un IFR, l'ATC assure le franchissement des obstacles. Fin : « reprenez votre navigation », avec la position.</li>
 <li>Interception du localizer : angle ≤ 30° pour des approches parallèles indépendantes ; ≤ 45° sinon (en pratique 30° recherché).</li>
@@ -491,7 +491,7 @@ ${a350(`<p>Envergure de 64,75 m : <strong>lettre de code E</strong> (juste sous 
 ${exam(`<ul><li>Lettre de code = envergure.</li><li>ACR ≤ PCR.</li><li>TODA = TORA + clearway ; ASDA = TORA + stopway.</li><li>Rampe de précision 900 m, simple 420 m.</li><li>Panneau obligatoire rouge ; bord de piste jaune sur les 600 derniers m ; axe rouge sur les 300 derniers m.</li><li>SSLIA : longueur et largeur ; 3 min.</li></ul>`)}
 ${quiz(
   q("Une piste a une TORA de 3 000 m, un prolongement d'arrêt de 200 m et un prolongement dégagé de 400 m. Quelles sont l'ASDA et la TODA ?", "ASDA = 3 200 m ; TODA = 3 400 m."),
-  q("Vous voyez 3 feux blancs et 1 rouge au PAPI. Que faire ?", "Vous êtes légèrement au-dessus du plan : réduire légèrement le taux de montée, augmenter un peu le taux de descente."),
+  q("Vous voyez 3 feux blancs et 1 rouge au PAPI. Que faire ?", "Vous êtes légèrement au-dessus du plan : augmenter légèrement le taux de descente pour revenir à 2 blancs et 2 rouges."),
   q("En roulant, les feux d'axe de piste deviennent rouges. Qu'est-ce que cela indique ?", "Il reste moins de 300 m de piste."),
 )}` },
     ] },

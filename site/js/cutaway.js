@@ -2331,6 +2331,7 @@ const CUT_LIGHT = {
       beam.rotation.z = Math.PI / 2;
       beam.position.x = 0.16;
       beam.userData.fx = true;
+      beam.userData.beam = true; // shortened on the exploded board (js/explode.js)
       g.add(beam);
       // light rays: from the LED to the reflector, then out parallel to the axis
       const rays = [];

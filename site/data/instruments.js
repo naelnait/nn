@@ -19,10 +19,11 @@ export default {
 <li><strong>Bilame</strong> : deux métaux de dilatations différentes ; simple, limité aux températures modérées (thermomètre d'air extérieur des avions légers).</li></ul>
 <h2>Température de l'air : SAT et TAT</h2>
 <ul><li><strong>SAT</strong> (statique) : température de l'air non perturbé ; elle ne peut pas être mesurée directement en vol rapide.</li>
-<li><strong>TAT</strong> (totale) : air arrêté par la sonde, réchauffé par compression adiabatique (échauffement cinétique). La sonde mesure la <strong>RAT</strong> (ram air temperature), qui vaut TAT × coefficient de récupération <em>kr</em> (proche de 1).</li></ul>
-${f(`TAT = SAT × (1 + 0,2 · kr · M²)   (températures en kelvins)`)}
+<li><strong>TAT</strong> (totale) : air arrêté par la sonde, réchauffé par compression adiabatique (échauffement cinétique). La sonde mesure la <strong>RAT</strong> (ram air temperature), légèrement inférieure car l'échauffement n'est pas récupéré en totalité : le coefficient de récupération <em>kr</em> (proche de 1 sur les sondes modernes) s'applique à l'échauffement, pas à la température.</li></ul>
+${f(`TAT = SAT × (1 + 0,2 · M²)      RAT = SAT × (1 + 0,2 · kr · M²)      (en kelvins)`)}
+<p>Avec kr = 1, RAT = TAT : c'est l'hypothèse habituelle des exercices.</p>
 <p>Exemple : SAT = −56,5 °C (216,65 K), M 0,85, kr = 1 → TAT = 216,65 × 1,1445 ≈ 248 K, soit −25 °C. Au sol à l'arrêt, TAT = SAT. La sonde TAT est chauffée (le chauffage est conçu pour ne pas fausser la mesure) et ventilée au sol par effet d'éjection sur certaines sondes.</p>
-${exam(`<ul><li>Bourdon : hautes pressions ; capsule anéroïde : pression absolue (altimètre).</li><li>Thermocouple : pas d'alimentation, EGT ; résistance : alimentation, pont de Wheatstone.</li><li>TAT > SAT en vol ; formule 1 + 0,2 kr M² en kelvins.</li></ul>`)}
+${exam(`<ul><li>Bourdon : hautes pressions ; capsule anéroïde : pression absolue (altimètre).</li><li>Thermocouple : pas d'alimentation, EGT ; résistance : alimentation, pont de Wheatstone.</li><li>TAT > SAT en vol ; facteur 1 + 0,2 M² en kelvins (0,2 kr M² pour la température mesurée).</li></ul>`)}
 ${quiz(
   q("Pourquoi l'EGT est-elle mesurée par thermocouples plutôt que par thermomètre à résistance ?", "Le thermocouple supporte les très hautes températures et produit sa propre tension, sans alimentation."),
   q("À M 0,80 et SAT = 223 K, kr = 1 : quelle TAT ?", "223 × (1 + 0,2 × 0,64) = 223 × 1,128 ≈ 251,5 K (≈ −21,5 °C)."),
@@ -48,7 +49,7 @@ ${quiz(
 <li><strong>Débitmètre massique</strong> : mesure la masse de carburant par unité de temps ; le carburant consommé est obtenu par <strong>intégration</strong> dans le temps.</li></ul>
 <h2>Codes couleur</h2>
 <p>Vert : fonctionnement normal. Jaune / ambre : plage de précaution ou exceptionnelle. Rouge : limite (trait rouge) ou dépassement. Sur les instruments électroniques, l'indication change de couleur au dépassement, et un dépassement peut rester mémorisé.</p>
-${a350(`<p>Moteurs Trent XWB pilotés par FADEC ; paramètre de poussée affiché : N1 (pourcentage de poussée en mode THR). Quantité carburant calculée par le système de gestion carburant à partir de sondes et de densimètres dans chaque réservoir.</p>`)}
+${a350(`<p>Moteurs Trent XWB pilotés par FADEC ; paramètre de poussée principal affiché : <strong>THR %</strong>, la poussée en pourcentage de la poussée maximale disponible dans les conditions du jour, avec N1 et TGT. Le calculateur moteur (EEC) régule sur le N1 ; en mode dégradé, le N1 redevient la référence. Quantité carburant calculée par le système de gestion carburant à partir de sondes et de densimètres dans chaque réservoir.</p>`)}
 ${exam(`<ul><li>Tachymètre électrique : fréquence → indépendant de la tension.</li><li>EPR = P sortie turbine / P entrée compresseur.</li><li>Jaugeage capacitif → masse ; flotteur → volume.</li><li>Carburant consommé = intégration du débit.</li></ul>`)}
 ${quiz(
   q("Pourquoi le jaugeage capacitif peut-il donner une masse sans mesurer la densité séparément ?", "La constante diélectrique du carburant varie dans le même sens que sa masse volumique ; la capacité mesurée reflète donc la masse (une compensation affine le résultat)."),

@@ -110,19 +110,21 @@ ${quiz(
   q("À 600 ft, la RVR passe sous les minimums. L'approche doit-elle être interrompue ?", "Non : on est déjà sous 1000 ft ; on poursuit jusqu'à la DA et l'on atterrit seulement si les références visuelles requises sont acquises."),
 )}` },
       { id: "lvo", title: "Opérations par faible visibilité", components: ["ils-ant", "radalt", "mmr"], layers: ["sondes", "feux"], view: "front",
-        keywords: "LVP CAT II CAT III RVR DH hauteur d'alerte fail passive fail operational zones critiques sensibles",
+        keywords: "LVTO 550 m 400 m LVP CAT II CAT III RVR DH hauteur d'alerte fail passive fail operational zones critiques sensibles",
         html: `<ul><li>Approbation de l'exploitant (SPA.LVO), de l'avion (certification) et de l'équipage (formation et contrôles spécifiques).</li>
 <li>Procédures <strong>LVP</strong> actives à l'aérodrome : protection des zones critiques et sensibles de l'ILS, contrôle des mouvements au sol, balisage et alimentation secourue.</li>
 <li><strong>CAT II</strong> : DH 100–200 ft, RVR ≥ 300 m ; <strong>CAT IIIA</strong> : DH &lt; 100 ft, RVR ≥ 175–200 m ; <strong>CAT IIIB</strong> : DH &lt; 50 ft ou sans DH, RVR ≥ 75 m (50 m selon l'approbation).</li>
+<li>Règle actuelle (depuis octobre 2022) : <strong>CAT III est une catégorie unique</strong> (DH &lt; 100 ft ou sans DH, RVR &lt; 300 m ou sans limite) ; IIIA, IIIB et IIIC sont d'anciennes étiquettes, encore présentes dans les manuels et les questions.</li>
+<li><strong>Décollage par faible visibilité (LVTO)</strong> : RVR &lt; <strong>550 m</strong>. L'approbation SPA.LVO n'est exigée qu'en dessous de <strong>400 m</strong>.</li>
 <li>Système <strong>fail-passive</strong> : une panne désengage sans écart de trajectoire, l'équipage reprend à vue ou remet les gaz (CAT IIIA avec DH).</li>
-<li>Système <strong>fail-operational</strong> : après une panne, l'atterrissage automatique se poursuit (CAT IIIB, éventuellement sans DH). La <strong>hauteur d'alerte</strong> (souvent 100 ft) : au-dessus, une panne d'un système redondant impose la remise des gaz ; en dessous, l'approche se poursuit sauf alarme d'atterrissage automatique.</li>
+<li>Système <strong>fail-operational</strong> : après une panne, l'atterrissage automatique se poursuit (CAT IIIB, éventuellement sans DH). La <strong>hauteur d'alerte</strong> (100 à 200 ft selon l'avion) : au-dessus, une panne d'un système redondant impose la remise des gaz ; en dessous, l'approche se poursuit sauf alarme d'atterrissage automatique.</li>
 <li>Références visuelles requises à la DH : un segment de balisage d'approche, de seuil ou de zone de toucher, selon la catégorie.</li></ul>
 ${a350(`<p>L'A350 est certifié pour l'atterrissage automatique CAT IIIB fail-operational ; l'écran de capacité d'atterrissage indique la catégorie disponible selon l'état des systèmes.</p>`)}
 ${quiz(
   q("En CAT IIIB sans DH, un calculateur tombe en panne à 60 ft. Que se passe-t-il ?", "Sous la hauteur d'alerte, l'approche se poursuit : le système fail-operational assure l'atterrissage automatique avec la redondance restante."),
 )}` },
       { id: "planification", title: "Aérodromes de dégagement et minimums de planification", components: ["fms"], view: "top",
-        keywords: "dégagement au décollage 1 h 2 h dégagement à destination deux dégagements minimums de planification +200 ft +1000 m aérodrome isolé",
+        keywords: "dégagement au décollage 1 h 2 h dégagement à destination deux dégagements minimums de planification +200 ft +800 m +400 ft +1500 m +1000 m type A type B aérodrome isolé CAT.OP.MPA.182",
         html: `<h2>Dégagement au décollage</h2>
 <p>Requis si les conditions au départ ne permettent pas de revenir s'y poser. Distance : <strong>1 h</strong> de vol à la vitesse de croisière moteur en panne (air calme) pour un biréacteur ; <strong>2 h</strong> tous moteurs en fonctionnement pour un avion de 3 moteurs ou plus ; pour un biréacteur ETOPS, le temps de diversion approuvé, plafonné à 2 h. Météo prévue : au moins égale aux minimums d'atterrissage, de 1 h avant à 1 h après l'heure prévue.</p>
 <h2>Dégagement à destination</h2>
@@ -130,16 +132,21 @@ ${quiz(
 <li><strong>Deux</strong> dégagements si, à l'heure prévue ±1 h, la météo de destination est inférieure aux minimums de planification ou si aucune information météo n'est disponible.</li>
 <li><strong>Aérodrome isolé</strong> (pas de dégagement) : carburant supplémentaire (2 h de vol au régime de croisière normal au-dessus de la destination, réserve finale incluse, pour les turboréacteurs) et point de non-retour.</li></ul>
 <h2>Minimums de planification (dégagement à destination)</h2>
+<p><strong>Règle actuelle</strong>, politique carburant de base (AMC6 CAT.OP.MPA.182, applicable depuis le 30 octobre 2022). Elle vaut pour le dégagement à destination, l'aérodrome en route de carburant (ERA) et l'aérodrome isolé :</p>
+<div class="tw"><table><thead><tr><th>Approche disponible</th><th>Plafond</th><th>RVR / visibilité</th></tr></thead><tbody>
+<tr><td>Type B (DH &lt; 250 ft : ILS CAT I, LPV 200…)</td><td>DA/H + <strong>200 ft</strong></td><td>+ <strong>800 m</strong></td></tr>
+<tr><td>Type A (DH ou MDH ≥ 250 ft : VOR, LNAV…)</td><td>DA/H ou MDA/H + <strong>400 ft</strong></td><td>+ <strong>1500 m</strong></td></tr></tbody></table></div>
+<p>Des variantes approuvées réduisent ces marges. <strong>Ancienne règle</strong>, encore posée dans beaucoup de questions :</p>
 <div class="tw"><table><thead><tr><th>Approche disponible</th><th>Météo exigée</th></tr></thead><tbody>
 <tr><td>CAT II/III</td><td>Minimums CAT I</td></tr>
 <tr><td>CAT I</td><td>Minimums d'approche classique</td></tr>
 <tr><td>Approche classique</td><td>Minimums + <strong>200 ft</strong> de plafond et + <strong>1000 m</strong> de visibilité</td></tr>
 <tr><td>Approche indirecte</td><td>Minimums d'approche indirecte</td></tr></tbody></table></div>
 <p>La MDH est rapportée au seuil de piste si celui-ci est à plus de 2 m (7 ft) sous l'altitude de l'aérodrome.</p>
-${exam(`<ul><li>Dégagement au décollage : biréacteur 1 h OEI ; tri/quadri 2 h AEO.</li><li>Deux dégagements si destination sous minimums de planification ±1 h.</li><li>Approche classique : +200 ft, +1000 m.</li></ul>`)}
+${exam(`<ul><li>Dégagement au décollage : biréacteur 1 h OEI ; tri/quadri 2 h AEO.</li><li>Deux dégagements si destination sous minimums de planification ±1 h.</li><li>Minimums de planification : type B +200 ft/+800 m, type A +400 ft/+1500 m. Ancienne règle : approche classique +200 ft/+1000 m. Lire l'énoncé pour savoir laquelle est demandée.</li></ul>`)}
 ${quiz(
   q("Biréacteur au départ par brouillard (RVR 150 m), aucun moyen pour revenir. Que faut-il ?", "Un dégagement au décollage à moins d'une heure de vol moteur en panne, avec une météo au moins égale aux minimums d'atterrissage entre −1 h et +1 h de l'heure prévue."),
-  q("Le seul dégagement possède une approche VOR (MDH 400 ft, 1500 m). Météo minimale de planification ?", "Plafond 600 ft et visibilité 2500 m."),
+  q("Le seul dégagement possède une approche VOR (MDH 400 ft, 1500 m). Météo minimale de planification ?", "Règle actuelle (type A : +400 ft, +1500 m) : plafond 800 ft et visibilité 3000 m. Ancienne règle (+200 ft, +1000 m) : 600 ft et 2500 m."),
 )}` },
     ] },
     { id: "longs-courriers", title: "Vols long-courriers", topics: [
@@ -160,28 +167,30 @@ ${quiz(
   q("Pourquoi le seuil ETOPS est-il exprimé en temps moteur en panne et non en distance ?", "Le temps reflète l'exposition au risque d'une seconde panne ; la distance correspondante dépend de la vitesse de croisière OEI approuvée."),
 )}` },
       { id: "nat", title: "Atlantique Nord, RVSM et vols polaires", components: ["hf", "satcom", "fms", "compass"], layers: ["sondes"], view: "top",
-        keywords: "NAT HLA MNPS FL285 FL420 OTS tracks clairance océanique 40 min SLOP contingence déviation météo 300 ft RVSM 1000 ft PBCS CPDLC ADS-C 123,45 polaire nord vrai",
+        keywords: "NAT HLA MNPS FL285 FL420 OTS tracks clairance océanique OCR RCL 40 min SLOP SAND contingence déviation météo 300 ft RVSM 1000 ft PBCS CPDLC ADS-C 123,45 polaire nord vrai",
         html: `<h2>Espace NAT HLA</h2>
 <ul><li>Atlantique Nord, entre <strong>FL285 et FL420</strong> : approbation spécifique (anciennement MNPS) ; deux systèmes de navigation à longue portée, RNP 10 ou RNP 4 selon les routes. Sous FL285, pas d'exigence HLA.</li>
 <li><strong>Système de routes organisées (OTS)</strong> publié deux fois par jour selon les vents : vers l'ouest de jour (≈ 11:30–19:00 UTC au 30°W), vers l'est de nuit (≈ 01:00–08:00 UTC au 30°W).</li>
 <li><strong>Clairance océanique</strong> demandée au moins 40 min avant l'entrée (par liaison de données de préférence) ; route, niveau et nombre de Mach à respecter (Mach constant pour l'espacement longitudinal). Un écart d'heure estimée de plus de 3 min est signalé.</li>
+<li><strong>Depuis décembre 2024</strong>, la clairance océanique n'existe plus dans la plupart des centres (« Oceanic Clearance Removal ») : l'équipage envoie toujours un message <strong>RCL</strong> avant l'entrée (par exemple 90 à 60 min avant pour Gander), puis suit la route et le niveau autorisés par le contrôle. <strong>Shanwick</strong> délivre toujours une clairance après le RCL (envoyé 90 à 30 min avant) selon l'édition 2026 du NAT Doc 007 ; vérifier l'édition en vigueur et les NOTAM. À l'examen, la règle des 40 min reste la référence.</li>
 <li>Communications : HF (avec SELCAL vérifié avant l'entrée), CPDLC et ADS-C ; certaines routes exigent les performances de communication et de surveillance (PBCS). Fréquence air-air 123,45 MHz, veille 121,5 MHz.</li>
 <li><strong>SLOP</strong> (décalage latéral stratégique) : sur l'axe, ou 1 ou 2 NM <strong>à droite</strong>, jamais à gauche, pour réduire le risque de collision lié à la grande précision de navigation.</li>
 <li>Transpondeur : code 2000 après l'entrée dans l'espace océanique, sauf instruction contraire.</li></ul>
 <h2>Procédures de contingence (sans clairance)</h2>
-<ul><li>Quitter la route en virant d'au moins 30° pour établir un décalage de 5 NM, informer (121,5 / 123,45 MHz, feux), puis changer de niveau de 500 ft une fois décalé.</li>
+<ul><li>Quitter la route en virant d'au moins 30° pour établir un décalage de 5 NM, informer (121,5 / 123,45 MHz, feux), puis s'écarter verticalement de <strong>500 ft</strong> une fois décalé (1000 ft au-dessus du FL410), ou descendre sous le FL290.</li>
 <li><strong>Déviation pour orage</strong> sans clairance de plus de 5 NM : selon la direction de la route et le côté de la déviation, monter ou descendre de <strong>300 ft</strong> :</li></ul>
 <div class="tw"><table><thead><tr><th>Route</th><th>Déviation au nord</th><th>Déviation au sud</th></tr></thead><tbody>
 <tr><td>Vers l'est (000–179° magn.)</td><td>Descendre 300 ft</td><td>Monter 300 ft</td></tr>
-<tr><td>Vers l'ouest (180–359° magn.)</td><td>Monter 300 ft</td><td>Descendre 300 ft</td></tr></tbody></table></div>
+<tr><td>Vers l'ouest (180–359° magn.)</td><td>Descendre 300 ft</td><td>Monter 300 ft</td></tr></tbody></table></div>
+<p>Le sens ne dépend donc que du côté, pas de la direction du vol. Mnémonique <strong>SAND</strong> : <em>South Ascend, North Descend</em>. Le changement de niveau se fait dès 5 NM d'écart ; on revient au niveau initial en repassant à moins de 5 NM de la route.</p>
 <h2>RVSM</h2>
 <p>Espacement vertical de <strong>1000 ft</strong> entre FL290 et FL410. Exigences : deux systèmes indépendants de mesure d'altitude, un système de maintien automatique d'altitude, une alerte d'écart d'altitude (±200 ft environ), un transpondeur avec report d'altitude. Écart maximal entre altimètres principaux vérifié avant l'entrée. Toute panne est signalée à l'ATC (« UNABLE RVSM »).</p>
 <h2>Vols polaires</h2>
 <ul><li>Près du pôle magnétique, le compas est inutilisable : navigation en <strong>vrai</strong> ou en grille ; dans le nord canadien, les VOR et les routes sont orientés au nord vrai.</li>
 <li>Points d'attention : température du carburant (risque de gel), rayonnement cosmique et éruptions solaires, communications HF dégradées, dégagements rares et froids, vêtements polaires.</li></ul>
-${exam(`<ul><li>NAT HLA : FL285–FL420 ; clairance ≥ 40 min avant l'entrée.</li><li>SLOP : axe, 1 ou 2 NM à droite.</li><li>Déviation météo &gt; 5 NM : 300 ft (tableau).</li><li>RVSM FL290–410 : 2 altimètres, pilote automatique, alerte, transpondeur.</li></ul>`)}
+${exam(`<ul><li>NAT HLA : FL285–FL420 ; clairance ≥ 40 min avant l'entrée.</li><li>SLOP : axe, 1 ou 2 NM à droite.</li><li>Déviation météo &gt; 5 NM : 300 ft, nord = descendre, sud = monter (SAND).</li><li>RVSM FL290–410 : 2 altimètres, pilote automatique, alerte, transpondeur.</li></ul>`)}
 ${quiz(
-  q("Route vers l'ouest, déviation de 15 NM au sud d'un orage sans clairance. Niveau ?", "Descendre de 300 ft par rapport au niveau assigné."),
+  q("Route vers l'ouest, déviation de 15 NM au sud d'un orage sans clairance. Niveau ?", "Monter de 300 ft : au sud de la route, on monte, quel que soit le sens du vol (SAND)."),
   q("Pourquoi le SLOP impose-t-il un décalage à droite uniquement ?", "Pour que deux avions en sens opposés sur la même route s'écartent l'un de l'autre, et que des avions de même sens se répartissent sur trois positions."),
 )}` },
     ] },
@@ -260,9 +269,14 @@ ${quiz(
 <h2>Catégories OACI et séparations</h2>
 <p>L : ≤ 7000 kg ; M : 7000–136 000 kg ; H : ≥ 136 000 kg ; J : A380.</p>
 <div class="tw"><table><thead><tr><th>Devant / derrière</th><th>Distance radar en approche</th></tr></thead><tbody>
-<tr><td>J / H</td><td>6 NM</td></tr><tr><td>J / M</td><td>7 NM</td></tr><tr><td>J / L</td><td>8 NM</td></tr>
+<tr><td>J / H</td><td>5 NM</td></tr><tr><td>J / M</td><td>7 NM</td></tr><tr><td>J / L</td><td>8 NM</td></tr>
 <tr><td>H / H</td><td>4 NM</td></tr><tr><td>H / M</td><td>5 NM</td></tr><tr><td>H / L</td><td>6 NM</td></tr><tr><td>M / L</td><td>5 NM</td></tr></tbody></table></div>
-<p>Séparations en temps (sans radar, ou au départ) : <strong>2 min</strong> pour L ou M derrière H au départ de la même piste ; <strong>3 min</strong> pour un départ depuis une intersection ou en sens opposé, et pour L derrière M dans certains cas ; 2 à 4 min derrière un J selon la catégorie et le point de départ. En Europe, la recatégorisation RECAT-EU affine ces catégories.</p>
+<p>J / H valait 6 NM avant l'amendement de 2020 du Doc 4444.</p>
+<div class="tw"><table><thead><tr><th>Séparation en temps (sans radar)</th><th>Arrivée</th><th>Départ, même point</th><th>Départ d'une intersection</th></tr></thead><tbody>
+<tr><td>M derrière H</td><td>2 min</td><td>2 min</td><td>3 min</td></tr>
+<tr><td>L derrière H</td><td>3 min</td><td>2 min</td><td>3 min</td></tr>
+<tr><td>L derrière M</td><td>3 min</td><td>2 min</td><td>3 min</td></tr></tbody></table></div>
+<p>Derrière un J, ajouter en général une minute pour M et L. En Europe, la recatégorisation RECAT-EU affine ces catégories.</p>
 ${a350(`<p>L'A350 est classé H (« lourd ») ; il annonce « HEAVY » au premier contact.</p>`)}
 ${exam(`<ul><li>Sillage maximal : lourd, lent, lisse.</li><li>H/M 5 NM, H/L 6 NM, M/L 5 NM ; départ 2 min (3 min intersection).</li><li>Cisaillement : poussée max, assiette, configuration inchangée.</li></ul>`)}
 ${quiz(

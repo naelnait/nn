@@ -77,8 +77,10 @@ ${quiz(
 <li>Train sorti, volets, aérofreins : forte augmentation. Les carénages de rails de volets et de train réduisent la traînée.</li></ul>
 <p>Les autres formes de traînée ont leur propre fiche : <a href="#/pof/trainee/induite">traînée induite</a> (liée à la portance) et <a href="#/pof/trainee/onde">traînée d'onde</a> (compressibilité, au-delà du Mach critique). Chaque fiche montre l'écoulement en 3D sur l'avion et dans une animation.</p>
 ${exam(`<p>Traînée parasite ∝ V² ; traînée induite ∝ 1/V². À vitesse double : parasite ×4, induite ÷4.</p>`)}
+<h2>Exemple chiffré</h2><p>À la vitesse de finesse maximale, traînée parasite et traînée induite sont <strong>égales</strong> : 50 + 50. On accélère de 20 % :</p><ul><li>parasite : 50 × 1,2² = <strong>72</strong> ;</li><li>induite : 50 / 1,2² = <strong>34,7</strong> ;</li><li>total : 106,7, soit seulement <strong>+7 %</strong> de traînée pour +20 % de vitesse. C'est pourquoi on croise plus vite que la finesse max.</li></ul><h2>Où se cache la traînée d'un avion de ligne ?</h2><div class="tw"><table><thead><tr><th>Origine</th><th>Part en croisière (ordre de grandeur)</th><th>Levier</th></tr></thead><tbody><tr><td>Frottement</td><td>≈ la moitié</td><td>Surface mouillée réduite, surface lisse, écoulement laminaire</td></tr><tr><td>Induite</td><td>≈ plus d'un tiers</td><td>Allongement, extrémités de voilure</td></tr><tr><td>Forme, interférence, onde, divers</td><td>Le reste</td><td>Carénages, flèche, profils supercritiques</td></tr></tbody></table></div><p>Effet de la forme : à surface frontale égale, une plaque perpendiculaire au vent a un CD voisin de 1,1 à 1,3, un cylindre ≈ 1, un corps bien profilé moins de 0,1. Le sillage compte bien plus que la surface frontale.</p>
 ${quiz(
   q("Quelles sont les trois composantes de la traînée parasite ?", "Frottement, forme (pression) et interférence."),
+  q("À Vmd la traînée vaut 100. Que vaut-elle à 1,5 Vmd ?", "Parasite 50 × 2,25 = 112,5 ; induite 50 / 2,25 = 22,2 ; total ≈ 135."),
 )}` },
       { id: "frottement", title: "Traînée de frottement", parts: ["fuselage", "wing-*"], overlays: ["flow-friction"], view: "skin",
         keywords: "frottement couche limite laminaire turbulente transition viscosité adhérence nombre de Reynolds surface mouillée rugosité profil laminaire givre insectes cisaillement",
@@ -217,7 +219,7 @@ ${quiz(
       { id: "hypersustentation", title: "Becs, volets et aérofreins", parts: ["slat-*", "droop-nose-*", "flap-*"], view: "wingRear", anim: { slats: 1, flaps: 1 }, controls: ["flaps"],
         keywords: "CLmax incidence de décrochage moment piqueur courbe CL alpha volet de courbure à fente Fowler Krueger bec dissymétrie déporteurs aérofreins",
         html: `<div class="tw"><table><thead><tr><th></th><th>Volets (bord de fuite)</th><th>Becs (bord d'attaque)</th></tr></thead><tbody>
-<tr><td>CL max</td><td>↑</td><td>↑ (plus que les volets à braquage égal d'effet)</td></tr>
+<tr><td>CL max</td><td>↑</td><td>↑</td></tr>
 <tr><td>Incidence de décrochage</td><td>↓</td><td>↑</td></tr>
 <tr><td>CL à incidence donnée</td><td>↑ (courbe décalée vers le haut)</td><td>≈ inchangé (courbe prolongée)</td></tr>
 <tr><td>Traînée</td><td>↑ (forte aux grands braquages)</td><td>↑</td></tr>
@@ -448,9 +450,11 @@ ${quiz(
 <li>Virage <strong>coordonné</strong> : bille centrée. Dérapé : bille vers l'extérieur ; glissé : bille vers l'intérieur.</li>
 <li>Le rayon et le taux ne dépendent que de la vitesse vraie et de l'inclinaison, pas de la masse.</li></ul>
 ${exam(`<ul><li>n = 1/cos φ ; Vs√n.</li><li>R = V²/(g tan φ).</li><li>Taux 1 : 3°/s, inclinaison ≈ TAS/10 + 7.</li></ul>`)}
+<h2>Valeurs à connaître</h2><div class="tw"><table><thead><tr><th>Inclinaison</th><th>n</th><th>Vs × √n</th><th>Traînée induite × n²</th></tr></thead><tbody><tr><td>15°</td><td>1,04</td><td>+2 %</td><td>+7 %</td></tr><tr><td>30°</td><td>1,15</td><td>+7 %</td><td>+33 %</td></tr><tr><td>45°</td><td>1,41</td><td>+19 %</td><td>× 2</td></tr><tr><td>60°</td><td>2</td><td>+41 %</td><td>× 4</td></tr></tbody></table></div><ul><li>Pourquoi les avions de ligne ne virent pas au taux 1 : à 480 kt de TAS il faudrait ≈ 480/10 + 7 = <strong>55°</strong> d'inclinaison (n = 1,74). Les automatismes se limitent à 25–30°, donc à un taux plus faible et un rayon bien plus grand.</li><li>Rayon à 25° : ≈ 1,2 NM à 200 kt, mais ≈ 7 NM à 480 kt. D'où les virages par anticipation (fly-by) du FMS.</li><li>En altitude, la marge entre Vs et le buffet haut est étroite : l'augmentation de n en virage peut déclencher le <strong>buffet</strong>. On limite l'inclinaison près du plafond.</li></ul><p>Virage <strong>stabilisé</strong> en palier : plus de portance → plus d'incidence → plus de traînée → il faut ajouter de la poussée pour garder la vitesse.</p>
 ${quiz(
   q("Virage à 60° d'inclinaison : facteur de charge et augmentation de Vs ?", "n = 2 ; Vs × 1,41 (+41 %)."),
   q("Rayon d'un virage à 25° d'inclinaison à 200 kt (103 m/s) ?", "R = 103² / (9,81 × 0,466) ≈ 2320 m ≈ 1,25 NM."),
+  q("Vs = 120 kt en ligne droite. Vs en palier à 45° d'inclinaison ?", "120 × √1,41 = 120 × 1,19 ≈ 143 kt."),
 )}` },
       { id: "montee-descente", title: "Montée, descente et plané", parts: ["engine-*"], overlays: ["forces"], view: "side",
         keywords: "pente excès de poussée taux de montée Vx Vy plané finesse vitesse de taux de chute minimal vent masse",

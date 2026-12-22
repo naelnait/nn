@@ -1,7 +1,7 @@
 // Application: subject → chapter → topic navigation, course panel, part ↔ topic links.
 import { t as T, LANG, setLang } from "./i18n.js";
 import { createViewer } from "./viewer.js";
-import { buildSystems, buildOverlays, LAYERS, COMP_OBJECTS, focusComponent } from "./systems.js";
+import { buildSystems, buildOverlays, LAYERS, COMP_OBJECTS, focusComponent, isolate } from "./systems.js";
 import { COMPONENTS, ATA } from "../data/components.js";
 import { kindLabel } from "./components3d.js";
 import { SUBJECTS } from "../data/index.js";
@@ -62,7 +62,7 @@ buildOverlays(viewer);
 buildDragFlows(viewer);
 const runway = createRunway(viewer, $("#hud"));
 const flight = createFlightDemo(viewer, $(".stage"));
-const explode = createExplode(viewer, { LAYERS, COMP_OBJECTS });
+const explode = createExplode(viewer, { LAYERS, COMP_OBJECTS, stage: $(".stage") });
 $("#loading").classList.add("done");
 
 const allParts = viewer.partIds();
@@ -143,6 +143,7 @@ const toggleExplode = (which) => {
     setGhost(true);
   }
   explode.start(w);
+  explode.legend(panel);
   syncExplodeBtn(true);
 };
 const setGhost = (on) => {
@@ -260,6 +261,8 @@ const reset = () => {
   viewer.setLoop(null);
   viewer.select([]);
   viewer.setClose(false);
+  isolate(null);
+  $(".stage").classList.remove("fold");
   focusComponent(null);
 };
 
@@ -336,6 +339,7 @@ const showTopic = (t) => {
   ${relatedHtml([...shared], t)}
   <div class="nextprev">${prev ? `<a href="${prev.href}"><small>${icon("chevLeft")}${T("Précédent", "Previous")}</small>${prev.title}</a>` : "<span></span>"}${next ? `<a class="n" href="${next.href}"><small>${T("Suivant", "Next")}${icon("chevRight")}</small>${next.title}</a>` : ""}</div>`;
   panel.parentElement.scrollTop = 0;
+  explode.legend(panel);
   markNav(t);
   document.title = `${t.title} · ${t.subject.name} · A350-900 ATPL 3D`;
   void i;
@@ -447,7 +451,12 @@ const showComponent = (id) => {
   const inspected = entry.instances.find((i) => i.group === unit);
   inspected?.detail(true); // frame the cut-away model itself
   viewer.setClose(true);
-  viewer.inspect(unit, onBoard ? { scale: 1.6, min: 3 } : { scale: 1.35, min: 0.9 });
+  $(".stage").classList.add("fold"); // system chips folded into their menu: they would cover the unit
+  layersEl.classList.remove("open");
+  isolate(unit);
+  const bar = toolbar.getBoundingClientRect();
+  const inset = Math.max(0, bar.bottom - $(".stage").getBoundingClientRect().top);
+  viewer.inspect(unit, { ...(onBoard ? { scale: 1.6, min: 3 } : { scale: 1.35, min: 0.9 }), inset });
   if (inspected) inspected.halo.visible = false; // the ring would hide the inside of the cut
 
   const siblings = COMPONENTS.filter((x) => x.ata === c.ata && x.id !== c.id);

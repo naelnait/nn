@@ -68,7 +68,7 @@ ${f("360° = 24 h   →   15° = 1 h   ;   1° = 4 min   ;   1′ = 4 s")}
 <li><strong>Sunrise / sunset</strong>: upper limb of the sun on the horizon. Tables give them in LMT; for a given date and latitude, the LMT is the same whatever the longitude. It must then be converted to UTC.</li>
 <li><strong>Civil twilight</strong>: until the centre of the sun is 6° below the horizon (nautical 12°, astronomical 18°). Its duration increases with latitude and is longest in summer. Aviation "night" is often defined from the end of evening civil twilight to the beginning of morning civil twilight.</li>
 <li>Beyond the polar circle (66.56°), midnight sun in summer and polar night in winter.</li></ul>
-${exam(`<ul><li>East longitude: local time ahead of UTC (UTC + longitude); West: behind (UTC − longitude).</li><li>Sunrise/sunset tables are in LMT: always convert the longitude into time.</li><li>Night flying, FTL rules and lighting: based on civil twilight.</li></ul>`)}
+${exam(`<ul><li>East longitude: local time ahead of UTC (UTC + longitude); West: behind (UTC − longitude).</li><li>Sunrise/sunset tables are in LMT: always convert the longitude into time.</li><li>Aeronautical night (night flying, lights): based on civil twilight. Flight time limitation (FTL) rules use local time instead.</li></ul>`)}
 ${quiz(
   q("Sunset 1842 LMT at 52° N 004° E. Time in UTC?", "004° E = 16 min; UTC = LMT − 16 min = 1826 UTC."),
   q("You cross the date line flying eastbound. What happens to the local date?", "Subtract one day (westbound, add one). UTC itself does not change."),
@@ -135,7 +135,7 @@ ${quiz(
 <li>The angle between true north and grid north at a point is the <strong>convergence</strong> between the local meridian and the datum meridian: ch.long × n (n = 1 for polar stereographic, n = sine of the parallel of origin for Lambert).</li></ul>
 ${f("Northern hemisphere, Greenwich datum: grid track = true track + West longitude (− East longitude) × n")}
 <p>Example: point at 80° N 060° W, polar stereographic, true track 030° → grid track = 030 + 60 = <strong>090°</strong>.</p>
-<h2>Grivation</h2><p><strong>Grivation</strong> is the angle between grid north and magnetic north: it combines variation and convergence. Lines of equal grivation (isogrivs) are shown on polar charts. In the previous example, with a variation of 20° W, the magnetic track is 050° and the grid track 090°: grivation is 40° W.</p>
+<h2>Grivation</h2><p><strong>Grivation</strong> is the angle between grid north and magnetic north: it combines variation and convergence. Lines of equal grivation (isogrivs) are shown on polar charts. In the previous example, with a variation of 20° W, the magnetic track is 050° and the grid track 090°: grivation is <strong>40° E</strong>. Check: true north lies 60° east of grid north and magnetic north 20° west of true north, hence 40° east of grid north; 090 − 40 = 050°.</p>
 <h2>In flight</h2><ul><li>Inertial reference systems provide true and grid heading; the magnetic compass is no longer reliable where the horizontal component of the field is weak.</li>
 <li>The crew switches the heading reference to <strong>TRUE</strong> on entering the published polar area, then back to magnetic on leaving it.</li>
 <li>Points of attention: choice of alternates, fuel temperature (freezing risk), HF/SATCOM communications, cosmic radiation and solar activity.</li></ul>
@@ -167,9 +167,11 @@ ${f("Closing angle (°) = distance off × 60 / distance to go   ;   heading chan
 <p>Example: after 40 NM, the aircraft is 4 NM right of track; 80 NM remain. Track error = 4 × 60 / 40 = 6°. Closing angle = 4 × 60 / 80 = 3°. Turn <strong>9° left</strong> to reach the destination; turning only 6° would give a parallel track.</p>
 <p>To <strong>regain track</strong> halfway along the remaining distance: double the track error, then return to the single correction once back on track.</p>
 <h2>Revising the ETA</h2><p>New GS = distance flown / time; ETA = current time + distance to go / GS. In descent the rule also works for glide paths: 1° ≈ 100 ft/NM (106 ft exactly).</p>
+<h2>Three uses on the line</h2><ul><li><strong>VOR deviation</strong>: 1° at 60 NM = 1 NM. At 30 NM with 4° of deviation: 4 × 30 / 60 = 2 NM.</li><li><strong>Descent path</strong>: 3° at 10 NM ≈ 3 × 10 × 100 = 3000 ft above the threshold (3180 ft exactly).</li><li><strong>Drift</strong>: drift (°) ≈ crosswind × 60 / TAS. Crosswind 30 kt, TAS 450 kt: 4°.</li></ul><h2>Know the limit of the rule</h2><p>The approximation stays within 10 % up to about 20°. Beyond that use the tangent or sine: at 45° the rule would give 45/60 = 0.75 instead of 1.</p><p>Example of revising an estimate: 90 NM flown in 13 min → GS = 90 × 60 / 13 ≈ <strong>415 kt</strong>; 240 NM to go → 240 × 60 / 415 ≈ <strong>35 min</strong>. If the difference from the estimate passed exceeds 2 min in controlled airspace, inform ATC.</p>
 ${quiz(
   q("3 NM left of track after 30 NM; 90 NM to go. Correction?", "Track error = 6°, closing angle = 2°, turn 8° right."),
   q("How many feet per NM for a 3° path?", "≈ 3 × 106 ≈ 318 ft/NM (usual rule: 300 ft/NM)."),
+  q("Crosswind 25 kt, TAS 300 kt: drift?", "25 × 60 / 300 = 5°."),
 )}` },
       { id: "montee-descente", title: "Climb and descent profiles", parts: ["engine-*"], view: "side",
         keywords: "gradient percent ft/NM vertical speed top of descent 3° descent distance",
@@ -178,9 +180,11 @@ ${quiz(
 <p>Example: from FL350 to an altitude of 3000 ft on approach: 32,000 ft to lose → ≈ 107 NM, plus a margin to decelerate (≈ 10 NM). At GS 420 kt, a 3° path needs ≈ 2100 ft/min.</p>
 <p>Climb: at constant gradient, vertical speed increases with ground speed. With a required gradient of 3.3 % (standard departure procedure) and GS 180 kt: 3.3 × 180 ≈ 600 ft/min.</p>
 ${a350(`<p>The FMS computes the top of descent (T/D) and a managed vertical profile; the crew cross-checks it with these simple rules.</p>`)}
+<h2>Full descent example</h2><p>FL370, altitude to reach 4000 ft, 40 kt tailwind, mean TAS 400 kt:</p><ol><li>To lose: 33,000 ft → 33,000 / 300 = <strong>110 NM</strong>.</li><li>Deceleration: + 10 NM → <strong>120 NM</strong>.</li><li>Mean GS = 440 kt; vertical speed for 3° ≈ 5 × 440 = <strong>2200 ft/min</strong>.</li><li>Time: 33,000 / 2200 = <strong>15 min</strong>. Check: 110 NM at 440 kt = 15 min.</li></ol><p>In an idle descent it is the <em>air</em> gradient that is fixed, and the wind carries the aircraft throughout the descent: distance to add = wind × time = 40 kt × 15 min = <strong>10 NM</strong> (to subtract with a headwind).</p><p><strong>Trap</strong>: <em>air</em> gradient (aircraft performance) versus <em>ground</em> gradient (obstacles, procedures). Published gradients are ground gradients: with a tailwind in the climb the ground gradient falls although the air gradient has not changed.</p>
 ${quiz(
   q("5 % gradient at GS 200 kt: vertical speed?", "≈ 5 × 200 = 1000 ft/min."),
   q("Losing 9000 ft on a 3° path: what distance?", "≈ 30 NM."),
+  q("A SID requires 5 % up to 4000 ft. The aircraft climbs at 1500 ft/min, GS 280 kt. Is that enough?", "It takes 5 × 280 ≈ 1400 ft/min: yes, with little margin. With 40 kt more tailwind (GS 320) it would take 1600 ft/min: no."),
 )}` },
       { id: "calculs", title: "Navigation computations: TAS, Mach, time and fuel", components: ["adiru", "pitot", "tat", "fms"], layers: ["sondes"], view: "cockpit",
         keywords: "computer TAS CAS Mach speed of sound temperature time distance fuel fuel flow ETA computed wind",

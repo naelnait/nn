@@ -129,7 +129,7 @@ ${quiz(
 )}` },
       { id: "immatriculation", title: "Nationality and registration marks", parts: ["fuselage", "fin", "wing-l"], view: "below",
         keywords: "Annex 7 nationality mark registration mark dimensions 50 cm 30 cm left wing lower surface fireproof identification plate common mark single registration SOS PAN XXX TTT",
-        html: `<ul><li>Each aircraft carries a <strong>nationality mark</strong> (letters allocated by ICAO: F for France, D for Germany, N for the United States…) followed by a <strong>registration mark</strong> (letters and/or numbers) assigned by the State of Registry. If the nationality mark is a letter, a hyphen separates them (F-HTYA).</li>
+        html: `<ul><li>Each aircraft carries a <strong>nationality mark</strong> (letters allocated by ICAO: F for France, D for Germany, N for the United States…) followed by a <strong>registration mark</strong> (letters and/or numbers) assigned by the State of Registry. If the first character of the registration mark is a letter, it is preceded by a hyphen (F-HTYA); if it is a number, there is no hyphen (N12345).</li>
 <li>An aircraft can be validly registered in <strong>one State only</strong>; its registration can be transferred.</li>
 <li><strong>Common mark</strong>: allocated by ICAO to a common mark registering authority, for aircraft of an international operating agency registered on other than a national basis.</li>
 <li>Combinations that could be confused with distress or urgency signals (SOS, PAN, XXX, TTT) or with three-letter Q codes are prohibited.</li></ul>
@@ -164,7 +164,7 @@ ${quiz(
 <li><strong>Revalidation</strong>: administrative action <em>within</em> the validity period, which extends it. <strong>Renewal</strong>: after expiry.</li>
 <li><strong>Recent experience</strong>: to carry passengers as PIC or co-pilot, 3 take-offs, approaches and landings in the preceding 90 days on the type or in a qualified simulator.</li>
 <li><strong>Language proficiency</strong> (English or the language used): level 4 valid 4 years, level 5 valid 6 years, level 6 without limit.</li>
-<li>Age: in commercial air transport, no pilot duties beyond age 65; between 60 and 65, only in a multi-pilot crew with the other pilot under 60.</li></ul>
+<li>Age: in commercial air transport, no pilot duties beyond age 65; between 60 and 65, only in a multi-pilot crew (FCL.065). The former condition that the other pilot be under 60 was removed in 2015; it still appears in older question banks.</li></ul>
 <h2>Medical fitness (Part-MED)</h2>
 <ul><li><strong>Class 1</strong>: CPL, MPL, ATPL. Valid <strong>12 months</strong>, reduced to 6 months from age 40 in single-pilot commercial passenger operations, and from age 60.</li>
 <li><strong>Class 2</strong>: PPL. Valid 60 months until age 40, 24 months from 40 to 50, 12 months thereafter.</li>
@@ -210,11 +210,11 @@ ${quiz(
 <p>Between FL290 and FL410 (RVSM), separation is 1,000 ft: odd levels 290, 310…410 eastbound, even 300, 320…400 westbound. Above FL410, 2,000 ft. An IFR flight follows these levels even in uncontrolled airspace, unless instructed otherwise by ATC. Speed limit: <strong>250 kt IAS below FL100</strong>, except in classes A and B, and for IFR in class C.</p>
 <h2>Flight plan and reports</h2>
 <ul><li>A flight plan is required for any controlled flight, any IFR flight in advisory airspace, any cross-border flight, and when the authority requires it. Filed at least 60 min before departure (more for some traffic flows); a flight delayed by more than 30 min (controlled) or 60 min (uncontrolled) amends or cancels its flight plan.</li>
-<li>On a controlled flight, inform ATC if the <strong>average TAS varies by ± 5 %</strong> from the flight plan, or if the estimate for the next point, FIR boundary or destination changes by more than <strong>2 min</strong>.</li>
+<li>On a controlled flight, inform ATC if the speed at cruising level differs from the flight plan by <strong>± 10 kt TAS or ± Mach 0.02</strong> or more (SERA.8020; the former threshold was ± 5 % of TAS), or if the estimate for the next point, FIR boundary or destination changes by more than <strong>2 min</strong>.</li>
 <li>Position reports at compulsory points: identification, position, time, level, next position and time over, ensuing significant point.</li>
 <li>Closing the flight plan on arrival: identification, departure aerodrome, destination aerodrome (only for a diversion), arrival aerodrome, time of arrival.</li>
 <li>Change from IFR to VFR: the pilot states "cancelling my IFR flight"; ATC does not suggest it. A controlled VFR flight that can no longer remain in VMC requests special VFR (in a CTR) or changes to IFR.</li></ul>
-${exam(`<ul><li>Converging: give way to the aircraft on the right; head-on and overtaking: to the right.</li><li>VMC: 8 km at and above FL100, 5 km below; 1,500 m / 1,000 ft.</li><li>IFR: 1,000 ft / 2,000 ft within 8 km.</li><li>Track 000–179: odd; 180–359: even; VFR + 500.</li><li>TAS ± 5 %; estimate ± 2 min.</li></ul>`)}
+${exam(`<ul><li>Converging: give way to the aircraft on the right; head-on and overtaking: to the right.</li><li>VMC: 8 km at and above FL100, 5 km below; 1,500 m / 1,000 ft.</li><li>IFR: 1,000 ft / 2,000 ft within 8 km.</li><li>Track 000–179: odd; 180–359: even; VFR + 500.</li><li>Speed change: ± 10 kt TAS or M 0.02 (former rule: ± 5 %); estimate ± 2 min.</li></ul>`)}
 ${quiz(
   q("An IFR flight follows a magnetic track of 185°. Can it fly at FL370?", "No: from 180° to 359°, IFR levels are even (FL360 or FL380)."),
   q("What is the minimum VMC visibility at FL120 in class E?", "8 km, with 1,500 m horizontally and 1,000 ft vertically from cloud."),
@@ -226,7 +226,7 @@ ${quiz(
 <ul><li><strong>Navigation lights</strong>: red on the left and green on the right, each over 110° forwards; white tail light over 140° (70° each side). Total: 110 + 110 + 140 = 360°.</li>
 <li><strong>Anti-collision lights</strong>: mandatory at night in flight; by day depending on equipment. On the ground at night on the movement area: navigation lights and a light showing that the engines are running.</li>
 <li>The pilot may switch off or dim flashing lights if they are a hazard (glare in cloud), but not the navigation lights.</li>
-<li>If you see the <strong>red</strong> light of another aircraft on a converging course, it is on your right or head-on: keep clear; green means it sees your right side and must give way.</li></ul>
+<li>Seeing the <strong>red</strong> light of another aircraft means seeing its left side: on a converging course it comes from your right and you give way. Seeing its <strong>green</strong> light means seeing its right side: it comes from your left, sees your red light and must give way. Red and green together: head-on, both turn right.</li></ul>
 <h2>Light signals from the tower</h2>
 <div class="tw"><table><thead><tr><th>Signal</th><th>Aircraft in flight</th><th>Aircraft on the ground</th></tr></thead><tbody>
 <tr><td>Steady green</td><td>Cleared to land</td><td>Cleared for take-off</td></tr>
@@ -401,8 +401,8 @@ ${quiz(
 <tr><td>Light (L)</td><td>≤ 7,000 kg</td></tr></tbody></table></div>
 <div class="tw"><table><thead><tr><th>Leading → following</th><th>Radar minimum</th></tr></thead><tbody>
 <tr><td>H → H</td><td>4 NM</td></tr><tr><td>H → M</td><td>5 NM</td></tr><tr><td>H → L</td><td>6 NM</td></tr><tr><td>M → L</td><td>5 NM</td></tr>
-<tr><td>J → H / M / L</td><td>6 / 7 / 8 NM</td></tr></tbody></table></div>
-<p>Departures (non-radar): 2 min behind a heavy aircraft for a medium or light aircraft departing from the same runway; 3 min if it departs from an intersection further along the runway. In Europe, <strong>RECAT-EU</strong> refines these categories (6 categories, A to F).</p>
+<tr><td>J → H / M / L</td><td>5 / 7 / 8 NM</td></tr></tbody></table></div>
+<p>J → H was 6 NM before the 2020 amendment to Doc 4444. Departures (non-radar): 2 min behind a heavy aircraft for a medium or light aircraft departing from the same runway; 3 min if it departs from an intersection further along the runway. In Europe, <strong>RECAT-EU</strong> refines these categories (6 categories, A to F).</p>
 <h2>ATC procedures</h2>
 <ul><li><strong>Radar vectoring</strong>: by <strong>headings</strong> (ATC corrects for wind), not tracks. While vectoring an IFR flight, ATC provides obstacle clearance. End: "resume own navigation", with the position.</li>
 <li>Localizer interception: angle ≤ 30° for independent parallel approaches; ≤ 45° otherwise (30° preferred in practice).</li>
@@ -491,7 +491,7 @@ ${a350(`<p>Wingspan of 64.75 m: <strong>code letter E</strong> (just under the 6
 ${exam(`<ul><li>Code letter = wingspan.</li><li>ACR ≤ PCR.</li><li>TODA = TORA + clearway; ASDA = TORA + stopway.</li><li>Precision approach lighting 900 m, simple 420 m.</li><li>Mandatory sign red; runway edge yellow over the last 600 m; centreline red over the last 300 m.</li><li>RFF: length and width; 3 min.</li></ul>`)}
 ${quiz(
   q("A runway has a TORA of 3,000 m, a 200 m stopway and a 400 m clearway. What are the ASDA and TODA?", "ASDA = 3,200 m; TODA = 3,400 m."),
-  q("You see 3 white lights and 1 red on the PAPI. What should you do?", "You are slightly above the slope: slightly reduce the rate of climb, slightly increase the rate of descent."),
+  q("You see 3 white lights and 1 red on the PAPI. What should you do?", "You are slightly above the slope: slightly increase the rate of descent to return to 2 whites and 2 reds."),
   q("While rolling, the runway centreline lights turn red. What does it indicate?", "Less than 300 m of runway remains."),
 )}` },
     ] },
