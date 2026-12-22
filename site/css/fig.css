@@ -1,0 +1,71 @@
+/* Interactive figures (js/fig): classes used inside the SVG drawings and their controls */
+.fig{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--paper)}
+.fig-draw{flex:1 1 auto;min-height:0;position:relative}
+.fig-draw svg{position:absolute;inset:14px 16px 8px;width:calc(100% - 32px);height:calc(100% - 22px);display:block;overflow:visible;user-select:none;-webkit-user-select:none}
+.fig .x{font-family:var(--sans);fill:var(--ink)}
+.fig .x-b{font-weight:700}
+.fig .x-u{fill:var(--ink3)}
+.fig .x-w{fill:#fff}
+.fig .x-n{font-family:var(--mono)}
+.fig .x-c1{fill:var(--c1t)}.fig .x-c2{fill:var(--c2t)}.fig .x-c3{fill:var(--c3t)}.fig .x-c4{fill:var(--c4t)}
+.fig .x-h{paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round}
+.fig svg :is(line,path,rect,circle,ellipse){fill:none}
+.fig svg .s0{stroke:var(--ink)}.fig svg .s1{stroke:var(--c1)}.fig svg .s2{stroke:var(--c2)}.fig svg .s3{stroke:var(--c3)}.fig svg .s4{stroke:var(--c4)}
+.fig svg .sm{stroke:var(--ink3)}.fig svg .sg{stroke:var(--line)}.fig svg .sw{stroke:#fff}.fig svg .sp{stroke:var(--paper)}
+.fig svg .f0{fill:var(--ink)}.fig svg .f1{fill:var(--c1)}.fig svg .f2{fill:var(--c2)}.fig svg .f3{fill:var(--c3)}.fig svg .f4{fill:var(--c4)}
+.fig svg .fm{fill:var(--ink3)}.fig svg .fg{fill:var(--line)}.fig svg .fw{fill:#fff}.fig svg .fs{fill:var(--paper)}
+.fig svg .t0{fill:var(--raise)}
+.fig svg .t1{fill:color-mix(in srgb,var(--c1) 17%,var(--paper))}.fig svg .t2{fill:color-mix(in srgb,var(--c2) 17%,var(--paper))}
+.fig svg .t3{fill:color-mix(in srgb,var(--c3) 20%,var(--paper))}.fig svg .t4{fill:color-mix(in srgb,var(--c4) 18%,var(--paper))}
+.fig svg .d{stroke-dasharray:6 5}
+.fig svg .o5{opacity:.5}
+.fig svg .sky{fill:var(--fsky)}.fig svg .gnd{fill:var(--fgnd)}.fig svg .sea{fill:var(--fsea)}
+.fig svg .cloud{fill:var(--fcloud);stroke:var(--ink3)}
+.fig svg .skin{fill:var(--fskin);stroke:var(--ink);stroke-linejoin:round}
+.fig svg .pl *{vector-effect:non-scaling-stroke}
+.fig svg .asphalt{fill:#565c64}
+.fig svg .pipe{stroke-linecap:round;stroke-linejoin:round}
+.fig svg .flowing{stroke:var(--paper);stroke-dasharray:5 11;stroke-linecap:round;stroke-linejoin:round;animation:figflow .5s linear infinite}
+.fig svg .flowing.rev{animation-direction:reverse}
+.fig svg.an .flowing{animation:none}
+@keyframes figflow{to{stroke-dashoffset:-16}}
+.fig .hit{cursor:pointer}
+.fig .hit:hover{opacity:.8}
+.fig .hit:focus-visible{outline:2px solid var(--acc);outline-offset:2px;box-shadow:none}
+.fig-under{flex:none;border-top:1px solid var(--line);padding:10px 16px 12px;display:grid;gap:10px;max-height:46%;overflow:auto}
+.fig-under>:empty{display:none}
+.fig-ctl{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end}
+.fc{min-width:0;font-size:13px;color:var(--ink2)}
+.fc-r{flex:1 1 200px;max-width:320px;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline}
+.fc-r output{font-variant-numeric:tabular-nums;color:var(--ink);font-size:13px}
+.fc-r input{grid-column:1/-1}
+.fc .fl{display:block;margin-bottom:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:4px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;border-right:1px solid var(--line);background:none;padding:6px 11px;min-height:32px;font-size:13px;color:var(--ink2);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--raise);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.tog{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;min-height:32px;cursor:pointer;color:var(--ink2);font-size:13px;text-align:left}
+.tog i{flex:none;width:34px;height:20px;border-radius:10px;background:var(--line2);position:relative;transition:background-color .15s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--paper);transition:transform .15s}
+.tog[aria-checked="true"]{color:var(--ink)}
+.tog[aria-checked="true"] i{background:var(--acc)}
+.tog[aria-checked="true"] i::after{transform:translateX(14px)}
+.fig-items{display:flex;gap:8px;align-items:center;min-width:0}
+.fig-items .chips{display:flex;flex-wrap:wrap;gap:6px}
+.fig-items .chips button,.stp{border:1px solid var(--line2);background:var(--paper);border-radius:4px;padding:5px 10px;min-height:32px;font-size:13px;color:var(--ink2);cursor:pointer}
+.fig-items .chips button:hover,.stp:hover{border-color:var(--ink3);color:var(--ink)}
+.fig-items .chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.fig-items.steps .chips button{min-width:34px;font-family:var(--mono)}
+.stp{min-width:36px;font-size:16px;line-height:1}
+.fig-read dl{display:flex;flex-wrap:wrap;gap:0;margin:0;border:1px solid var(--line2);border-radius:4px;overflow:hidden}
+.fig-read dl>div{flex:1 1 104px;padding:5px 10px 6px;border-right:1px solid var(--line);box-shadow:0 1px 0 var(--line);min-width:0}
+.fig-read dl>div:last-child{border-right:0}
+.fig-read dt{font-size:11.5px;color:var(--ink3);line-height:1.3}
+.fig-read dd{margin:1px 0 0;font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.3}
+.fig-read dd.ok{color:var(--c4t)}.fig-read dd.no{color:var(--c1t)}.fig-read dd.wa{color:var(--c3t)}
+.fig-note{font-size:14px;line-height:1.5;color:var(--ink2);max-width:75ch}
+.fig-note b{color:var(--ink)}
+.fig-cap{margin:0;font-size:13px;line-height:1.5;color:var(--ink3);max-width:85ch}
+@media (max-width:760px){.fig-draw svg{inset:8px 8px 4px;width:calc(100% - 16px);height:calc(100% - 12px)}.fig-under{padding:8px 12px 10px;max-height:none}.fig-items .chips.many{flex-wrap:nowrap;overflow-x:auto}.fig-items .chips.many button{white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.fig svg .flowing{animation:none}}
