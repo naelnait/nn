@@ -661,6 +661,9 @@ document.addEventListener("click", (e) => {
   if (LANG === "en" && (!location.hash || location.hash === "#/")) document.title = "A350-900 · ATPL 3D";
 }
 
+import("./piston.js").then((m) => viewer.addModel("piston", { build: () => m.buildFlatFour(), bench: true, shadow: 0.8, min: 0.35, max: 8, near: 0.03, floor: -0.46 }));
+import("./bench.js").then((m) => { viewer.addModel("csu", { build: () => m.buildCSU(), bench: true, shadow: 1.1, min: 0.35, max: 9, near: 0.03, floor: -0.72 }); viewer.addModel("turboprop", { build: () => m.buildTurboprop(), bench: true, shadow: 2.4, min: 0.5, max: 16, near: 0.03, floor: -0.62 }); });
+import("./c172.js").then((m) => viewer.addModel("c172", { build: () => m.buildC172(), shadow: 9, min: 0.9, max: 60, near: 0.1 }));
 window.__app = { runway, viewer, topics, byPart, SUBJECTS, COMPONENTS };
 const lt = $("#layers-toggle");
 lt.addEventListener("click", () => {

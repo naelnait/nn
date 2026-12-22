@@ -1,51 +1,97 @@
-// Scène 3D : rendu, caméra, sélection des pièces, surbrillance, couches de systèmes, animations.
+// Scène 3D : rendu, décor, caméra, sélection des pièces, surbrillance, couches de systèmes, animations.
+// Two aircraft share the scene: the A350 (built at start) and the light aircraft (built on first use).
 import * as THREE from "three";
 import { OrbitControls } from "../vendor/addons/OrbitControls.js";
 import { buildA350, DIM } from "./a350.js";
 import { makeRenderer } from "./gl.js";
+import { apronMaps, canvas as makeCanvas, rng, texture } from "./tex.js";
 
-const HL = new THREE.Color(0x4cc2ff);
+const HL = new THREE.Color(0xe0408f); // chart magenta: the active item
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const HAZE = new THREE.Color(0xcfd8de);
+const STUDIO = new THREE.Color(0x12161b); // backdrop of the see-through mode
+
+const SKY_FRAG = `uniform vec3 sun; uniform vec3 zen; uniform vec3 mid; uniform vec3 hor; uniform vec3 low; uniform float clouds; varying vec3 vDir;
+  float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+    return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 6; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return s; }
+  void main(){
+    vec3 d = normalize(vDir);
+    float h = d.y;
+    vec3 c = mix(mix(hor, mid, smoothstep(0.0, 0.22, h)), zen, smoothstep(0.12, 0.95, h));
+    float s = max(dot(d, normalize(sun)), 0.0);
+    c += vec3(1.0, 0.93, 0.8) * (0.22 * pow(s, 8.0) + 0.5 * pow(s, 180.0));
+    if (h > 0.01 && clouds > 0.0) {
+      vec2 p = d.xz / (h + 0.09) * 0.95;
+      float w = fbm(p * 0.7 + 4.0);
+      float cu = smoothstep(0.53, 0.82, fbm(p * 1.4 + w * 1.7)) * smoothstep(0.02, 0.2, h);
+      float lit = fbm(p * 1.4 + w * 1.7 + sun.xz * 0.12);
+      vec3 cl = mix(vec3(0.72, 0.78, 0.86), vec3(1.0), clamp(1.25 - lit * 0.75, 0.0, 1.0));
+      float ci = 0.28 * smoothstep(0.45, 0.8, fbm(vec2(p.x * 0.5 + p.y * 0.3, p.y * 2.4) + 9.0)) * smoothstep(0.12, 0.5, h);
+      c = mix(c, vec3(0.97, 0.985, 1.0), ci * clouds);
+      c = mix(c, cl, cu * 0.85 * clouds);
+    }
+    c = mix(c, low, smoothstep(0.004, -0.03, h));
+    gl_FragColor = vec4(c, 1.0);
+  }`;
 
 export function createViewer(canvas, { onPick, onHover } = {}) {
   const renderer = makeRenderer({ canvas, antialias: true, alpha: false, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  const wide = Math.min(window.innerWidth, window.innerHeight) > 700;
 
   const scene = new THREE.Scene();
-  const HORIZON = new THREE.Color(0x3b4a5e);
-  scene.background = HORIZON.clone();
-  scene.fog = new THREE.Fog(HORIZON, 160, 520);
+  scene.fog = new THREE.Fog(HAZE.clone(), 190, 680);
 
-  // ciel : dôme en dégradé (zénith bleu nuit → horizon clair, lueur côté soleil)
-  const SUN_DIR = new THREE.Vector3(30, 60, 40).normalize();
-  const skyMat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    depthTest: false,
-    fog: false,
-    uniforms: { sun: { value: SUN_DIR }, zen: { value: new THREE.Color(0x0b1526) }, hor: { value: HORIZON }, glow: { value: new THREE.Color(0xc9a27a) } },
-    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 sun; uniform vec3 zen; uniform vec3 hor; uniform vec3 glow; varying vec3 vDir;
-      void main(){
-        float h = clamp(vDir.y, -0.2, 1.0);
-        vec3 c = mix(hor, zen, pow(clamp(h, 0.0, 1.0), 0.55));
-        float s = max(dot(normalize(vDir), normalize(sun)), 0.0);
-        c += glow * (0.35 * pow(s, 6.0) + 0.6 * pow(s, 64.0)) * (1.0 - 0.6 * clamp(h, 0.0, 1.0));
-        c = mix(c, hor * 0.9, smoothstep(0.02, -0.2, h));
-        gl_FragColor = vec4(c, 1.0);
-        #include <colorspace_fragment>
-      }`,
-  });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), skyMat); // suit la caméra (voir boucle)
-  sky.renderOrder = -10;
-  scene.add(sky);
+  // ciel de jour, calculé une fois dans une carte cubique (fond) et une seconde, avec le sol clair, pour les reflets
+  const SUN_DIR = new THREE.Vector3(34, 52, 40).normalize();
+  let day = HAZE.clone();
+  if (!renderer.noGL) {
+    const mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: false,
+      uniforms: {
+        sun: { value: SUN_DIR },
+        zen: { value: new THREE.Color(0x2f6cab) },
+        mid: { value: new THREE.Color(0x7fabd4) },
+        hor: { value: HAZE },
+        low: { value: HAZE },
+        clouds: { value: 1 },
+      },
+      vertexShader: `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: SKY_FRAG,
+    });
+    const bake = new THREE.Scene();
+    bake.add(new THREE.Mesh(new THREE.SphereGeometry(50, 64, 32), mat));
+    const shoot = (size) => {
+      const rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: false });
+      new THREE.CubeCamera(0.1, 100, rt).update(renderer, bake);
+      return rt;
+    };
+    day = shoot(wide ? 1024 : 512).texture;
+    mat.uniforms.low.value = new THREE.Color(0xa29f98);
+    mat.uniforms.zen.value = new THREE.Color(0x8fa5ba);
+    mat.uniforms.mid.value = new THREE.Color(0xbccad5);
+    mat.uniforms.hor.value = new THREE.Color(0xe2e4e2);
+    mat.uniforms.clouds.value = 0.6;
+    const src = shoot(128);
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromCubemap(src.texture).texture;
+    scene.environmentIntensity = 0.8;
+    src.dispose();
+    pm.dispose();
+    mat.dispose();
+  }
+  scene.background = day;
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.3, 900);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.3, 1400);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -53,127 +99,138 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   controls.maxDistance = 220;
   controls.maxPolarAngle = Math.PI * 0.94;
 
-  // éclairage d'environnement : le même ciel, plus deux « softbox », filtré en PMREM pour les reflets
-  {
-    const envScene = new THREE.Scene();
-    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat));
-    const box = (w, h, pos, intensity, color = 0xffffff) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
-      m.position.copy(pos);
-      m.lookAt(0, 0, 0);
-      envScene.add(m);
-    };
-    box(30, 12, SUN_DIR.clone().multiplyScalar(40), 6, 0xfff1dc);
-    box(60, 8, new THREE.Vector3(-30, 25, -25), 1.4, 0xbcd4ff);
-    box(80, 30, new THREE.Vector3(0, -38, 0), 0.25, 0x6b6f76); // sol réfléchi
-    if (!renderer.noGL) {
-      const pm = new THREE.PMREMGenerator(renderer);
-      scene.environment = pm.fromScene(envScene, 0.03).texture;
-      scene.environmentIntensity = 0.85;
-      pm.dispose();
-    }
-  }
-
-  // lumières
-  scene.add(new THREE.HemisphereLight(0xcfdcf0, 0x2a2d33, 0.45));
-  const sun = new THREE.DirectionalLight(0xfff4e6, 2.6);
+  // lumières : soleil avec ombres, remplissage du ciel et du sol
+  const hemi = new THREE.HemisphereLight(0xe4ebf2, 0x9a958c, 0.3);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffeedb, 3.4);
   sun.position.copy(SUN_DIR).multiplyScalar(80);
   sun.castShadow = true;
-  const bigShadow = Math.min(window.innerWidth, window.innerHeight) > 700;
-  sun.shadow.mapSize.set(bigShadow ? 4096 : 2048, bigShadow ? 4096 : 2048);
-  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 220 });
+  sun.shadow.mapSize.set(wide ? 4096 : 2048, wide ? 4096 : 2048);
   sun.shadow.bias = -0.0002;
-  sun.shadow.normalBias = 0.03;
-  sun.shadow.radius = 3;
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.radius = 2.5;
   scene.add(sun);
   scene.add(sun.target);
-  const rim = new THREE.DirectionalLight(0x9fc4ff, 0.7);
-  rim.position.set(-50, 20, -40);
-  scene.add(rim);
+  const setShadow = (r) => {
+    Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 220 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.normalBias = r > 20 ? 0.025 : 0.006;
+  };
+  setShadow(48);
+  const rimLight = new THREE.DirectionalLight(0xcfe2ff, 0.35);
+  rimLight.position.set(-50, 20, -40);
+  scene.add(rimLight);
 
   // modèle (recentré sur le milieu du fuselage)
-  const model = buildA350();
+  const a350 = buildA350();
   // rig : pivot au contact de l'essieu arrière du train principal (rotation au décollage, arrondi)
   const PIVOT = new THREE.Vector3(-2.2, DIM.ground, 0);
   const rig = new THREE.Group();
   rig.position.copy(PIVOT);
   const world = new THREE.Group();
   world.position.set(DIM.length / 2 - PIVOT.x, -PIVOT.y, 0);
-  world.add(model.root);
+  world.add(a350.root);
   rig.add(world);
   scene.add(rig);
-  sun.target.position.set(0, 0, 0);
+  let model = a350;
 
-  // sol : aire de stationnement en dalles de béton, ligne axiale jaune, ombre de contact
-  const apron = (() => {
-    const S = 1024;
-    const c = document.createElement("canvas");
-    c.width = c.height = S;
-    const g = c.getContext("2d");
-    g.fillStyle = "#4a4f57";
-    g.fillRect(0, 0, S, S);
-    // grain du béton
-    for (let i = 0; i < 26000; i++) {
-      const v = 60 + Math.random() * 30;
-      g.fillStyle = `rgba(${v},${v + 3},${v + 8},${0.05 + Math.random() * 0.08})`;
-      g.fillRect(Math.random() * S, Math.random() * S, 1 + Math.random() * 2, 1 + Math.random() * 2);
-    }
-    // dalles 4 × 4 (une dalle = 5 m) avec teinte légèrement variable et joints
-    const n = 4;
-    for (let i = 0; i < n; i++)
-      for (let j = 0; j < n; j++) {
-        g.fillStyle = `rgba(${Math.random() < 0.5 ? "255,255,255" : "0,0,0"},${Math.random() * 0.018})`;
-        g.fillRect((i * S) / n, (j * S) / n, S / n, S / n);
-      }
-    g.strokeStyle = "rgba(24,26,30,0.4)";
-    g.lineWidth = 2;
-    for (let i = 0; i <= n; i++) {
-      g.beginPath();
-      g.moveTo((i * S) / n, 0);
-      g.lineTo((i * S) / n, S);
-      g.moveTo(0, (i * S) / n);
-      g.lineTo(S, (i * S) / n);
-      g.stroke();
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1200 / 20, 1200 / 20);
-    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    return t;
-  })();
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(600, 96), new THREE.MeshStandardMaterial({ map: apron, roughness: 0.92, metalness: 0, envMapIntensity: 0.4 }));
+  // ------------------------------------------------------------ sol et décor
+  const apronGroup = new THREE.Group();
+  scene.add(apronGroup);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 96), new THREE.MeshStandardMaterial({ ...apronMaps([60, 60]), metalness: 0, envMapIntensity: 0.55 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = DIM.ground;
   ground.receiveShadow = true;
-  const apronGroup = new THREE.Group();
-  scene.add(apronGroup);
   apronGroup.add(ground);
-  // marquages : axe de roulage jaune (sous le train avant) et barre d'arrêt
-  const paint = new THREE.MeshStandardMaterial({ color: 0xd8a422, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(240, 0.3), paint);
-  line.rotation.x = -Math.PI / 2;
-  line.position.set(-20, DIM.ground + 0.005, 0);
-  line.receiveShadow = true;
-  apronGroup.add(line);
-  const stop = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 6), paint);
-  stop.rotation.x = -Math.PI / 2;
-  stop.position.set(DIM.length / 2 - 4.2, DIM.ground + 0.006, 0);
-  stop.receiveShadow = true;
-  apronGroup.add(stop);
+  // lisière lointaine : arbres et hangars, à peine lisibles dans la brume
+  {
+    const [c, g] = makeCanvas(4096, 128);
+    const R = rng(5);
+    for (const [x, w, h] of [[360, 170, 40], [540, 110, 30], [1860, 260, 48], [3000, 130, 34], [3140, 30, 84]]) {
+      g.fillStyle = "#b9c0c5";
+      g.fillRect(x, 128 - h, w, h);
+      g.fillStyle = "#a3acb3";
+      g.fillRect(x, 128 - h, w, 5);
+    }
+    for (let k = 0; k < 2; k++)
+      for (let x = -20; x < 4110; x += 5 + R() * 5) {
+        const r = 7 + R() * 9;
+        const h = 6 + 13 * Math.abs(Math.sin(x * 0.0047 + k) * Math.cos(x * 0.0121)) + R() * 6;
+        g.fillStyle = `rgba(${132 + R() * 14 - k * 14},${146 + R() * 12 - k * 14},${142 + R() * 10 - k * 14},.9)`;
+        g.beginPath();
+        g.ellipse(x, 128 - h, r, r * 0.8, 0, 0, 7);
+        g.rect(x - r, 128 - h, 2 * r, h + 2);
+        g.fill();
+      }
+    const t = texture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.repeat.set(2, 1);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(640, 640, 34, 96, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, depthWrite: false, opacity: 0.55, fog: false }));
+    ring.position.y = DIM.ground + 17;
+    apronGroup.add(ring);
+  }
+  const paint = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const [yellow, white, red, black] = [0xe6ac1e, 0xe9ebec, 0xc4302b, 0x26282a].map(paint);
+  const strip = (to, x0, z0, x1, z1, w, m, lift = 0.006) => {
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(Math.hypot(x1 - x0, z1 - z0), w), m);
+    o.rotation.set(-Math.PI / 2, 0, -Math.atan2(z1 - z0, x1 - x0));
+    o.position.set((x0 + x1) / 2, DIM.ground + lift, (z0 + z1) / 2);
+    o.receiveShadow = true;
+    to.add(o);
+  };
+  const decal = (to, text, x, z, size, color, turn = 0) => {
+    const [c, g] = makeCanvas(512, 256);
+    g.font = '700 200px "B612", Arial, sans-serif';
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = color;
+    g.fillText(text, 256, 136);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(size * 2, size), new THREE.MeshStandardMaterial({ map: texture(c), transparent: true, roughness: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+    o.rotation.set(-Math.PI / 2, 0, turn);
+    o.position.set(x, DIM.ground + 0.008, z);
+    o.receiveShadow = true;
+    to.add(o);
+  };
+  // poste de stationnement de l'A350 : axe d'entrée, barre d'arrêt, enveloppe de sécurité, voie de service
+  const NOSE_X = DIM.length / 2 - 5.8;
+  const stand = new THREE.Group();
+  strip(stand, -260, 0, NOSE_X + 1.2, 0, 0.5, black, 0.004);
+  strip(stand, -260, 0, NOSE_X + 1.2, 0, 0.22, yellow);
+  strip(stand, NOSE_X, -2.6, NOSE_X, 2.6, 0.32, yellow);
+  decal(stand, "24", NOSE_X + 6.5, 0, 4.2, "#e6ac1e", -Math.PI / 2);
+  for (const s of [1, -1]) {
+    strip(stand, NOSE_X + 11, 6 * s, NOSE_X + 11, 26 * s, 0.22, red);
+    strip(stand, NOSE_X + 11, 26 * s, -8, 40 * s, 0.22, red);
+    strip(stand, -8, 40 * s, -52, 40 * s, 0.22, red);
+  }
+  strip(stand, NOSE_X + 14, -90, NOSE_X + 14, 90, 0.18, white);
+  for (let z = -90; z < 90; z += 6) strip(stand, NOSE_X + 18.5, z, NOSE_X + 18.5, z + 3, 0.16, white);
+  strip(stand, NOSE_X + 23, -90, NOSE_X + 23, 90, 0.18, white);
+  strip(stand, -70, -200, -70, 200, 0.55, black, 0.003);
+  strip(stand, -70, -200, -70, 200, 0.24, yellow, 0.005);
+  apronGroup.add(stand);
+  // poste d'aviation légère : axe et repères d'amarrage
+  const lightStand = new THREE.Group();
+  strip(lightStand, -90, 0, 4.4, 0, 0.16, yellow);
+  strip(lightStand, 2.2, -1.1, 2.2, 1.1, 0.16, yellow);
+  for (const z of [-3.4, 3.4]) {
+    strip(lightStand, -0.9, z, 0.9, z, 0.1, white);
+    strip(lightStand, 0, z - 0.45, 0, z + 0.45, 0.1, white);
+  }
+  lightStand.visible = false;
+  apronGroup.add(lightStand);
   // ombre de contact douce sous le fuselage
   const ao = (() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 128;
-    const g = c.getContext("2d");
+    const [c, g] = makeCanvas(128, 128);
     const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, "rgba(0,0,0,0.55)");
-    gr.addColorStop(1, "rgba(0,0,0,0)");
+    gr.addColorStop(0, "rgba(10,12,16,0.5)");
+    gr.addColorStop(0.55, "rgba(10,12,16,0.2)");
+    gr.addColorStop(1, "rgba(10,12,16,0)");
     g.fillStyle = gr;
     g.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c);
   })();
-  const blob = new THREE.Mesh(new THREE.PlaneGeometry(78, 22), new THREE.MeshBasicMaterial({ map: ao, transparent: true, depthWrite: false, fog: false }));
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(76, 20), new THREE.MeshBasicMaterial({ map: ao, transparent: true, depthWrite: false, fog: false }));
   blob.rotation.x = -Math.PI / 2;
   blob.position.set(0, DIM.ground + 0.01, 0);
   blob.renderOrder = 1;
@@ -182,7 +239,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   // couches de systèmes (remplies par systems.js)
   const layers = new Map();
   const layerRoot = new THREE.Group();
-  model.root.add(layerRoot);
+  a350.root.add(layerRoot);
   const addLayer = (id, object) => {
     object.visible = false;
     layerRoot.add(object);
@@ -193,29 +250,37 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   const meshesOf = (ids) => {
     const out = [];
     for (const id of ids) {
-      const p = model.registry.parts.get(id);
+      const p = model.registry.parts.get(id) ?? a350.registry.parts.get(id);
       if (p) for (const o of p.objects) o.traverse((m) => m.isMesh && out.push(m));
     }
     return out;
   };
   const allMeshes = [];
-  for (const p of model.registry.parts.values()) for (const o of p.objects) o.traverse((m) => m.isMesh && allMeshes.push(m));
-  for (const m of allMeshes) m.userData.base = m.material;
+  const register = (mdl) => {
+    for (const p of mdl.registry.parts.values())
+      for (const o of p.objects)
+        o.traverse((m) => {
+          if (!m.isMesh || m.userData.base) return;
+          m.userData.base = m.material;
+          allMeshes.push(m);
+        });
+  };
+  register(a350);
   const tinted = new Map();
+  // see-through skin: one shared material, faint in the middle, brighter where the surface turns away
+  const ghostMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xb4cce4, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  ghostMat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", "float rimK = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));\ndiffuseColor.a = 0.035 + 0.5 * pow(rimK, 2.6);\noutgoingLight = totalEmissiveRadiance;\n#include <opaque_fragment>");
+  };
   const tint = (mat, mode) => {
+    if (mode === "ghost") return ghostMat;
     const key = mat.uuid + mode;
     if (!tinted.has(key)) {
       const c = mat.clone();
       if (mode === "hl") {
-        c.color = mat.color.clone().lerp(HL, 0.55);
-        c.emissive = HL.clone().multiplyScalar(0.28);
-      } else if (mode === "hover") {
-        c.emissive = HL.clone().multiplyScalar(0.12);
-      } else {
-        c.transparent = true;
-        c.opacity = 0.13;
-        c.depthWrite = false;
-      }
+        c.color = mat.color.clone().lerp(HL, 0.5);
+        c.emissive = HL.clone().multiplyScalar(0.16);
+      } else c.emissive = HL.clone().multiplyScalar(0.14);
       tinted.set(key, c);
     }
     return tinted.get(key);
@@ -223,11 +288,13 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   let selected = new Set();
   let hovered = null;
   let ghost = false;
+  let studio = false;
   const repaint = () => {
     for (const m of allMeshes) {
       const id = m.userData.part;
       const base = m.userData.base;
       if (selected.has(id)) m.material = tint(base, "hl");
+      else if (m.userData.keep) m.material = base;
       else if (hovered === id) m.material = tint(base, ghost ? "ghost" : "hover");
       else m.material = ghost ? tint(base, "ghost") : base;
       m.castShadow = !ghost || selected.has(id);
@@ -251,15 +318,15 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   const flyTo = (target, position, ms = 1100) => {
     fly = { t0: performance.now(), ms, fromT: controls.target.clone(), toT: target, fromP: camera.position.clone(), toP: position };
   };
-  const VIEWS = {
-    overview: { target: [0, 0, 0], dir: [0.72, 0.42, 0.85], dist: 95 },
+  const VIEWS_A350 = {
+    overview: { target: [0, 1, 0], dir: [0.78, 0.24, 0.8], dist: 92 },
     front: { target: [28, -0.5, 0], dir: [1, 0.12, 0.25], dist: 38 },
     cockpit: { target: [30.5, 0.6, 0], dir: [1, 0.35, 0.6], dist: 14 },
     wing: { target: [4, -1, 14], dir: [0.15, 1.2, 0.55], dist: 42 },
     wingRear: { target: [0, -0.5, 13], dir: [-0.9, 0.55, 0.55], dist: 34 },
     engine: { target: [5.5, -3.9, 9.9], dir: [0.95, 0.3, 0.8], dist: 19 },
     tail: { target: [-25, 3, 0], dir: [-0.8, 0.45, 0.75], dist: 36 },
-    gear: { target: [-1.2, -4.0, 0], dir: [-0.6, -0.05, 1], dist: 24 },
+    gear: { target: [-1.2, -4.0, 0], dir: [-0.6, 0.02, 1], dist: 24 },
     below: { target: [0, -3, 0], dir: [0.3, -0.9, 0.5], dist: 80 },
     side: { target: [0, 1.5, 0], dir: [0, 0.08, 1], dist: 92 },
     top: { target: [0, 0, 0], dir: [0.02, 1, 0.01], dist: 105 },
@@ -267,9 +334,11 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     skin: { target: [2, 0.5, 4], dir: [0.3, 0.5, 1], dist: 52 },
     root: { target: [4.5, -1, 4.5], dir: [0.6, 1.0, 0.9], dist: 27 },
   };
+  let VIEWS = VIEWS_A350;
   const setView = (name, instant = false) => {
     const v = VIEWS[name] ?? VIEWS.overview;
     const t = new THREE.Vector3(...v.target);
+    if (model !== a350) t.add(model.root.position);
     const k = Math.max(1, 1.45 / aspectNow());
     const p = t.clone().add(new THREE.Vector3(...v.dir).normalize().multiplyScalar(v.dist * k));
     if (instant) {
@@ -296,7 +365,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const targets = [world];
+    const targets = model === a350 ? (craft === "both" ? [world, others.get("c172").model.root] : [world]) : [model.root];
     const hits = ray.intersectObjects(targets, true).filter((h) => {
       let o = h.object;
       while (o) {
@@ -370,6 +439,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
       model.apply();
     }
     model.spin(dt);
+    if (craft === "both") others.get("c172").model.spin(dt);
     for (const t of tickers) t(dt, now / 1000);
     if (hoverQueued) {
       const hit = pickAt(hoverQueued.x, hoverQueued.y);
@@ -382,30 +452,91 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
       hoverQueued = null;
     }
     controls.update();
-    sky.position.copy(camera.position);
     // ombres : la caméra d'ombre suit l'avion
-    sun.target.position.copy(rig.position);
-    sun.position.copy(rig.position).addScaledVector(SUN_DIR, 80);
+    const centre = model === a350 ? rig.position : model.root.position;
+    sun.target.position.copy(centre);
+    sun.position.copy(centre).addScaledVector(SUN_DIR, 80);
     renderer.render(scene, camera);
   });
 
   // environnements : aire de stationnement (défaut) ou grand décor de piste
   const ENV = {
-    apron: { fogFar: 520, far: 900, sky: 1 },
-    runway: { fogFar: 16000, far: 20000, sky: 36 },
-    air: { fogFar: 9000, far: 20000, sky: 36 },
+    apron: { fogFar: 680, far: 1400 },
+    runway: { fogFar: 16000, far: 20000 },
+    air: { fogFar: 11000, far: 20000 },
   };
   let envName = "apron";
   const setEnvironment = (name) => {
     const e = ENV[name] ?? ENV.apron;
     envName = name;
-    apronGroup.visible = name === "apron";
+    backdrop();
     scene.fog.far = e.fogFar;
-    scene.fog.near = name === "apron" ? 160 : name === "air" ? 1200 : 3000;
+    scene.fog.near = name === "apron" ? 190 : name === "air" ? 1200 : 3000;
     camera.far = e.far;
     camera.updateProjectionMatrix();
-    sky.scale.setScalar(e.sky);
     controls.maxDistance = name === "apron" ? 220 : 12000;
+  };
+  // ------------------------------------------------------------ objet affiché
+  // The A350 is always there; other models (light aircraft, engines on a stand) are built on first use.
+  // spec: { build() → model, shadow: half width of the shadow map (m), min, max: orbit limits, bench: studio backdrop }
+  let craft = "a350";
+  const others = new Map();
+  const addModel = (name, spec) => others.set(name, spec);
+  const bench = new THREE.Group();
+  bench.visible = false;
+  {
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.ShadowMaterial({ opacity: 0.12 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    bench.add(floor);
+    scene.add(bench);
+  }
+  const benchBg = new THREE.Color(0xe4e7ea);
+  const ensure = (name) => {
+    const o = others.get(name);
+    if (o && !o.model) {
+      o.model = o.build();
+      register(o.model);
+      scene.add(o.model.root);
+    }
+    return o;
+  };
+  const backdrop = () => {
+    const b = !!others.get(craft)?.bench;
+    scene.background = ghost || studio ? STUDIO : b ? benchBg : day;
+    scene.fog.color.copy(ghost || studio ? STUDIO : HAZE);
+    apronGroup.visible = !ghost && !studio && !b && envName === "apron";
+    bench.visible = b && !ghost;
+  };
+  // name: "a350", "c172", "both" (home page: the two aircraft side by side, to scale) or a bench model
+  const useModel = (name) => {
+    if (name === craft) return;
+    const o = name === "a350" ? null : ensure(name === "both" ? "c172" : name);
+    craft = name;
+    hovered = null;
+    rig.visible = name === "a350" || name === "both";
+    for (const [n, x] of others) if (x.model) x.model.root.visible = n === name || (name === "both" && n === "c172");
+    if (o) {
+      o.model.root.position.set(...(name === "both" ? [37, DIM.ground, 23] : [0, o.bench ? 0 : DIM.ground, 0]));
+      o.model.root.rotation.y = name === "both" ? 0.35 : 0;
+    }
+    model = name === "a350" || name === "both" ? a350 : o.model;
+    VIEWS = model.views ?? VIEWS_A350;
+    const big = model === a350;
+    stand.visible = big;
+    lightStand.visible = name === "c172";
+    blob.visible = big || name === "c172";
+    blob.scale.set(big ? 1 : 0.11, big ? 1 : 0.2, 1);
+    if (o?.bench) bench.position.y = o.floor ?? -0.45;
+    setShadow(big ? 48 : (o.shadow ?? 9));
+    controls.minDistance = big ? 4 : (o.min ?? 1.2);
+    controls.maxDistance = big ? 220 : (o.max ?? 60);
+    camera.near = big ? 0.3 : (o.near ?? 0.1);
+    camera.updateProjectionMatrix();
+    tween = null;
+    loop = null;
+    backdrop();
+    repaint();
   };
   const resetRig = () => {
     rig.position.copy(PIVOT);
@@ -426,7 +557,23 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
       return envName;
     },
     flyTo,
-    model,
+    get model() {
+      return model;
+    },
+    a350,
+    addModel,
+    useModel,
+    get craft() {
+      return craft;
+    },
+    // dark studio for exploded views (nothing to sink into the ground)
+    setStudio(on) {
+      studio = !!on;
+      backdrop();
+    },
+    setBenchColor(hex) {
+      benchBg.set(hex);
+    },
     camera,
     controls,
     scene,
@@ -434,7 +581,9 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     layers,
     tickers,
     setView,
-    VIEWS,
+    get VIEWS() {
+      return VIEWS;
+    },
     animateTo,
     setLoop,
     cancelTween: () => (tween = null),
@@ -443,9 +592,9 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     // close-up inspection of a small object (cut-away equipment): shorter near plane and orbit limit
     isClose: () => camera.near < 0.1,
     setClose(on) {
-      camera.near = on ? 0.03 : 0.3;
+      camera.near = on ? 0.03 : model === a350 ? 0.3 : 0.05;
       camera.updateProjectionMatrix();
-      controls.minDistance = on ? 0.4 : 4;
+      controls.minDistance = on ? 0.4 : model === a350 ? 4 : (others.get(craft)?.min ?? 1.2);
     },
     // frames an object from the side its local +z axis points to (the open side of a cut-away model)
     // inset: height of the stage covered by the toolbar (px); the object is centred in what is left
@@ -473,9 +622,10 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
       selected = new Set(ids);
       repaint();
     },
+    // see-through mode: dark studio backdrop, so that coloured circuits read like an X-ray
     setGhost(on) {
       ghost = on;
-      line.visible = stop.visible = !on; // marquages au sol masqués en transparence (lisibilité des circuits)
+      backdrop();
       repaint();
     },
     setLayers(ids = []) {
@@ -496,6 +646,6 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
       frameBox(box, { dist: Math.max(min, size * 1.3) });
     },
     partIds: () => [...model.registry.parts.keys()],
-    partLabel: (id) => model.registry.parts.get(id)?.label ?? id,
+    partLabel: (id) => (model.registry.parts.get(id) ?? a350.registry.parts.get(id) ?? [...others.values()].map((o) => o.model?.registry.parts.get(id)).find(Boolean))?.label ?? id,
   };
 }
