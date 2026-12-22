@@ -123,7 +123,7 @@ export function mountCockpit({ stage, panel, viewer, crumbs, tip }) {
       <label class="ck-sl">${T("Inclinaison (PA coupé)", "Bank (AP off)")} <input type="range" min="-40" max="40" step="1" value="${s.stickBank}" data-sl="bank"></label>
       <label class="ck-sl">${T("Manettes (A/THR coupée)", "Thrust levers (A/THR off)")} <input type="range" min="0" max="1" step="0.01" value="${s.lever}" data-sl="lever"></label>
     </div>
-    <p style="color:var(--muted);font-size:12.5px">${T(
+    <p style="color:var(--ink3);font-size:12.5px">${T(
       "Modèle pédagogique : présentation inspirée des écrans d'un long-courrier moderne, simplifiée et sans valeur opérationnelle. Les vitesses caractéristiques, régimes et débits sont des ordres de grandeur calculés par le modèle (atmosphère type, relations exactes CAS, Mach et TAS).",
       "Teaching model: layout inspired by the displays of a modern long-haul aircraft, simplified and with no operational value. Characteristic speeds, engine speeds and flows are orders of magnitude computed by the model (standard atmosphere, exact CAS, Mach and TAS relations).",
     )}</p>`;
@@ -155,7 +155,7 @@ export function mountCockpit({ stage, panel, viewer, crumbs, tip }) {
       <span>${T("Altitude", "Altitude")}</span><i>${r(s.alt)} ft</i><span>V/S</span><i>${r(s.vs)} ft/min</i><span>${T("Assiette", "Pitch")}</span><i>${r(s.pitch, 1)}°</i><span>${T("Incidence", "AoA")}</span><i>${r(s.alpha, 1)}°</i>
       <span>${T("Pente", "FPA")}</span><i>${r(s.gamma, 1)}°</i><span>${T("Inclinaison", "Bank")}</span><i>${r(s.bank)}°</i><span>N1</span><i>${r(s.n1[0], 1)} / ${r(s.n1[1], 1)} %</i><span>FF</span><i>${r(s.ff[0] + s.ff[1])} kg/h</i>
       <span>SAT</span><i>${r(ad.sat)} °C</i><span>TAT</span><i>${r(ad.tat)} °C</i><span>VLS</span><i>${r(sp.vls)} kt</i><span>VMAX</span><i>${r(sp.vmax)} kt</i>
-      ${s.fail.pitot1 ? `<span>CAS ADR 1</span><i style="color:var(--warn)">${r(ad.cas1)} kt</i>` : ""}
+      ${s.fail.pitot1 ? `<span>CAS ADR 1</span><i style="color:var(--c3t)">${r(ad.cas1)} kt</i>` : ""}
     </div>`;
   }
 

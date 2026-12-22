@@ -373,3 +373,185 @@ export function apronMaps(repeat) {
   }
   return { map: texture(c, { repeat, aniso: 16 }), roughnessMap: texture(cr, { color: false, repeat, aniso: 4 }) };
 }
+
+// Name plate facing the camera: ink on white, underlined with the colour of what it names. h: height in metres
+export function plate(text, color, h = 1) {
+  const fs = 52;
+  const font = `400 ${fs}px "B612", "Segoe UI", Arial, sans-serif`;
+  const [, m] = canvas(8, 8);
+  m.font = font;
+  const w = Math.ceil(m.measureText(text).width) + 44;
+  const [c, g] = canvas(w, 88);
+  g.fillStyle = "#fff";
+  g.beginPath();
+  g.roundRect(1, 1, w - 2, 86, 8);
+  g.fill();
+  g.save();
+  g.clip();
+  g.fillStyle = "#" + new THREE.Color(color).getHexString();
+  g.fillRect(0, 77, w, 11);
+  g.restore();
+  g.font = font;
+  g.fillStyle = "#16191d";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(text, w / 2, 41);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(c), depthTest: false, transparent: true, toneMapped: false, fog: false }));
+  sp.scale.set((h * w) / 88, h, 1);
+  sp.renderOrder = 14;
+  sp.userData.fx = true;
+  sp.userData.text = true;
+  return sp;
+}
+
+// Farmland seen from about 3,000 ft, one seamless tile (≈ 3 km): split fields, hedges, woods, road, river, village
+export function countryMap(size = 2048) {
+  const [c, g] = canvas(size, size);
+  const R = rng(71);
+  const N = size;
+  const TAU = Math.PI * 2;
+  // periodic warp: keeps the tile seamless and bends the straight cuts
+  const warp = (x, y) => [(x + 0.018 * Math.sin(TAU * (y + 0.1)) + 0.007 * Math.sin(TAU * (3 * y + x)) + 0.004 * Math.sin(TAU * (7 * y + 2 * x))) * N, (y + 0.016 * Math.sin(TAU * (x + 0.35)) + 0.006 * Math.sin(TAU * (4 * x - y))) * N];
+  const outline = (x0, y0, x1, y1, o = 0) => {
+    const pts = [];
+    const edge = (ax, ay, bx, by) => {
+      for (let i = 0; i < 10; i++) pts.push(warp(ax + ((bx - ax) * i) / 10, ay + ((by - ay) * i) / 10));
+    };
+    edge(x0 + o, y0 + o, x1 - o, y0 + o);
+    edge(x1 - o, y0 + o, x1 - o, y1 - o);
+    edge(x1 - o, y1 - o, x0 + o, y1 - o);
+    edge(x0 + o, y1 - o, x0 + o, y0 + o);
+    return pts;
+  };
+  const draw = (pts, ox, oy) => {
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy)));
+  };
+  const around = (fn) => {
+    for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) fn(ox, oy);
+  };
+  const fields = [];
+  const split = (x0, y0, x1, y1, d) => {
+    const [w, h] = [x1 - x0, y1 - y0];
+    if (d > 7 || (d > 3 && w * h < 0.012 && R() < 0.55) || Math.min(w, h) < 0.05) return void fields.push([x0, y0, x1, y1]);
+    const k = 0.35 + R() * 0.3;
+    if (w > h * (0.8 + R() * 0.4)) {
+      split(x0, y0, x0 + w * k, y1, d + 1);
+      split(x0 + w * k, y0, x1, y1, d + 1);
+    } else {
+      split(x0, y0, x1, y0 + h * k, d + 1);
+      split(x0, y0 + h * k, x1, y1, d + 1);
+    }
+  };
+  split(0, 0, 1, 1, 0);
+  const CROPS = ["#7f8f55", "#8c9a5e", "#6d8250", "#a39a63", "#b7a873", "#9aa066", "#75874f", "#a8926a", "#879463", "#5f7748", "#c0b27f"];
+  g.fillStyle = "#6f8150";
+  g.fillRect(0, 0, N, N);
+  for (const [x0, y0, x1, y1] of fields) {
+    const pts = outline(x0, y0, x1, y1, 0.0006);
+    const col = CROPS[Math.floor(R() * CROPS.length)];
+    const wood = R() < 0.1;
+    const rows = R() < 0.6;
+    const a = R() < 0.5 ? 0 : Math.PI / 2;
+    const seed = Math.floor(R() * 1e6);
+    around((ox, oy) => {
+      g.save();
+      draw(pts, ox, oy);
+      g.closePath();
+      g.fillStyle = wood ? "#42573a" : col;
+      g.fill();
+      g.clip();
+      const Q = rng(seed);
+      const [cx, cy] = warp((x0 + x1) / 2, (y0 + y1) / 2);
+      const r = Math.hypot(x1 - x0, y1 - y0) * N * 0.6;
+      if (wood) {
+        for (let i = 0; i < r * r * 0.012; i++) {
+          const v = Q();
+          g.fillStyle = v < 0.5 ? "rgba(34,50,30,.55)" : "rgba(92,116,72,.5)";
+          g.beginPath();
+          g.arc(cx + ox + (Q() - 0.5) * 2 * r, cy + oy + (Q() - 0.5) * 2 * r, 2 + Q() * 3.5, 0, 7);
+          g.fill();
+        }
+      } else if (rows) {
+        g.translate(cx + ox, cy + oy);
+        g.rotate(a + 0.06);
+        g.strokeStyle = Q() < 0.5 ? "rgba(255,248,220,.10)" : "rgba(40,50,24,.12)";
+        g.lineWidth = 2;
+        for (let y = -r; y < r; y += 7) {
+          g.beginPath();
+          g.moveTo(-r, y);
+          g.lineTo(r, y);
+          g.stroke();
+        }
+      }
+      g.restore();
+    });
+    // hedge along the field, with trees
+    if (R() < 0.75)
+      around((ox, oy) => {
+        draw(pts, ox, oy);
+        g.closePath();
+        g.strokeStyle = "rgba(52,70,42,.8)";
+        g.lineWidth = 2.4;
+        g.stroke();
+        const Q = rng(seed + 9);
+        g.fillStyle = "rgba(46,64,38,.95)";
+        for (const [x, y] of pts)
+          if (Q() < 0.5) {
+            g.beginPath();
+            g.arc(x + ox, y + oy, 2.5 + Q() * 3, 0, 7);
+            g.fill();
+          }
+      });
+  }
+  // river and road: periodic curves crossing the tile
+  const curve = (fn, w, col, dash) =>
+    around((ox, oy) => {
+      g.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const [x, y] = fn(i / 160);
+        i ? g.lineTo(x * N + ox, y * N + oy) : g.moveTo(x * N + ox, y * N + oy);
+      }
+      g.lineWidth = w;
+      g.strokeStyle = col;
+      g.setLineDash(dash ?? []);
+      g.stroke();
+      g.setLineDash([]);
+    });
+  const river = (u) => [0.3 + 0.07 * Math.sin(TAU * u) + 0.03 * Math.sin(TAU * 3 * u + 1) + 0.012 * Math.sin(TAU * 7 * u), u];
+  curve(river, 34, "#4c6340");
+  curve(river, 17, "#7e97a6");
+  const road = (u) => [u, 0.62 + 0.06 * Math.sin(TAU * u + 0.6) + 0.015 * Math.sin(TAU * 4 * u)];
+  curve(road, 9, "#8b8f86");
+  curve(road, 5, "#c9c7bf");
+  // village on the road
+  for (let i = 0; i < 150; i++) {
+    const u = 0.68 + (R() + R() - 1) * 0.09;
+    const [x, y] = road(u);
+    const q = (R() + R() + R() - 1.5) * 0.045;
+    g.save();
+    g.translate(x * N, (y + q) * N);
+    g.rotate(R() * 0.5 - 0.25 + (R() < 0.5 ? Math.PI / 2 : 0));
+    g.fillStyle = "rgba(40,44,36,.45)";
+    g.fillRect(-4, -2, 11, 8);
+    g.fillStyle = R() < 0.75 ? "#b0705a" : "#8d8f92";
+    g.fillRect(-5, -3.5, 10, 7);
+    g.restore();
+  }
+  // broad tonal variation
+  for (let i = 0; i < 60; i++) {
+    const [x, y, r] = [R() * N, R() * N, (0.08 + R() * 0.16) * N];
+    const d = R() < 0.5;
+    around((ox, oy) => {
+      const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+      gr.addColorStop(0, d ? "rgba(48,60,40,.16)" : "rgba(226,218,180,.12)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr;
+      g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r);
+    });
+  }
+  const t = texture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 16;
+  return t;
+}

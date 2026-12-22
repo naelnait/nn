@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { OrbitControls } from "../vendor/addons/OrbitControls.js";
 import { buildA350, DIM } from "./a350.js";
 import { makeRenderer } from "./gl.js";
-import { apronMaps, canvas as makeCanvas, rng, texture } from "./tex.js";
+import { apronMaps, canvas as makeCanvas, countryMap, rng, texture } from "./tex.js";
 
 const HL = new THREE.Color(0xe0408f); // chart magenta: the active item
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -198,10 +198,12 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   strip(stand, -260, 0, NOSE_X + 1.2, 0, 0.22, yellow);
   strip(stand, NOSE_X, -2.6, NOSE_X, 2.6, 0.32, yellow);
   decal(stand, "24", NOSE_X + 6.5, 0, 4.2, "#e6ac1e", -Math.PI / 2);
+  const safety = new THREE.Group();
+  stand.add(safety);
   for (const s of [1, -1]) {
-    strip(stand, NOSE_X + 11, 6 * s, NOSE_X + 11, 26 * s, 0.22, red);
-    strip(stand, NOSE_X + 11, 26 * s, -8, 40 * s, 0.22, red);
-    strip(stand, -8, 40 * s, -52, 40 * s, 0.22, red);
+    strip(safety, NOSE_X + 11, 6 * s, NOSE_X + 11, 26 * s, 0.22, red);
+    strip(safety, NOSE_X + 11, 26 * s, -8, 40 * s, 0.22, red);
+    strip(safety, -8, 40 * s, -52, 40 * s, 0.22, red);
   }
   strip(stand, NOSE_X + 14, -90, NOSE_X + 14, 90, 0.18, white);
   for (let z = -90; z < 90; z += 6) strip(stand, NOSE_X + 18.5, z, NOSE_X + 18.5, z + 3, 0.16, white);
@@ -272,15 +274,21 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   ghostMat.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", "float rimK = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));\ndiffuseColor.a = 0.035 + 0.5 * pow(rimK, 2.6);\noutgoingLight = totalEmissiveRadiance;\n#include <opaque_fragment>");
   };
+  // a large selected area takes a lighter tint: the accent marks it without repainting the aircraft
+  const broad = (m) => {
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    return m.geometry.boundingSphere.radius > (model === a350 ? 6 : 1.7);
+  };
   const tint = (mat, mode) => {
     if (mode === "ghost") return ghostMat;
     const key = mat.uuid + mode;
     if (!tinted.has(key)) {
       const c = mat.clone();
-      if (mode === "hl") {
-        c.color = mat.color.clone().lerp(HL, 0.5);
-        c.emissive = HL.clone().multiplyScalar(0.16);
-      } else c.emissive = HL.clone().multiplyScalar(0.14);
+      const lit = !!mat.emissive; // unlit materials only take the tint
+      if (mode === "hl" || mode === "hlw") {
+        c.color = mat.color.clone().lerp(HL, mode === "hl" ? 0.4 : 0.16);
+        if (lit) c.emissive = HL.clone().multiplyScalar(mode === "hl" ? 0.12 : 0.05);
+      } else if (lit) c.emissive = HL.clone().multiplyScalar(0.14);
       tinted.set(key, c);
     }
     return tinted.get(key);
@@ -293,7 +301,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     for (const m of allMeshes) {
       const id = m.userData.part;
       const base = m.userData.base;
-      if (selected.has(id)) m.material = tint(base, "hl");
+      if (selected.has(id)) m.material = tint(base, broad(m) ? "hlw" : "hl");
       else if (m.userData.keep) m.material = base;
       else if (hovered === id) m.material = tint(base, ghost ? "ghost" : "hover");
       else m.material = ghost ? tint(base, "ghost") : base;
@@ -310,12 +318,16 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   const frameBox = (box, { dir, dist: wanted, exact = false } = {}) => {
     const centre = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const d = exact ? wanted : (wanted ?? Math.max(6, size * 1.25)) * Math.max(1, 1.45 / aspectNow());
+    const d = exact ? wanted : (wanted ?? Math.max(6, size * 1.25)) * Math.max(1, wideness() / aspectNow());
     if (d > controls.maxDistance) controls.maxDistance = d * 1.15;
     const from = dir ? dir.clone().normalize() : camera.position.clone().sub(controls.target).normalize();
     flyTo(centre, centre.clone().add(from.multiplyScalar(d)));
   };
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // stage aspect under which the camera moves back: an airliner is long, a bench model is about as tall as wide
+  const wideness = () => (model === a350 ? 1.45 : others.get(craft)?.bench ? 1.12 : 1.3);
   const flyTo = (target, position, ms = 1100) => {
+    if (still.matches) ms = 1;
     fly = { t0: performance.now(), ms, fromT: controls.target.clone(), toT: target, fromP: camera.position.clone(), toP: position };
   };
   const VIEWS_A350 = {
@@ -330,17 +342,19 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     below: { target: [0, -3, 0], dir: [0.3, -0.9, 0.5], dist: 80 },
     side: { target: [0, 1.5, 0], dir: [0, 0.08, 1], dist: 92 },
     top: { target: [0, 0, 0], dir: [0.02, 1, 0.01], dist: 105 },
+    home: { target: [9.5, 1.2, 9], dir: [0.9, 0.085, 0.6], dist: 67 },
     wake: { target: [-20, -1, 0], dir: [-0.9, 0.75, 0.55], dist: 115 },
     skin: { target: [2, 0.5, 4], dir: [0.3, 0.5, 1], dist: 52 },
     root: { target: [4.5, -1, 4.5], dir: [0.6, 1.0, 0.9], dist: 27 },
   };
   let VIEWS = VIEWS_A350;
-  const setView = (name, instant = false) => {
+  const setView = (name, instant = false, zoom = 1) => {
     const v = VIEWS[name] ?? VIEWS.overview;
     const t = new THREE.Vector3(...v.target);
     if (model !== a350) t.add(model.root.position);
-    const k = Math.max(1, 1.45 / aspectNow());
-    const p = t.clone().add(new THREE.Vector3(...v.dir).normalize().multiplyScalar(v.dist * k));
+    else if (!name.startsWith("rwy")) t.add(rig.position).sub(PIVOT); // the aircraft may be rolling or flying
+    const k = Math.max(1, wideness() / aspectNow());
+    const p = t.clone().add(new THREE.Vector3(...v.dir).normalize().multiplyScalar(v.dist * k * zoom));
     if (instant) {
       controls.target.copy(t);
       camera.position.copy(p);
@@ -463,12 +477,23 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
   const ENV = {
     apron: { fogFar: 680, far: 1400 },
     runway: { fogFar: 16000, far: 20000 },
-    air: { fogFar: 11000, far: 20000 },
+    air: { fogFar: 9500, far: 20000 },
   };
   let envName = "apron";
+  // in flight: farmland about 3,000 ft below, built the first time it is needed
+  let land = null;
   const setEnvironment = (name) => {
     const e = ENV[name] ?? ENV.apron;
     envName = name;
+    if (name === "air" && !land && !renderer.noGL) {
+      const map = countryMap(wide ? 2048 : 1024);
+      map.repeat.set(9, 9);
+      land = new THREE.Mesh(new THREE.CircleGeometry(14000, 72), new THREE.MeshBasicMaterial({ map, fog: true }));
+      land.rotation.x = -Math.PI / 2;
+      land.position.y = -900;
+      scene.add(land);
+    }
+    if (land) land.visible = name === "air";
     backdrop();
     scene.fog.far = e.fogFar;
     scene.fog.near = name === "apron" ? 190 : name === "air" ? 1200 : 3000;
@@ -517,13 +542,14 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
     rig.visible = name === "a350" || name === "both";
     for (const [n, x] of others) if (x.model) x.model.root.visible = n === name || (name === "both" && n === "c172");
     if (o) {
-      o.model.root.position.set(...(name === "both" ? [37, DIM.ground, 23] : [0, o.bench ? 0 : DIM.ground, 0]));
+      o.model.root.position.set(...(name === "both" ? [37, DIM.ground, 19] : [0, o.bench ? 0 : DIM.ground, 0]));
       o.model.root.rotation.y = name === "both" ? 0.35 : 0;
     }
     model = name === "a350" || name === "both" ? a350 : o.model;
     VIEWS = model.views ?? VIEWS_A350;
     const big = model === a350;
     stand.visible = big;
+    safety.visible = name === "a350";
     lightStand.visible = name === "c172";
     blob.visible = big || name === "c172";
     blob.scale.set(big ? 1 : 0.11, big ? 1 : 0.2, 1);
@@ -614,7 +640,7 @@ export function createViewer(canvas, { onPick, onHover } = {}) {
       const x = new THREE.Vector3(e[0], e[1], e[2]).normalize();
       const dir = z.add(x.multiplyScalar(0.25)).add(new THREE.Vector3(0, up, 0)).normalize();
       const dist = Math.max(min, box.getSize(new THREE.Vector3()).length() * scale);
-      const shown = 2 * dist * Math.max(1, 1.45 / aspectNow()) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // height seen at the object
+      const shown = 2 * dist * Math.max(1, wideness() / aspectNow()) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // height seen at the object
       box.translate(new THREE.Vector3(0, (inset / 2 / (canvas.clientHeight || 1)) * shown, 0));
       frameBox(box, { dir, dist });
     },

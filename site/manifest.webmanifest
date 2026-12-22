@@ -1,11 +1,11 @@
 {
-  "name": "A350-900 · ATPL 3D",
-  "short_name": "A350 ATPL",
+  "name": "ATPL 3D · A350-900 et Cessna 172",
+  "short_name": "ATPL 3D",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1526",
-  "theme_color": "#0b1526",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }

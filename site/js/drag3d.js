@@ -6,6 +6,7 @@
 // (induced drag uses the existing "vortex" layer). Each overlay is a set of tracer points
 // running along precomputed paths; heights are exaggerated so that they can be seen.
 import * as THREE from "three";
+import { plate } from "./tex.js";
 import { t as tl } from "./i18n.js";
 import { wingPoint, fuselagePoint } from "./a350.js";
 
@@ -20,21 +21,8 @@ const COL = {
 };
 
 function label(text, color, pos, scale = 7) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 80;
-  const x = c.getContext("2d");
-  x.font = "600 40px system-ui, sans-serif";
-  x.textAlign = "center";
-  x.lineWidth = 8;
-  x.strokeStyle = "rgba(10,14,20,.85)";
-  x.strokeText(text, 256, 54);
-  x.fillStyle = "#" + new THREE.Color(color).getHexString();
-  x.fillText(text, 256, 54);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
-  sp.scale.set(scale, scale * 0.156, 1);
+  const sp = plate(text, color, scale * 0.11);
   sp.position.copy(pos);
-  sp.renderOrder = 14;
   return sp;
 }
 

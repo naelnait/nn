@@ -12,6 +12,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "site");
 const out = join(root, "dist");
 
+const dataUri = (file, type) => `data:${type};base64,${readFileSync(join(site, file)).toString("base64")}`;
+// the lesson pictures travel inside the file too: data/thumbs.js keeps its shape, with the image in place of its address
+const pictures = {
+  name: "pictures",
+  setup(b) {
+    b.onLoad({ filter: /data[\\/]thumbs\.js$/ }, async (a) => {
+      const { THUMBS } = await import(a.path);
+      return { contents: `export const THUMBS = ${JSON.stringify(Object.fromEntries(Object.entries(THUMBS).map(([k, f]) => [k, dataUri(f, "image/jpeg")])))};`, loader: "js" };
+    });
+  },
+};
+
 const js = await build({
   entryPoints: [join(site, "js/main.js")],
   bundle: true,
@@ -21,9 +33,13 @@ const js = await build({
   alias: { three: join(site, "vendor/three.module.js") },
   write: false,
   legalComments: "eof",
+  plugins: [pictures],
 });
 const code = js.outputFiles[0].text;
-const css = readFileSync(join(site, "css/app.css"), "utf8");
+const css = ["css/app.css", "css/fig.css"]
+  .map((f) => readFileSync(join(site, f), "utf8"))
+  .join("\n")
+  .replace(/url\(\.\.\/(fonts\/[\w.-]+\.woff2)\)/g, (_, f) => `url(${dataUri(f, "font/woff2")})`);
 const embed = (id, file) =>
   `<script type="application/json" id="${id}">${JSON.stringify(readFileSync(join(site, file), "utf8")).replace(/</g, "\\u003c")}</script>`;
 
@@ -44,12 +60,18 @@ document.addEventListener("click", (e) => {
 
 let html = readFileSync(join(site, "index.html"), "utf8");
 const inline = (s) => s.replace(/<\/script/gi, "<\\/script");
-html = html
-  .replace(/<link rel="stylesheet" href="css\/app.css">/, () => `<style>${css}</style>`)
-  .replace(/<script type="importmap">[\s\S]*?<\/script>\n?/, "")
-  .replace(/<link rel="manifest"[^>]*>\n?/, "")
-  .replace(/<script type="module" src="js\/main.js"><\/script>/, () => `${pages}\n<script>${inline(code)}</script>`)
-  .replace(/<script src="sw-register.js"><\/script>\n?/, "");
+const swap = (from, to) => {
+  if (!from.test(html)) throw new Error(`index.html changed, not found: ${from}`);
+  html = html.replace(from, typeof to === "function" ? to : () => to);
+};
+swap(/<link rel="stylesheet" href="css\/app.css">\n<link rel="stylesheet" href="css\/fig.css">/, `<style>${css}</style>`);
+swap(/<script type="importmap">[\s\S]*?<\/script>\n?/, "");
+swap(/<link rel="manifest"[^>]*>\n?/, "");
+swap(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${dataUri("icons/icon-192.png", "image/png")}">`);
+swap(/<link rel="apple-touch-icon"[^>]*>/, `<link rel="apple-touch-icon" href="${dataUri("icons/icon-180.png", "image/png")}">`);
+swap(/<link rel="preload"[^>]*as="font"[^>]*>\n?/, "");
+swap(/<script type="module" src="js\/main.js"><\/script>/, `${pages}\n<script>${inline(code)}</script>`);
+swap(/<script src="sw-register.js"><\/script>\n?/, "");
 
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "a350-atpl-offline.html"), html);

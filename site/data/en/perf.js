@@ -65,25 +65,6 @@ ${quiz(
       { id: "distances-declarees", title: "Declared distances: TORA, TODA, ASDA, LDA", scene: "declared", parts: [],
         keywords: "TORA TODA ASDA LDA stopway clearway displaced threshold declared distances runway balanced field",
         html: `<p>The view shows a 3000 m runway with a 300 m displaced threshold, a 200 m stopway and a 400 m clearway. The coloured bars beside the runway are the four distances published by the aerodrome operator (AIP).</p>
-<figure class="rwy-fig"><svg viewBox="0 0 640 250" role="img" aria-label="Declared distances diagram">
-<style>.t{font:600 12px Inter,system-ui,sans-serif;fill:#e6edf5}.s{font:11px Inter,system-ui,sans-serif;fill:#9fb0c3}</style>
-<rect x="0" y="0" width="640" height="250" fill="#14211a" rx="8"/>
-<rect x="40" y="60" width="480" height="34" fill="#34373c"/>
-<rect x="520" y="60" width="32" height="34" fill="#55585d"/>
-<path d="M524 66l10 11-10 11M536 66l10 11-10 11" stroke="#e0b12a" stroke-width="3" fill="none"/>
-<rect x="520" y="40" width="64" height="74" fill="none" stroke="#6fe0a0" stroke-dasharray="5 4"/>
-<line x1="88" y1="60" x2="88" y2="94" stroke="#fff" stroke-width="3"/>
-<g stroke="#fff" stroke-width="2"><path d="M50 77h26M70 72l7 5-7 5"/></g>
-<line x1="40" y1="77" x2="520" y2="77" stroke="#fff" stroke-dasharray="8 6" opacity=".55"/>
-<text class="s" x="40" y="30">Displaced threshold</text><text class="s" x="470" y="30">Stopway</text><text class="s" x="560" y="30">Clearway</text>
-<g font-family="Inter,system-ui,sans-serif">
-<line x1="40" y1="128" x2="520" y2="128" stroke="#4cc2ff" stroke-width="5"/><text class="t" x="44" y="146">TORA = 3000 m</text>
-<line x1="40" y1="160" x2="552" y2="160" stroke="#ff9f43" stroke-width="5"/><text class="t" x="44" y="178">ASDA = TORA + stopway = 3200 m</text>
-<line x1="40" y1="192" x2="584" y2="192" stroke="#5ee08f" stroke-width="5"/><text class="t" x="44" y="210">TODA = TORA + clearway = 3400 m</text>
-<line x1="88" y1="224" x2="520" y2="224" stroke="#c58bff" stroke-width="5"/><text class="t" x="92" y="242">LDA = from the displaced threshold = 2700 m</text>
-</g>
-<text class="s" x="300" y="52">Runway 09 →</text>
-</svg><figcaption>Example runway: 3000 m, displaced threshold 300 m, stopway 200 m, clearway 400 m.</figcaption></figure>
 <ul><li><strong>TORA</strong> (take-off run available): runway length available for the take-off ground run.</li>
 <li><strong>ASDA</strong> (accelerate-stop distance available) = TORA + stopway. Used for a rejected take-off.</li>
 <li><strong>TODA</strong> (take-off distance available) = TORA + clearway. Used for the distance to 35 ft.</li>

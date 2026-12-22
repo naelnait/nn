@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { t as T } from "./i18n.js";
 import { DIM } from "./a350.js";
+import { canvas, countryMap, rng, texture } from "./tex.js";
 
 const KT = 0.5144; // m/s par nœud
 const FT = 0.3048;
@@ -47,35 +48,35 @@ function canvasTex(w, h, draw) {
   return t;
 }
 // Étiquette toujours face caméra, hauteur en mètres
-export function label(text, { color = "#ffffff", bg = "rgba(12,16,24,0.82)", h = 6, sub = "" } = {}) {
+export function label(text, { color = "#5b6470", h = 6, sub = "" } = {}) {
   const lines = sub ? [text, sub] : [text];
   const fs = 56;
-  const tmp = document.createElement("canvas").getContext("2d");
-  tmp.font = `600 ${fs}px Inter, system-ui, sans-serif`;
-  const tw = Math.max(...lines.map((l, i) => (tmp.font = `${i ? 500 : 600} ${i ? fs * 0.72 : fs}px Inter, system-ui, sans-serif`, tmp.measureText(l).width)));
-  const W = Math.ceil(tw + 56);
+  const font = (i) => `${i ? 400 : 700} ${i ? fs * 0.7 : fs}px "B612", "Segoe UI", Arial, sans-serif`;
+  const [, m] = canvas(8, 8);
+  const tw = Math.max(...lines.map((l, i) => ((m.font = font(i)), m.measureText(l).width)));
+  const W = Math.ceil(tw + 62);
   const H = Math.ceil(fs * (sub ? 1.95 : 1.35) + 20);
-  const tex = canvasTex(W, H, (g) => {
-    g.fillStyle = bg;
-    const r = 18;
-    g.beginPath();
-    g.roundRect(0, 0, W, H, r);
-    g.fill();
-    g.fillStyle = color;
-    g.fillRect(0, 0, 10, H);
-    g.textBaseline = "middle";
-    g.fillStyle = "#fff";
-    g.font = `600 ${fs}px Inter, system-ui, sans-serif`;
-    g.fillText(lines[0], 30, sub ? H * 0.34 : H / 2);
-    if (sub) {
-      g.fillStyle = "rgba(220,228,240,0.85)";
-      g.font = `500 ${fs * 0.72}px Inter, system-ui, sans-serif`;
-      g.fillText(lines[1], 30, H * 0.74);
-    }
-  });
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, fog: false }));
+  const [c, g] = canvas(W, H);
+  g.beginPath();
+  g.roundRect(0, 0, W, H, 8);
+  g.clip();
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, W, H);
+  g.fillStyle = color;
+  g.fillRect(0, 0, 12, H);
+  g.textBaseline = "middle";
+  g.fillStyle = "#16191d";
+  g.font = font(0);
+  g.fillText(lines[0], 34, sub ? H * 0.34 : H / 2);
+  if (sub) {
+    g.fillStyle = "#4a525c";
+    g.font = font(1);
+    g.fillText(lines[1], 34, H * 0.75);
+  }
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(c), depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
   sp.scale.set((h * W) / H, h, 1);
   sp.center.set(0, 0);
+  sp.userData.text = true;
   sp.renderOrder = 30;
   return sp;
 }
@@ -84,47 +85,166 @@ export function label(text, { color = "#ffffff", bg = "rgba(12,16,24,0.82)", h =
 function buildRunwayScene() {
   const g = new THREE.Group();
   g.name = "runway";
-  const white = new THREE.MeshStandardMaterial({ color: 0xeceff2, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xe4e6e5, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2 });
   const yellow = new THREE.MeshStandardMaterial({ color: 0xe0b12a, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
 
-  // herbe
-  const grass = canvasTex(512, 512, (c, w, h) => {
-    c.fillStyle = "#3d4a32";
-    c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 30000; i++) {
-      const v = Math.random();
-      c.fillStyle = `rgba(${60 + v * 40},${78 + v * 45},${44 + v * 25},0.35)`;
-      c.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  const R = rng(29);
+  const xm = RWY.start + RWY.length / 2;
+  const tile = (size, rx, ry, draw) => {
+    const [c, k] = canvas(size, size);
+    draw(k, size);
+    const t = texture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.anisotropy = 16;
+    return t;
+  };
+  const speckle = (k, n, S, f) => {
+    for (let i = 0; i < n; i++) {
+      k.fillStyle = f(R());
+      k.fillRect(R() * S, R() * S, 1 + R() * 2, 1 + R() * 3);
     }
-  });
-  grass.wrapS = grass.wrapT = THREE.RepeatWrapping;
-  grass.repeat.set(16000 / 60, 7000 / 60);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16000, 7000), new THREE.MeshStandardMaterial({ map: grass, roughness: 1, envMapIntensity: 0.3 }));
+  };
+  // campagne autour de l'aérodrome
+  const land = countryMap(1024);
+  land.repeat.set(9, 9);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(11000, 72), new THREE.MeshStandardMaterial({ map: land, roughness: 1, envMapIntensity: 0.35 }));
   ground.rotation.x = -Math.PI / 2;
-  ground.position.set(RWY.start + RWY.length / 2, Y - 0.45, 0);
-  ground.receiveShadow = true;
+  ground.position.set(xm, Y - 0.9, 0);
   g.add(ground);
-
-  // bande aménagée (strip) légèrement plus claire
-  g.add(flat(280, RWY.length + 120, new THREE.MeshStandardMaterial({ color: 0x4a5a3b, roughness: 1 }), RWY.start + RWY.length / 2, 0, -0.22));
-
-  // revêtement
-  const asphalt = canvasTex(256, 256, (c, w, h) => {
-    c.fillStyle = "#33363b";
-    c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 9000; i++) {
-      const v = 40 + Math.random() * 30;
-      c.fillStyle = `rgba(${v},${v + 2},${v + 5},0.4)`;
-      c.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+  // plateforme : herbe tondue en bandes parallèles à la piste
+  const lawn = (stripes) => (k, S) => {
+    k.fillStyle = "#73834f";
+    k.fillRect(0, 0, S, S);
+    if (stripes)
+      for (let i = 0; i < 4; i++) {
+        k.fillStyle = i % 2 ? "rgba(255,250,200,.075)" : "rgba(30,44,20,.085)";
+        k.fillRect(0, (i * S) / 4, S, S / 4);
+      }
+    speckle(k, 26000, S, (v) => `rgba(${v < 0.5 ? "58,72,38" : "150,160,104"},${0.1 + R() * 0.16})`);
+    for (let i = 0; i < 26; i++) {
+      const [x, y, r] = [R() * S, R() * S, 30 + R() * 90];
+      const gr = k.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, R() < 0.5 ? "rgba(160,150,96,.16)" : "rgba(54,72,36,.16)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      k.fillStyle = gr;
+      k.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
-  });
-  asphalt.wrapS = asphalt.wrapT = THREE.RepeatWrapping;
-  asphalt.repeat.set(RWY.length / 20, RWY.width / 20);
-  g.add(flat(RWY.width, RWY.length, new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.9 }), RWY.start + RWY.length / 2, 0, 0));
-  // traces de gomme dans les zones de toucher
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.95, transparent: true, opacity: 0.55, depthWrite: false });
-  g.add(flat(14, 700, rubber, RWY.threshold + 650, 0, 0.025));
-  g.add(flat(14, 700, rubber, RWY.end - 650, 0, 0.025));
+  };
+  const grass = (w, l, z, y, stripes) => {
+    const m = new THREE.MeshStandardMaterial({ map: tile(512, l / 56, w / 56, lawn(stripes)), roughness: 1, envMapIntensity: 0.35 });
+    g.add(flat(w, l, m, xm, z, y));
+  };
+  grass(1150, RWY.length + 1500, -180, -0.4, false);
+  grass(300, RWY.length + 520, 0, -0.2, true);
+  // piste, bretelles et voie de circulation
+  const bitumen = (k, S) => {
+    k.fillStyle = "#54575a";
+    k.fillRect(0, 0, S, S);
+    speckle(k, 30000, S, (v) => `rgba(${v < 0.55 ? "34,36,38" : "150,152,152"},${0.08 + R() * 0.2})`);
+    k.strokeStyle = "rgba(24,25,27,.35)";
+    k.lineWidth = 1.5;
+    for (const y of [0, S / 2]) {
+      k.beginPath();
+      k.moveTo(0, y + 1);
+      k.lineTo(S, y + 1);
+      k.stroke();
+    }
+    for (let i = 0; i < 5; i++) {
+      k.fillStyle = `rgba(${R() < 0.5 ? "30,31,33" : "110,112,112"},${0.05 + R() * 0.08})`;
+      k.fillRect(R() * S, R() * S, 60 + R() * 200, 20 + R() * 60);
+    }
+  };
+  const asphaltMat = (l, w, color = 0xffffff) => new THREE.MeshStandardMaterial({ map: tile(512, l / 22.5, w / 22.5, bitumen), color, roughness: 0.88, envMapIntensity: 0.5 });
+  g.add(flat(RWY.width + 15, RWY.length + 120, asphaltMat(RWY.length, 60, 0xc2c4c4), xm, 0, -0.02));
+  g.add(flat(RWY.width, RWY.length, asphaltMat(RWY.length, RWY.width), xm, 0, 0));
+  const TWY = -190;
+  g.add(flat(25, RWY.length + 60, asphaltMat(RWY.length, 25, 0xd8d6d0), xm, TWY, 0));
+  g.add(flat(0.3, RWY.length + 40, yellow, xm, TWY));
+  for (const x of [RWY.start + 14, RWY.start + 900, xm, RWY.end - 900, RWY.end - 14]) {
+    g.add(flat(-TWY - 24, 25, asphaltMat(25, 160, 0xd8d6d0), x, TWY / 2 - 12, -0.01));
+    g.add(flat(-TWY - 34, 0.3, yellow, x, TWY / 2 - 12));
+    // point d'attente : deux traits pleins, deux traits discontinus
+    for (const [i, z] of [-92, -91, -90, -89].entries()) {
+      if (i < 2) g.add(flat(0.3, 23, yellow, x, z));
+      else for (let q = -10; q <= 10; q += 2.5) g.add(flat(0.3, 1.2, yellow, x + q, z));
+    }
+  }
+  // traces de gomme dans les zones de toucher : deux faisceaux de part et d'autre de l'axe
+  const rubberTex = (() => {
+    const [c, k] = canvas(1024, 256);
+    for (let i = 0; i < 420; i++) {
+      const side = R() < 0.5 ? 84 : 172;
+      const y = side + (R() + R() + R() - 1.5) * 44;
+      const x = (R() + R()) * 420;
+      const len = 60 + R() * 260;
+      const gr = k.createLinearGradient(x, 0, x + len, 0);
+      gr.addColorStop(0, "rgba(20,21,23,0)");
+      gr.addColorStop(0.15, `rgba(20,21,23,${0.1 + R() * 0.16})`);
+      gr.addColorStop(1, "rgba(20,21,23,0)");
+      k.fillStyle = gr;
+      k.fillRect(x, y, len, 1.5 + R() * 3);
+    }
+    return texture(c);
+  })();
+  const rubber = new THREE.MeshStandardMaterial({ map: rubberTex, roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+  g.add(flat(26, 760, rubber, RWY.threshold + 560, 0, 0.055));
+  const far = flat(26, 760, rubber, RWY.end - 560, 0, 0.055);
+  far.rotation.z = Math.PI;
+  g.add(far);
+  // arbres : bosquets hors de la bande, plus denses au loin
+  const crown = new THREE.IcosahedronGeometry(1, 1);
+  {
+    const q = crown.attributes.position;
+    for (let i = 0; i < q.count; i++) {
+      const v = new THREE.Vector3().fromBufferAttribute(q, i);
+      const f = 1 + 0.16 * Math.sin(v.x * 9 + v.y * 7) * Math.cos(v.z * 8);
+      q.setXYZ(i, v.x * f, v.y * f, v.z * f);
+    }
+    crown.computeVertexNormals();
+  }
+  const N = 1400;
+  const trees = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, envMapIntensity: 0.3 }), N);
+  const mm = new THREE.Matrix4();
+  const tint = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const cl = Math.floor(i / 14);
+    const C = rng(1000 + cl);
+    const side = C() < 0.45 ? 1 : -1;
+    const cx = RWY.start - 1500 + C() * (RWY.length + 3000);
+    const cz = side > 0 ? 430 + C() ** 2 * 1700 : -790 - C() ** 2 * 1700;
+    const h = 8 + R() * 9;
+    const w = h * (0.42 + R() * 0.2);
+    mm.compose(new THREE.Vector3(cx + (R() - 0.5) * 230, Y + h * 0.48, cz + (R() - 0.5) * 60), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(w, h * 0.55, w));
+    trees.setMatrixAt(i, mm);
+    trees.setColorAt(i, tint.setHSL(0.25 + R() * 0.05, 0.2 + R() * 0.12, 0.2 + R() * 0.1));
+  }
+  g.add(trees);
+  // aérogare, hangars et tour de contrôle, de l'autre côté de la voie de circulation
+  const wall = new THREE.MeshStandardMaterial({ color: 0xd9dcdd, roughness: 0.8 });
+  const roof = new THREE.MeshStandardMaterial({ color: 0x8b949b, roughness: 0.7, metalness: 0.2 });
+  const pane = new THREE.MeshStandardMaterial({ color: 0x31424f, roughness: 0.2, metalness: 0.4 });
+  const block = (x, z, w, h, d, m = wall, y = 0) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    o.position.set(x, Y + y + h / 2, z);
+    g.add(o);
+  };
+  g.add(flat(230, 1250, asphaltMat(1250, 230, 0xe2e1db), RWY.start + 1250, -330, -0.02));
+  for (const [x, w] of [[760, 110], [890, 110], [1700, 130]]) {
+    block(RWY.start + x, -500, w, 19, 80);
+    block(RWY.start + x, -500, w + 3, 2.4, 83, roof, 19);
+    block(RWY.start + x, -459.6, w * 0.82, 14, 0.8, new THREE.MeshStandardMaterial({ color: 0xaab3b9, roughness: 0.7 }));
+  }
+  block(RWY.start + 1290, -500, 420, 13, 52);
+  block(RWY.start + 1290, -473.4, 410, 7, 1, pane, 3);
+  block(RWY.start + 1290, -498, 432, 1.8, 62, roof, 13);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.6, 42, 20), wall);
+  shaft.position.set(RWY.start + 1560, Y + 21, -520);
+  const cab = new THREE.Mesh(new THREE.CylinderGeometry(8.4, 6, 6.5, 12), pane);
+  cab.position.set(RWY.start + 1560, Y + 45, -520);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(8.9, 8.9, 1.2, 12), roof);
+  cap.position.set(RWY.start + 1560, Y + 49, -520);
+  g.add(shaft, cab, cap);
 
   // bords et axe
   for (const z of [-RWY.width / 2 + 0.6, RWY.width / 2 - 0.6]) g.add(flat(0.9, RWY.length, white, RWY.start + RWY.length / 2, z));
@@ -143,7 +263,7 @@ function buildRunwayScene() {
       c.fillStyle = "rgba(0,0,0,0)";
       c.clearRect(0, 0, w, h);
       c.fillStyle = "#eceff2";
-      c.font = "700 300px 'DIN Alternate', 'Arial Narrow', Arial, sans-serif";
+      c.font = '700 300px "B612", Arial, sans-serif';
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.save();
@@ -185,7 +305,7 @@ function buildRunwayScene() {
     g.add(head);
   }
   // prolongement d'arrêt (stopway) : chevrons jaunes
-  g.add(flat(RWY.width, RWY.stopway, new THREE.MeshStandardMaterial({ map: asphalt, color: 0xb8b8b8, roughness: 0.9 }), RWY.end + RWY.stopway / 2, 0, 0));
+  g.add(flat(RWY.width, RWY.stopway, asphaltMat(RWY.stopway, RWY.width, 0xb4b6b6), RWY.end + RWY.stopway / 2, 0, 0));
   for (let i = 0; i < 4; i++) {
     const x = RWY.end + 25 + i * 45;
     for (const s of [1, -1]) {
@@ -196,7 +316,7 @@ function buildRunwayScene() {
   }
   // prolongement dégagé (clearway) : zone matérialisée en tirets
   const cw = new THREE.Group();
-  const cwMat = new THREE.MeshBasicMaterial({ color: 0x6fe0a0, transparent: true, opacity: 0.85 });
+  const cwMat = new THREE.MeshBasicMaterial({ color: 0x1c8a5a, transparent: true, opacity: 0.85 });
   const x1 = RWY.end;
   const x2 = RWY.end + RWY.clearway;
   const hw = RWY.clearwayWidth / 2;
@@ -217,6 +337,15 @@ function buildRunwayScene() {
   sock.rotation.z = Math.PI / 2;
   sock.position.set(RWY.threshold + 302, Y + 5.6, -110);
   g.add(sock);
+  // PAPI à gauche de la piste 09, réglé sur 3° : deux blanches, deux rouges
+  for (let i = 0; i < 4; i++) {
+    const z = -(RWY.width / 2 + 15 + i * 9);
+    block(RWY.threshold + 420, z, 1.4, 0.7, 1.8, new THREE.MeshStandardMaterial({ color: 0xd8882a, roughness: 0.6 }), 0.3);
+    const eye = new THREE.Mesh(new THREE.CircleGeometry(0.62, 16), new THREE.MeshBasicMaterial({ color: i < 2 ? 0xff3b2e : 0xffffff, fog: false, toneMapped: false }));
+    eye.rotation.y = -Math.PI / 2;
+    eye.position.set(RWY.threshold + 419.2, Y + 0.68, z);
+    g.add(eye);
+  }
   return g;
 }
 
@@ -224,10 +353,10 @@ function buildRunwayScene() {
 function buildDeclared() {
   const g = new THREE.Group();
   const bars = [
-    ["TORA", DECLARED.TORA, RWY.start, "#4cc2ff", T("roulement disponible", "take-off run available")],
-    ["ASDA", DECLARED.ASDA, RWY.start, "#ff9f43", T("TORA + prolongement d'arrêt", "TORA + stopway")],
-    ["TODA", DECLARED.TODA, RWY.start, "#5ee08f", T("TORA + prolongement dégagé", "TORA + clearway")],
-    ["LDA", DECLARED.LDA, RWY.threshold, "#c58bff", T("depuis le seuil décalé", "from the displaced threshold")],
+    ["TORA", DECLARED.TORA, RWY.start, "#1f62c4", T("roulement disponible", "take-off run available")],
+    ["ASDA", DECLARED.ASDA, RWY.start, "#c07a00", T("TORA + prolongement d'arrêt", "TORA + stopway")],
+    ["TODA", DECLARED.TODA, RWY.start, "#1c8a5a", T("TORA + prolongement dégagé", "TORA + clearway")],
+    ["LDA", DECLARED.LDA, RWY.threshold, "#7a4bb0", T("depuis le seuil décalé", "from the displaced threshold")],
   ];
   bars.forEach(([name, len, x0, color, sub], i) => {
     const z = -(RWY.width / 2 + 90 + i * 150);
@@ -255,10 +384,10 @@ function buildDeclared() {
     [RWY.end + RWY.clearway - 40, T("Prolongement dégagé", "Clearway"), T("clearway 400 m : pas d'obstacle, sous contrôle", "400 m: free of obstacles, under airport control")],
   ];
   notes.forEach(([x, t, sub], i) => {
-    const l = label(t, { color: "#e6edf5", h: 85, sub });
+    const l = label(t, { color: "#5b6470", h: 85, sub });
     l.position.set(x - (i === 0 ? 150 : 260), Y + 10, RWY.width / 2 + 150 + (i === 2 ? 110 : 0));
     // repère vertical vers la zone désignée
-    const m = new THREE.Mesh(new THREE.BoxGeometry(3, 0.5, 120 + (i === 2 ? 110 : 0)), new THREE.MeshBasicMaterial({ color: 0xe6edf5, transparent: true, opacity: 0.5, fog: false }));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(3, 0.5, 120 + (i === 2 ? 110 : 0)), new THREE.MeshBasicMaterial({ color: 0x5b6470, transparent: true, opacity: 0.5, fog: false }));
     m.position.set(x, Y + 0.4, RWY.width / 2 + 90 + (i === 2 ? 55 : 0));
     g.add(m);
     g.add(l);
@@ -429,16 +558,16 @@ export function createRunway(viewer, hudEl) {
   };
   const bracket = (x0, x1, text, color, z, sub) => {
     const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), fog: false });
-    const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.6, 2.5), mat);
-    b.position.set((x0 + x1) / 2, Y + 0.6, z);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.12, 1.1), mat);
+    b.position.set((x0 + x1) / 2, Y + 0.12, z);
     built.marks.add(b);
     for (const x of [x0, x1]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(1.2, 6, 4), mat);
-      c.position.set(x, Y + 3, z);
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3, 2.4), mat);
+      c.position.set(x, Y + 1.5, z);
       built.marks.add(c);
     }
     const l = label(text, { color, h: 7, sub });
-    l.position.set(x0 + 90, Y + 4, z);
+    l.position.set(x0 + 90, Y + 1.4, z);
     built.marks.add(l);
   };
 
@@ -446,12 +575,12 @@ export function createRunway(viewer, hudEl) {
     const { TO } = built;
     const e = TO.ev;
     const X = (x) => toStartX + x;
-    post(X(e.V1.x), "V1", "#ffd166", T("vitesse de décision", "decision speed"));
-    post(X(e.VR.x), "VR", "#4cc2ff", T("rotation", "rotation"));
-    post(X(e.LOF.x), "VLOF", "#5ee08f", T("décollage des roues", "lift-off"));
+    post(X(e.V1.x), "V1", "#c07a00", T("vitesse de décision", "decision speed"));
+    post(X(e.VR.x), "VR", "#1f62c4", T("rotation", "rotation"));
+    post(X(e.LOF.x), "VLOF", "#1c8a5a", T("décollage des roues", "lift-off"));
     // écran de 35 ft : portique
     const x35 = X(e.F35.x);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xff6b6b, fog: false });
+    const mat = new THREE.MeshBasicMaterial({ color: 0xb3125f, fog: false });
     for (const z of [-30, 30]) {
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.5, 35 * FT, 0.5), mat);
       p.position.set(x35, Y + (35 * FT) / 2, z);
@@ -460,24 +589,24 @@ export function createRunway(viewer, hudEl) {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 60), mat);
     bar.position.set(x35, Y + 35 * FT, 0);
     built.marks.add(bar);
-    const l = label("35 ft · V2", { color: "#ff6b6b", h: 7, sub: T("fin de la distance de décollage", "end of the takeoff distance") });
+    const l = label("35 ft · V2", { color: "#b3125f", h: 7, sub: T("fin de la distance de décollage", "end of the takeoff distance") });
     l.position.set(x35 + 1, Y + 35 * FT + 2, -30);
     built.marks.add(l);
-    bracket(X(0), x35, T(`Distance de décollage ≈ ${Math.round(e.F35.x / 10) * 10} m`, `Takeoff distance ≈ ${Math.round(e.F35.x / 10) * 10} m`), "#ff6b6b", RWY.width / 2 + 22, T("du lâcher des freins à 35 ft (tous moteurs)", "brake release to 35 ft (all engines)"));
-    bracket(X(0), X(e.LOF.x), T(`Roulement ≈ ${Math.round(e.LOF.x / 10) * 10} m`, `Ground run ≈ ${Math.round(e.LOF.x / 10) * 10} m`), "#5ee08f", RWY.width / 2 + 40, T("jusqu'au décollage des roues", "to lift-off"));
+    bracket(X(0), x35, T(`Distance de décollage ≈ ${Math.round(e.F35.x / 10) * 10} m`, `Takeoff distance ≈ ${Math.round(e.F35.x / 10) * 10} m`), "#b3125f", RWY.width / 2 + 22, T("du lâcher des freins à 35 ft (tous moteurs)", "brake release to 35 ft (all engines)"));
+    bracket(X(0), X(e.LOF.x), T(`Roulement ≈ ${Math.round(e.LOF.x / 10) * 10} m`, `Ground run ≈ ${Math.round(e.LOF.x / 10) * 10} m`), "#1c8a5a", RWY.width / 2 + 40, T("jusqu'au décollage des roues", "to lift-off"));
   };
   const setupLanding = () => {
     const { LDG } = built;
     const e = LDG.ev;
     const X = (x) => ldgThresholdX + x;
-    post(X(0), "50 ft", "#c58bff", T("passage du seuil", "over the threshold"));
-    post(X(e.FLARE.x), T("Arrondi", "Flare"), "#4cc2ff", "≈ 30 ft");
-    post(X(e.TD.x), T("Toucher", "Touchdown"), "#ffd166", T("déporteurs, inverseurs", "spoilers, reversers"));
-    post(X(e.STOP.x), T("Arrêt", "Stop"), "#ff6b6b", "");
+    post(X(0), "50 ft", "#7a4bb0", T("passage du seuil", "over the threshold"));
+    post(X(e.FLARE.x), T("Arrondi", "Flare"), "#1f62c4", "≈ 30 ft");
+    post(X(e.TD.x), T("Toucher", "Touchdown"), "#c07a00", T("déporteurs, inverseurs", "spoilers, reversers"));
+    post(X(e.STOP.x), T("Arrêt", "Stop"), "#b3125f", "");
     const dist = e.STOP.x;
-    bracket(X(0), X(dist), T(`Distance d'atterrissage ≈ ${Math.round(dist / 10) * 10} m`, `Landing distance ≈ ${Math.round(dist / 10) * 10} m`), "#ffd166", RWY.width / 2 + 22, T("certifiée, depuis 50 ft au seuil (piste sèche)", "certified, from 50 ft over the threshold (dry runway)"));
-    bracket(X(0), X(dist / 0.6), T(`Requise ≈ ${Math.round(dist / 0.6 / 10) * 10} m`, `Required ≈ ${Math.round(dist / 0.6 / 10) * 10} m`), "#ff9f43", RWY.width / 2 + 40, T("= certifiée ÷ 0,6 (× 1,67), à comparer à la LDA", "= certified ÷ 0.6 (× 1.67), compare with the LDA"));
-    bracket(X(0), X(DECLARED.LDA), `LDA ${DECLARED.LDA} m`, "#c58bff", RWY.width / 2 + 58, T("distance d'atterrissage utilisable", "landing distance available"));
+    bracket(X(0), X(dist), T(`Distance d'atterrissage ≈ ${Math.round(dist / 10) * 10} m`, `Landing distance ≈ ${Math.round(dist / 10) * 10} m`), "#c07a00", RWY.width / 2 + 22, T("certifiée, depuis 50 ft au seuil (piste sèche)", "certified, from 50 ft over the threshold (dry runway)"));
+    bracket(X(0), X(dist / 0.6), T(`Requise ≈ ${Math.round(dist / 0.6 / 10) * 10} m`, `Required ≈ ${Math.round(dist / 0.6 / 10) * 10} m`), "#c07a00", RWY.width / 2 + 40, T("= certifiée ÷ 0,6 (× 1,67), à comparer à la LDA", "= certified ÷ 0.6 (× 1.67), compare with the LDA"));
+    bracket(X(0), X(DECLARED.LDA), `LDA ${DECLARED.LDA} m`, "#7a4bb0", RWY.width / 2 + 58, T("distance d'atterrissage utilisable", "landing distance available"));
   };
 
   const fmt = (v) => `${Math.round(v / KT)} kt`;
@@ -528,9 +657,9 @@ export function createRunway(viewer, hudEl) {
 
   // vues de piste (repère monde)
   Object.assign(viewer.VIEWS, {
-    rwyDeclared: { target: [RWY.start + 1720, 0, -230], dir: [0, 1.5, 0.7], dist: 5300 },
+    rwyDeclared: { target: [RWY.start + 1720, 0, -230], dir: [0, 1.5, 0.7], dist: 4500 },
     rwyTakeoff: { target: [toStartX + 20, -2, 0], dir: [-0.35, 0.22, 1], dist: 115 },
-    rwyLanding: { target: [ldgThresholdX - 1095, 62, 0], dir: [-0.45, 0.16, 1], dist: 105 },
+    rwyLanding: { target: [ldgThresholdX - 1095, 62, 0], dir: [-1, 0.13, 0.5], dist: 105 },
   });
 
   return {

@@ -18,6 +18,7 @@ const err = (m) => { errors++; console.log("  ✗ " + m); };
 const sig = (s) => JSON.stringify(s.chapters.map((c) => [c.id, c.topics.map((t) => [t.id, t.view, t.scene, t.parts, t.components, t.layers, t.overlays, t.anim, t.controls, t.loop, t.flight, t.explode])]));
 let topics = 0;
 for (const file of readdirSync(site + "data/en")) {
+  if (file === "piston.js") continue; // a chapter of agk.js
   const fr = (await import(site + "data/" + file)).default;
   const en = (await import(site + "data/en/" + file)).default;
   if (sig(fr) !== sig(en)) err(`${file}: French and English structures differ`);
@@ -37,6 +38,24 @@ for (const file of readdirSync(site + "data/en")) {
   const n = fr.chapters.reduce((a, c) => a + c.topics.length, 0);
   topics += n;
   console.log(`${file.padEnd(16)} ${String(n).padStart(3)} topics  FR ${String(JSON.stringify(fr).length).padStart(6)}  EN ${String(JSON.stringify(en).length).padStart(6)} chars`);
+}
+
+// views of the lessons: every key names a lesson, every other aircraft part has its card
+const { SUBJECTS } = await import(site + "data/index.js");
+const keys = new Set(SUBJECTS.flatMap((s) => s.chapters.flatMap((c) => c.topics.map((t) => `${s.id}/${c.id}/${t.id}`))));
+const { VISUALS } = await import(site + "data/visuals.js");
+const { PART_INFO } = await import(site + "data/parts.js");
+const card = (id) => Object.keys(PART_INFO).some((k) => k === id || (k.endsWith("*") && id.startsWith(k.slice(0, -1))));
+for (const [key, v] of Object.entries(VISUALS)) {
+  if (!keys.has(key)) err(`visuals.js: no lesson ${key}`);
+  for (const sc of v.scenes ?? []) for (const id of [...(sc.labels ?? []), ...(sc.parts ?? [])]) if (!card(id)) err(`visuals.js ${key}: part ${id} has no card`);
+}
+for (const file of readdirSync(site + "js/fig").filter((f) => f !== "kit.js" && f !== "aero.js")) {
+  const figs = (await import(site + "js/fig/" + file)).default;
+  for (const [key, list] of Object.entries(figs)) {
+    if (!keys.has(key)) err(`${file}: no lesson ${key}`);
+    for (const d of list) for (const part of ["t", "c"]) if (d[part] && (d[part].length !== 2 || d[part].some((x) => !x))) err(`${file} ${key}: ${part} needs French and English`);
+  }
 }
 console.log(`${topics} topics, ${errors} error(s)`);
 process.exit(errors ? 1 : 0);

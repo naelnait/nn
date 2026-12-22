@@ -6,6 +6,7 @@ import { Build, DEG, V, box, createRegistry, downSign, hinged, lathe, loft, mesh
 import { LIVERY, canvas, texture, wingMaps } from "./tex.js";
 import { ENGINE_MAT, buildFlatFour } from "./piston.js";
 import { bladeGeometry } from "./bench.js";
+import { buildPanel } from "./panel172.js";
 
 export const C172 = { length: 8.28, span: 11.0, height: 2.72, prop: 1.93, wingArea: 16.2, propY: 1.22 };
 const X0 = 2.65; // u of the origin
@@ -233,6 +234,7 @@ export function buildC172() {
   add("windows", T("Pare-brise et glaces", "Windshield and windows"), win, "cabine");
   win.renderOrder = 5;
   const cabin = new THREE.Group();
+  let panel;
   {
     const seatM = std(0x4b5058, 0.85, 0);
     const trim = std(0x2c3036, 0.8, 0);
@@ -255,19 +257,8 @@ export function buildC172() {
     // instrument panel, glare shield, yokes, pedals, central controls
     const pan = box(0.05, 0.42, 0.98, trim, X(1.95), 1.46, 0);
     cabin.add(pan, box(0.26, 0.03, 0.98, trim, X(1.86), 1.665, 0));
-    const face = (y, z, r, c) => {
-      const o = mesh(new THREE.CylinderGeometry(r, r, 0.012, 28), std(c, 0.3, 0.1), false);
-      o.rotation.z = Math.PI / 2;
-      o.position.set(X(1.95) - 0.028, y, z);
-      cabin.add(o);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.005, 8, 32), metal);
-      ring.rotation.y = Math.PI / 2;
-      ring.position.copy(o.position).add(V(-0.006, 0, 0));
-      cabin.add(ring, box(0.004, r * 0.75, 0.005, std(0xf5f6f7, 0.6, 0), X(1.95) - 0.036, y + r * 0.35, z));
-    };
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) face(1.58 - j * 0.125, -0.38 + i * 0.125, 0.052, 0x101215);
-    for (let j = 0; j < 4; j++) face(1.58 - j * 0.06, -0.02, 0.022, 0x101215);
-    cabin.add(box(0.012, 0.26, 0.17, std(0x0c1318, 0.15, 0), X(1.95) - 0.03, 1.5, 0.13));
+    panel = buildPanel({ x: X(1.95) - 0.0255, dark, metal });
+    cabin.add(panel.group);
     for (const z of [-0.25, 0.25]) {
       const y = new THREE.Group();
       y.add(strut(V(0.18, 0, 0), V(-0.02, 0, 0), 0.012, metal), tube([V(-0.03, 0.08, -0.15), V(-0.03, 0.0, -0.16), V(-0.02, -0.05, -0.1), V(-0.02, -0.03, 0), V(-0.02, -0.05, 0.1), V(-0.03, 0, 0.16), V(-0.03, 0.08, 0.15)], 0.014, dark));
@@ -601,7 +592,7 @@ export function buildC172() {
   const fx = buildEffects(root);
 
   // ---------------------------------------------------------------- state
-  const S = { flaps: 0, aileron: 0, elevator: 0, rudder: 0, trim: 0, rpm: 0, cowl: 0, explode: 0 };
+  const S = { flaps: 0, aileron: 0, elevator: 0, rudder: 0, trim: 0, rpm: 0, cowl: 0, explode: 0, live: 0, ias: 0, alt: 300, qnh: 1013, pb: 0, pp: 0, hdg: 40 };
   const moves = [];
   const mv = (o, x, y, z) => o && moves.push({ o, base: o.position.clone(), off: V(x, y, z) });
   mv(cowl, 0.3, 0.95, 0);
@@ -641,8 +632,12 @@ export function buildC172() {
     if (!k) cowl.position.y = cowl.userData.y0 + S.cowl * 0.75;
     const fast = S.rpm > 0.35;
     blur.visible = fast && !k;
-    blades.forEach((b) => (b.material.transparent = fast));
+    if (bladeM.transparent !== fast) {
+      bladeM.transparent = fast; // the material of the blades, not the one they wear when highlighted
+      bladeM.needsUpdate = true;
+    }
     bladeM.opacity = fast ? 0.35 : 1;
+    panel.update(S);
   };
   cowl.userData.y0 = cowl.position.y;
   // deflection signs: elevator + = nose up (trailing edge up), rudder + = to the right
@@ -663,6 +658,7 @@ export function buildC172() {
     spin(dt) {
       prop.rotation.x += Math.min(S.rpm, 0.5) * 34 * dt;
       if (S.rpm > 0) eng.state.deg = (eng.state.deg + S.rpm * 700 * dt) % 720;
+      panel.tick(dt, S);
       fx.tick(dt, S);
     },
     views: {
@@ -676,9 +672,10 @@ export function buildC172() {
       wingRear: { target: [-0.7, 2.0, 2.2], dir: [-1, 0.4, 0.5], dist: 9 },
       engine: { target: [1.75, 1.2, 0], dir: [0.75, 0.35, 0.9], dist: 4.6 },
       cockpit: { target: [0.25, 1.4, 0], dir: [0.35, 0.08, 1], dist: 5.2 },
-      panel: { target: [0.7, 1.47, -0.1], dir: [-1, 0.2, -0.1], dist: 0.86 },
+      panel: { target: [0.7, 1.475, -0.15], dir: [-1, 0.2, -0.06], dist: 0.92 },
       tail: { target: [-4.7, 1.7, 0], dir: [-0.75, 0.4, 0.8], dist: 7 },
       gear: { target: [0.2, 0.4, 0.4], dir: [0.8, 0.12, 0.9], dist: 6 },
+      effects: { target: [-1.1, 1.3, 0], dir: [0.42, 0.42, -0.95], dist: 14.5 },
       prop: { target: [2.2, 1.25, 0], dir: [0.8, 0.15, 0.7], dist: 6.2 },
     },
   };

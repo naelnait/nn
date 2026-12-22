@@ -13,7 +13,8 @@ const num = (v, d = 0) => {
   return LANG === "fr" ? s.replace(".", ",") : s;
 };
 
-export function createFlightDemo(viewer, stage) {
+// hud: element that receives the read-outs (under the 3D view)
+export function createFlightDemo(viewer, stage, host = stage) {
   const sim = createSim();
   const S = viewer.model.state;
   // centre of gravity in scene coordinates (about 25 % of the mean aerodynamic chord)
@@ -22,42 +23,12 @@ export function createFlightDemo(viewer, stage) {
   const q = new THREE.Quaternion();
   const e = new THREE.Euler(0, 0, 0, "YZX");
 
-  // cloud deck far below: a horizon reference so that bank and pitch can be read
-  const deck = (() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 512;
-    const g = c.getContext("2d");
-    g.fillStyle = "#8c9bb0";
-    g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 900; i++) {
-      const x = Math.random() * 512;
-      const y = Math.random() * 512;
-      const r = 8 + Math.random() * 40;
-      const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      const v = 200 + Math.random() * 55;
-      gr.addColorStop(0, `rgba(${v},${v},${v + 5},0.35)`);
-      gr.addColorStop(1, `rgba(${v},${v},${v + 5},0)`);
-      g.fillStyle = gr;
-      g.fillRect(x - r, y - r, 2 * r, 2 * r);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(60, 60);
-    const m = new THREE.Mesh(new THREE.CircleGeometry(14000, 64), new THREE.MeshBasicMaterial({ map: t, fog: true }));
-    m.rotation.x = -Math.PI / 2;
-    m.position.y = -900;
-    m.visible = false;
-    viewer.scene.add(m);
-    return m;
-  })();
-
   // read-out
   const hud = document.createElement("div");
   hud.className = "fd-hud";
   hud.hidden = true;
-  hud.innerHTML = `<div class="fd-top"><b class="fd-phase"></b><span class="fd-btns"><button type="button" class="chip" data-fd="pause" aria-label="Pause">${icon("pause")}</button><button type="button" class="chip" data-fd="replay">↺ ${T("Rejouer", "Replay")}</button></span></div><div class="fd-vals"></div><canvas class="fd-chart" width="520" height="70"></canvas><div class="fd-leg"></div>`;
-  stage.appendChild(hud);
+  hud.innerHTML = `<div class="fd-top"><b class="fd-phase"></b><span class="fd-btns"><button type="button" class="chip" data-fd="pause" aria-label="Pause">${icon("pause")}</button><button type="button" class="chip" data-fd="replay">${T("Rejouer", "Replay")}</button></span></div><div class="fd-vals"></div><canvas class="fd-chart" width="1040" height="112"></canvas><div class="fd-leg"></div>`;
+  host.prepend(hud);
   const phaseEl = hud.querySelector(".fd-phase");
   const valsEl = hud.querySelector(".fd-vals");
   const legEl = hud.querySelector(".fd-leg");
@@ -101,13 +72,13 @@ export function createFlightDemo(viewer, stage) {
     const t0 = t1 - span;
     for (const c of sc.chart) {
       cg.strokeStyle = c.color;
-      cg.lineWidth = 1.6;
+      cg.lineWidth = 3;
       cg.beginPath();
       let first = true;
       for (const h of hist) {
         if (h.t < t0) continue;
         const x = ((h.t - t0) / span) * W;
-        const y = H - 4 - ((h.v[c.key] - c.min) / (c.max - c.min)) * (H - 8);
+        const y = H - 8 - ((h.v[c.key] - c.min) / (c.max - c.min)) * (H - 16);
         if (first) cg.moveTo(x, y);
         else cg.lineTo(x, y);
         first = false;
@@ -179,7 +150,7 @@ export function createFlightDemo(viewer, stage) {
     } else {
       reset();
       paused = false;
-      hud.querySelector('[data-fd="pause"]').textContent = "❚❚";
+      hud.querySelector('[data-fd="pause"]').innerHTML = icon("pause");
     }
   });
 
@@ -190,11 +161,10 @@ export function createFlightDemo(viewer, stage) {
       sc = s;
       reset();
       paused = false;
-      hud.querySelector('[data-fd="pause"]').textContent = "❚❚";
+      hud.querySelector('[data-fd="pause"]').innerHTML = icon("pause");
       viewer.setLoop(null);
       viewer.cancelTween();
       viewer.setEnvironment("air");
-      deck.visible = true;
       Object.assign(S, { gear: 0, flaps: 0, slats: 0, spoilers: 0, speedbrake: 0, reverser: 0, fan: 0.8, ths: 0 });
       legEl.innerHTML = s.chart.map((c) => `<span><i style="background:${c.color}"></i>${c.label}</span>`).join("");
       lastPhase = "";
@@ -208,7 +178,6 @@ export function createFlightDemo(viewer, stage) {
       if (!sc) return;
       sc = null;
       hud.hidden = true;
-      deck.visible = false;
       stage.classList.remove("flight-mode");
       viewer.resetRig();
       viewer.setEnvironment("apron");

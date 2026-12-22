@@ -1,6 +1,7 @@
 // Couches de systèmes affichées en surimpression (modèle « fantôme »).
 // Implantation schématique : les tracés montrent le principe et les grandes zones, pas le routage réel des tuyauteries.
 import * as THREE from "three";
+import { plate } from "./tex.js";
 import { t as tl } from "./i18n.js";
 import { wingPoint, wingVolume, fuselagePoint, DIM } from "./a350.js";
 import { buildComponent } from "./components3d.js";
@@ -497,34 +498,29 @@ export const focusComponent = (id) => focusApi.set(id);
 export function buildOverlays(viewer) {
   const forces = new THREE.Group();
   const arrow = (dir, origin, len, color, label) => {
-    const a = new THREE.ArrowHelper(new THREE.Vector3(...dir).normalize(), new THREE.Vector3(...origin), len, color, len * 0.18, len * 0.09);
-    a.line.material.linewidth = 2;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, len * 0.82, 10), new THREE.MeshBasicMaterial({ color }));
-    shaft.position.y = (len * 0.82) / 2;
-    a.add(shaft);
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 64;
-    const x = c.getContext("2d");
-    x.font = "600 34px system-ui, sans-serif";
-    x.fillStyle = "#" + new THREE.Color(color).getHexString();
-    x.textAlign = "center";
-    x.fillText(label, 128, 44);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
-    sp.scale.set(8, 2, 1);
-    sp.position.y = len + 1.6;
-    sp.renderOrder = 11;
+    const a = new THREE.Group();
+    a.position.set(...origin);
+    a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...dir).normalize());
+    const m = new THREE.MeshBasicMaterial({ color, toneMapped: false, fog: false });
+    const head = Math.min(2.6, len * 0.3);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, len - head, 20), m);
+    shaft.position.y = (len - head) / 2;
+    const tipm = new THREE.Mesh(new THREE.ConeGeometry(0.95, head, 28), m);
+    tipm.position.y = len - head / 2;
+    a.add(shaft, tipm);
+    const sp = plate(label, color, 2);
+    sp.position.y = len + 1.9;
     a.add(sp);
     return a;
   };
   const cg = [-30.5, -0.4, 0];
-  forces.add(arrow([0, 1, 0], [-30.0, 2.5, 0], 13, 0x4cc2ff, tl("Portance", "Lift")));
-  const weight = arrow([0, -1, 0], [cg[0] - 1, -3.2, 0], 12, 0xff6b6b, tl("Poids", "Weight"));
+  forces.add(arrow([0, 1, 0], [-30.0, 2.5, 0], 13, 0x1f62c4, tl("Portance", "Lift")));
+  const weight = arrow([0, -1, 0], [cg[0] - 1, -3.2, 0], 12, 0xc07a00, tl("Poids", "Weight"));
   weight.userData.kind = "weight"; // kept vertical when the aircraft banks (flight demos)
   forces.add(weight);
-  forces.add(arrow([1, 0, 0], [-24, -2.95, 12.5], 10, 0x5fd38d, tl("Poussée", "Thrust")));
-  forces.add(arrow([-1, 0, 0], [-67.5, 0.9, 0], 9, 0xffb648, tl("Traînée", "Drag")));
-  forces.add(arrow([0, -1, 0], [-62, 6.0, 0], 4, 0xc084fc, tl("Déportance", "Tail downforce")));
+  forces.add(arrow([1, 0, 0], [-24, -2.95, 12.5], 10, 0xb3125f, tl("Poussée", "Thrust")));
+  forces.add(arrow([-1, 0, 0], [-67.5, 0.9, 0], 9, 0x1c8a5a, tl("Traînée", "Drag")));
+  forces.add(arrow([0, -1, 0], [-62, 6.0, 0], 5, 0x5b6470, tl("Déportance", "Tail downforce")));
   forces.traverse((o) => {
     if (o.material) {
       o.material.depthTest = false;

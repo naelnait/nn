@@ -117,12 +117,10 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS, stage }) {
   tags.className = "board-tags";
   tags.hidden = true;
   stage.querySelector("canvas").after(tags);
-  // Part of the stage left free by the view toolbar (top) and the edges, in CSS pixels.
+  // Part of the stage left free by the edges, in CSS pixels.
   const free = () => {
     const s = stage.getBoundingClientRect();
-    const bar = stage.querySelector(".toolbar")?.getBoundingClientRect();
-    const top = bar && bar.height ? bar.bottom - s.top + 8 : 8;
-    return { w: s.width || 1, h: s.height || 1, top: Math.min(top, s.height * 0.4), bottom: 8 };
+    return { w: s.width || 1, h: s.height || 1, top: 8, bottom: 8 };
   };
   const AIR = 15.5; // height kept for the aircraft under the board (m)
   const W = 64; // board width, about the aircraft length (m)
@@ -339,13 +337,10 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS, stage }) {
     } else if (k === 1 && dir > 0) dir = 0;
   });
   let onEnd = null;
-  // On a system board the system chips fold into their menu and, on a phone, the 3D view gets taller.
+  // On a phone the 3D view gets taller while a system board is out.
   const setStage = (on) => {
     stage.classList.toggle("board", on);
     document.body.classList.toggle("board-open", on);
-    if (!on) return;
-    stage.querySelector(".layers")?.classList.remove("open");
-    stage.querySelector(".layers-toggle")?.setAttribute("aria-expanded", "false");
   };
 
   const framing = (which) => {
@@ -368,7 +363,7 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS, stage }) {
     // metres per pixel at the board's depth, by the tighter of the two directions
     const mpp = Math.max((x1 - x0) / (fr.w * 0.98), (y1 - y0) / usable);
     const d = (mpp * fr.h) / 2 / vt + 7;
-    box.translate(V(0, ((fr.top - fr.bottom) / 2) * mpp, 0)); // centred under the toolbar
+    box.translate(V(0, ((fr.top - fr.bottom) / 2) * mpp, 0));
     viewer.frameBox(box, { dir: V(0.03, 0.06, 1), dist: d, exact: true });
   };
 
@@ -427,7 +422,7 @@ export function createExplode(viewer, { LAYERS, COMP_OBJECTS, stage }) {
           if (!extra) {
             extra = document.createElement("div");
             extra.className = "tags board-legend";
-            root.querySelector("h1")?.after(extra);
+            root.querySelector("h1") ? root.querySelector("h1").after(extra) : root.prepend(extra);
           }
           a = document.createElement("a");
           a.className = "tag comp";

@@ -482,3 +482,14 @@ export function mountFigure(host, def) {
     },
   };
 }
+
+// still drawing of a figure in its first state, without controls (index pages)
+export function thumbnail(def) {
+  const S = { T: 1.7, k: 0 };
+  for (const [k, c] of Object.entries(def.s ?? {})) S[k] = c.v ?? (c.o ? c.o[0][0] : c.b ? false : c.min);
+  U = ++UID;
+  PN = 0;
+  clock = S.T;
+  F = 15;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${def.d(S)}</svg>`;
+}
