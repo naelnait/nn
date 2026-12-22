@@ -14,6 +14,20 @@ import { LANG, t as T } from "../i18n.js";
 
 export const W = 640;
 export const H = 440;
+// framed label: centre, size, text, highlighted, second line
+export const bx = (x, y, w, h, t, on, sub) => R(x - w / 2, y - h / 2, w, h, on ? "t1 s1" : "fs s0", 6, on ? 2.4 : 1.6) + X(x, y + (sub ? -fs(0.42) : 0), t, `m v b ${on ? "c1" : ""}`) + (sub ? X(x, y + fs(0.85), sub, "m v u", 0.9) : "");
+// radio exchange: one line per message, the active one marked
+export const talk = (x, y, w, lines, k, gap = 8) => {
+  let o = "", yy = y;
+  lines.forEach(([who, t], i) => {
+    const own = who === 1, st = stack(0, 0, [[t, i === k ? "b" : ""]], w - 40);
+    const n = (st.match(/<tspan/g) ?? [1]).length || 1;
+    const h = fs(0.9) + max(1, n) * fs(1.28);
+    o += R(own ? x + 26 : x, yy, w - 26, h, i === k ? (own ? "t1 s1" : "t2 s2") : "fs sg", 7, i === k ? 2.2 : 1.2) + stack((own ? x + 26 : x) + 12, yy + fs(1.42), [[t, i === k ? "b" : i < k ? "" : "u"]], w - 50);
+    yy += h + gap;
+  });
+  return o;
+};
 // French typography: no line break before a double punctuation mark or a unit sign
 const nb = (v) => (typeof v === "string" ? v.replace(/ (?=[:;!?%»×°])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0") : v);
 export const tr = (v) => (LANG === "en" ? (Array.isArray(v) ? v[1] : v) : nb(Array.isArray(v) ? v[0] : v));
@@ -99,11 +113,13 @@ const wrap = (s, size, room) => {
 };
 // column of texts, each placed under the previous one whatever its number of lines: [[text, options, size], …]
 export const stack = (x, y, items, room = W - x) => {
-  let q = y, s = "";
+  let q = y, s = "", first = true;
   for (const [t, o = "", k = 1, gap = 0.45] of items) {
     const lines = wrap(tr(t), F * k, room);
+    if (!first) q += F * k * 0.92;
+    first = false;
     s += X(x, q, lines.join("\n"), o, k);
-    q += F * k * 1.22 * lines.length + F * gap;
+    q += F * k * 1.22 * (lines.length - 1) + F * (0.3 * k + gap);
   }
   return s;
 };

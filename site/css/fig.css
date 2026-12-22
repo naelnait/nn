@@ -69,3 +69,5 @@
 .fig-cap{margin:0;font-size:13px;line-height:1.5;color:var(--ink3);max-width:85ch}
 @media (max-width:760px){.fig-draw svg{inset:8px 8px 4px;width:calc(100% - 16px);height:calc(100% - 12px)}.fig-under{padding:8px 12px 10px;max-height:none}.fig-items .chips.many{flex-wrap:nowrap;overflow-x:auto}.fig-items .chips.many button{white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){.fig svg .flowing{animation:none}}
+
+.fig svg .ghost{fill:transparent;stroke:none}
