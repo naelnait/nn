@@ -1,0 +1,106 @@
+{
+ "citroen-berlingo": {
+  "brand": "CITROEN",
+  "model": "BERLINGO"
+ },
+ "citroen-c3-aircross": {
+  "brand": "CITROEN",
+  "model": "C3 AIRCROSS"
+ },
+ "citroen-c4": {
+  "brand": "CITROEN",
+  "model": "C4"
+ },
+ "ds-7": {
+  "brand": "DS",
+  "model": "DS 7"
+ },
+ "opel-astra": {
+  "brand": "OPEL",
+  "model": "ASTRA"
+ },
+ "opel-mokka": {
+  "brand": "OPEL",
+  "model": "MOKKA"
+ },
+ "peugeot-206": {
+  "brand": "PEUGEOT",
+  "model": "206"
+ },
+ "peugeot-207": {
+  "brand": "PEUGEOT",
+  "model": "207"
+ },
+ "peugeot-208": {
+  "brand": "PEUGEOT",
+  "model": "208"
+ },
+ "peugeot-308": {
+  "brand": "PEUGEOT",
+  "model": "308"
+ },
+ "peugeot-508": {
+  "brand": "PEUGEOT",
+  "model": "508"
+ },
+ "renault-clio": {
+  "brand": "RENAULT",
+  "model": "CLIO"
+ },
+ "renault-espace": {
+  "brand": "RENAULT",
+  "model": "ESPACE"
+ },
+ "renault-kadjar": {
+  "brand": "RENAULT",
+  "model": "KADJAR"
+ },
+ "renault-laguna": {
+  "brand": "RENAULT",
+  "model": "LAGUNA"
+ },
+ "renault-megane": {
+  "brand": "RENAULT",
+  "model": "MEGANE"
+ },
+ "renault-twingo": {
+  "brand": "RENAULT",
+  "model": "TWINGO"
+ },
+ "vw-golf": {
+  "brand": "VOLKSWAGEN",
+  "model": "GOLF"
+ },
+ "vw-id3": {
+  "brand": "VOLKSWAGEN",
+  "model": "ID.3"
+ },
+ "vw-passat": {
+  "brand": "VOLKSWAGEN",
+  "model": "PASSAT"
+ },
+ "vw-polo": {
+  "brand": "VOLKSWAGEN",
+  "model": "POLO"
+ },
+ "vw-touran": {
+  "brand": "VOLKSWAGEN",
+  "model": "TOURAN"
+ },
+ "cat-citadine": {
+  "brand": null,
+  "model": "citadine"
+ },
+ "cat-suv": {
+  "brand": null,
+  "model": "suv"
+ },
+ "cat-utilitaire": {
+  "brand": null,
+  "model": "utilitaire"
+ },
+ "cat-moto": {
+  "brand": null,
+  "model": "moto"
+ }
+}
