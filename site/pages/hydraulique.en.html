@@ -111,7 +111,9 @@ html{color-scheme:dark}
 body[data-theme="light"]{color-scheme:light}
 body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .iso-page{width:min(960px,100% - 32px);margin:64px auto 96px}
-</style></head><body class="iso" data-theme="dark"><main class="iso-page"><style>.hy-stage{position:relative;outline:none}
+</style></head><body class="iso" data-theme="dark">
+<script>{let t;try{t=localStorage.getItem("a350-theme")}catch{}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.body.dataset.theme=t}</script>
+<button type="button" id="back" style="position:absolute;left:16px;top:14px;padding:8px 14px;font:14px system-ui,sans-serif;color:inherit;background:none;border:1px solid currentColor;border-radius:4px;cursor:pointer" onclick="history.length>1?history.back():location.assign('../index.html')">← Back to the site</button><main class="iso-page"><style>.hy-stage{position:relative;outline:none}
 .hy-stage:focus-visible{box-shadow:0 0 0 2px var(--anatomy-mid);border-radius:8px}
 .hy-stage .hy-back{display:block}
 .hy-stage .hy-front{position:absolute;inset:0}

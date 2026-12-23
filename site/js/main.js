@@ -645,7 +645,9 @@ const showHome = () => {
   setGhost(false);
   viewer.useModel("both");
   viewer.animateTo({ ...REST.a350, fan: 0.15 });
-  viewer.setView("home", true);
+  // on a medium-width stage the camera moves back so that the fin stays clear of the text
+  const shape = viewer.aspectNow();
+  viewer.setView("home", true, shape > 1.4 && shape < 2.4 ? Math.min(1.3, 2.4 / shape) : 1);
   // the wheel and vertical swipes scroll the page here
   viewer.controls.enableZoom = false;
   canvas.style.touchAction = "pan-y";

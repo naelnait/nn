@@ -397,3 +397,4 @@ details.q p{margin:0 0 12px;color:var(--ink2)}
 @media (pointer:coarse){.db,.tab{min-height:44px}.chip,.tag{min-height:38px}.seg button,.stp,.fig-items .chips button{min-height:40px}.tog{min-height:40px}input[type=range]{height:30px}.drawer .les{padding-top:9px;padding-bottom:9px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{body{overflow:visible}.top,.nav,.view,.nextprev{display:none}.app,.main{display:block;height:auto;overflow:visible}.panel{overflow:visible;border:0}}
+@media (min-width:901px) and (max-width:1240px){.hero p{max-width:330px}}

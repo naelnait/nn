@@ -53,7 +53,7 @@ export default {
       let s = compass(x, y, 122, { up: 0, step: 30 }) + north(0, 160, 0, "Nv") .replace(">Nv<", `>${tr(["Nv", "TN"])}<`) + north(S.v, 160, 1, tr(["Nm", "MN"])) + north(S.v + dv * 3, 182, 2, tr(["Nc", "CN"])) + planeTop(x, y, 120, S.h, { kind: "ga" }) + A(...vec(x, y, S.h, 62), ...vec(x, y, S.h, 190), 0, 3);
       s += arc(x, y, 80, min(0, S.v), max(0, S.v), "s1", 4);
       const row = (yy, a, b, c) => X(420, yy, a, `b c${c}`, 0.94) + X(626, yy, b, `e b c${c}`, 1.3) + L(430, yy + 12, 626, yy + 12, "sg", 1);
-      return s + row(90, ["cap vrai", "true heading"], `${hdg(S.h)}°`, 0) + row(140, ["− déclinaison", "− variation"], EW(S.v), 1) + row(190, ["cap magnétique", "magnetic heading"], `${hdg(mh)}°`, 1) + row(240, ["− déviation", "− deviation"], EW(dv), 2) + row(290, ["cap compas", "compass heading"], `${hdg(ch)}°`, 2) + X(430, 340, ["déviation dessinée ×3", "deviation drawn ×3"], "u");
+      return s + row(90, ["cap vrai", "true heading"], `${hdg(S.h)}°`, 0) + row(140, ["− déclinaison", "− variation"], EW(S.v), 1) + row(190, isSmall() ? ["cap magn.", "mag. heading"] : ["cap magnétique", "magnetic heading"], `${hdg(mh)}°`, 1) + row(240, ["− déviation", "− deviation"], EW(dv), 2) + row(290, isSmall() ? ["cap compas", "comp. heading"] : ["cap compas", "compass heading"], `${hdg(ch)}°`, 2) + X(430, 340, ["déviation dessinée ×3", "deviation drawn ×3"], "u");
     },
     c: ["Est : le nord magnétique est à droite du nord vrai, l'angle se retranche ; ouest : il s'ajoute (« variation east, magnetic least »). La déviation dépend du cap et se lit sur la carte de compensation. Convention française Nv, Nm, Nc ; anglaise TN, MN, CN.", "East: magnetic north lies to the right of true north, the angle is subtracted; west: it is added (\"variation east, magnetic least\"). Deviation depends on the heading and is read from the deviation card."],
   }],
@@ -168,7 +168,7 @@ export default {
       const tn = atan2(cx - x, -(cy - y)) / rad;
       const gt = (S.t - S.o + 720) % 360;
       s += A(x, y, x, y - 82, 1, 3, ["Ng", "GN"]) + A(x, y, ...vec(x, y, tn, 60), 0, 3, ["Nv", "TN"]) + A(x, y, ...vec(x, y, tn + S.t, 96), 2, 4) + C(x, y, 5, "f0");
-      s += X(470, 130, ["route vraie", "true track"], "b") + X(630, 130, `${hdg(S.t)}°`, "e b", 1.2) + X(462, 175, ["convergence", "convergence"], "b") + X(638, 175, EW(S.o), "e b", 1.2) + L(470, 190, 630, 190, "sm", 1.2) + X(470, 220, ["route grille", "grid track"], "b c2") + X(630, 220, `${hdg(gt)}°`, "e b c2", 1.4);
+      s += X(470, 130, ["route vraie", "true track"], "b", isSmall() ? 0.8 : 1) + X(630, 130, `${hdg(S.t)}°`, "e b", 1.2) + X(470, 175, ["convergence", "convergence"], "b", isSmall() ? 0.8 : 1) + X(630, 175, EW(S.o), "e b", isSmall() ? 1 : 1.2) + L(470, 190, 630, 190, "sm", 1.2) + X(470, 220, ["route grille", "grid track"], "b c2", isSmall() ? 0.8 : 1) + X(630, 220, `${hdg(gt)}°`, "e b c2", isSmall() ? 1.2 : 1.4);
       return s;
     },
     c: ["Grille alignée sur le méridien de Greenwich, projection stéréographique polaire nord : route grille = route vraie − longitude est (ou + longitude ouest). La route grille reste constante là où la route vraie change à chaque méridien.", "Grid aligned with the Greenwich meridian, north polar stereographic chart: grid track = true track − east longitude (or + west longitude). The grid track stays constant where the true track changes at every meridian."],
@@ -187,9 +187,9 @@ export default {
       const p0 = [o[0] - mid[0], o[1] - mid[1]];
       const p1 = vec(...p0, h, S.v * k), p2 = vec(...p0, S.t, gs * k);
       let s = L(p0[0], p0[1], p0[0], p0[1] - 60, "sm d", 1.2) + X(p0[0], p0[1] - 66, "N", "m u") + A(...p0, ...p2, 4, 4.5) + A(...p0, ...p1, 2, 4.5) + A(...p1, ...p2, 1, 4.5);
-      const lab = (a, b, txt, c, off) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const an = atan2(b[1] - a[1], b[0] - a[0]); return X(m[0] - off * sin(an), m[1] + off * cos(an), txt, `m v b h c${c}`); };
+      const lab = (a, b, txt, c, off) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const an = atan2(b[1] - a[1], b[0] - a[0]); return X(min(585, max(55, m[0] - off * sin(an))), m[1] + off * cos(an), txt, `m v b h c${c}`); };
       const side = x > 0 ? 1 : -1;
-      s += lab(p0, p2, [`route ${hdg(S.t)}° · GS ${nf(gs)} kt`, `track ${hdg(S.t)}° · GS ${nf(gs)} kt`], 4, 26 * side) + lab(p0, p1, [`cap ${hdg(h)}° · TAS ${S.v} kt`, `heading ${hdg(h)}° · TAS ${S.v} kt`], 2, -26 * side) + (S.w > 3 ? lab(p1, p2, `${tr(["vent", "wind"])} ${hdg(S.d)}/${S.w}`, 1, -40 * side) : "");
+      s += lab(p0, p2, [`route ${hdg(S.t)}° · GS ${nf(gs)} kt`, `track ${hdg(S.t)}° · GS ${nf(gs)} kt`], 4, -26 * side) + lab(p0, p1, [`cap ${hdg(h)}° · TAS ${S.v} kt`, `heading ${hdg(h)}° · TAS ${S.v} kt`], 2, 26 * side) + (S.w > 3 ? lab(p1, p2, `${tr(["vent", "wind"])} ${hdg(S.d)}/${S.w}`, 1, 46 * side) : "");
       return s + planeTop(...p0, 40, h, { kind: "ga" });
     },
     r: (S) => { const x = wca(S.t, S.v, S.d, S.w); return [[["Dérive corrigée", "Wind correction"], `${nf(abs(x), 1)}° ${x > 0 ? tr(["droite", "right"]) : tr(["gauche", "left"])}`], [["Cap vrai", "True heading"], `${hdg(S.t + x)}°`], ["GS", `${nf(gsOf(S.t, S.v, S.d, S.w))} kt`], [["Vent effectif", "Wind component"], `${nf(-S.w * cos((S.d - S.t) * rad))} kt`], [["Vent traversier", "Crosswind"], `${nf(abs(S.w * sin((S.d - S.t) * rad)))} kt`]]; },
