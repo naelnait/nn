@@ -9,6 +9,8 @@ export const VOLUMES = {
   "021v2": ["ENAC 021, moteurs", "ENAC 021, Powerplant"],
   "021v3": ["ENAC 021, électricité, feu, oxygène", "ENAC 021, Electrics, Fire, Oxygen"],
   "031": ["ENAC 031, masse et performances", "ENAC 031, Mass, Balance and Performance"],
+  "050": ["ENAC 050, météorologie", "ENAC 050, Meteorology"],
+  "061": ["ENAC 061, navigation générale", "ENAC 061, General Navigation"],
   "f-agk": ["Fiche AGK manuscrite", "Handwritten AGK summary"],
   "f-nav": ["Fiche navigation générale manuscrite", "Handwritten General Navigation summary"],
 };
@@ -252,41 +254,55 @@ ${tw(["Fuel", "Freezing point", "Flash point", "Note"], [["AVGAS 100LL", "≤ �
   },
   // ------------------------------------------------------------ 061, fiche
   "navgen/terre/orthodromie": {
-    ref: [["f-nav", "2"]],
+    ref: [["061", "87–94"], ["f-nav", "2"]],
     more: [`<h2>Sommet de l'orthodromie (vertex)</h2>
 <p>C'est le point de latitude maximale du grand cercle ; il y en a un dans chaque hémisphère, aux antipodes l'un de l'autre. La route vraie y est <strong>090°</strong> ou <strong>270°</strong>. Le grand cercle coupe l'équateur à 90° de longitude du sommet, et l'angle de route à l'équateur donne sa latitude :</p>
 <div class="formula">latitude du sommet = 90° − route vraie à l'équateur (route de 0 à 90°)</div>
-<p>L'équateur et les méridiens sont à la fois orthodromies et loxodromies. Les autres parallèles sont seulement des loxodromies.</p>`,
+<p>L'équateur et les méridiens sont à la fois orthodromies et loxodromies. Les autres parallèles sont seulement des loxodromies.</p>
+<h2>Combien coûte la loxodromie ?</h2>
+${tw(["Au départ de Paris", "Orthodromie", "Loxodromie", "Écart"], [["New York", "3 147 NM", "3 279 NM", "+ 4 %"], ["San Francisco", "4 920 NM", "5 553 NM", "+ 13 %"], ["Anchorage", "4 063 NM", "5 232 NM", "+ 29 %"]])}
+<p>L'écart grandit avec la latitude moyenne et avec la différence de longitude. La formule de la convergence est une approximation, bonne jusqu'à environ 30° de différence de longitude ou de latitude.</p>`,
     `<h2>Vertex of a great circle</h2>
 <p>It is the point of greatest latitude of the great circle; there is one in each hemisphere, antipodal to each other. The true track there is <strong>090°</strong> or <strong>270°</strong>. The great circle crosses the equator 90° of longitude away from the vertex, and the track at the equator gives its latitude:</p>
 <div class="formula">vertex latitude = 90° − true track at the equator (track from 0 to 90°)</div>
-<p>The equator and the meridians are both great circles and rhumb lines. The other parallels are rhumb lines only.</p>`],
+<p>The equator and the meridians are both great circles and rhumb lines. The other parallels are rhumb lines only.</p>
+<h2>What does the rhumb line cost?</h2>
+${tw(["From Paris to", "Great circle", "Rhumb line", "Difference"], [["New York", "3,147 NM", "3,279 NM", "+ 4 %"], ["San Francisco", "4,920 NM", "5,553 NM", "+ 13 %"], ["Anchorage", "4,063 NM", "5,232 NM", "+ 29 %"]])}
+<p>The difference grows with the mean latitude and with the change of longitude. The convergency formula is an approximation, good up to about 30° of difference in longitude or latitude.</p>`],
     quiz: [["Un grand cercle coupe l'équateur en route 035° : latitude du sommet nord ?", "90 − 35 = 55° N.", "A great circle crosses the equator on track 035°: latitude of the northern vertex?", "90 − 35 = 55° N."]],
   },
   "navgen/estime/triangle": {
-    ref: [["f-nav", "2"]],
+    ref: [["061", "22–28, 46–53 et 59–61"], ["f-nav", "2"]],
     more: [`<h2>TAS effective</h2>
 <p>Quand l'angle de correction de dérive dépasse environ <strong>10°</strong>, l'avion « crabe » assez pour que sa vitesse projetée sur la route soit nettement plus faible :</p><div class="formula">TAS effective = TAS · cos(dérive)   ·   GS = TAS effective ± composante de vent</div>
-<p>Exemple : TAS 120 kt, vent traversier pur de 40 kt. Dérive : sin⁻¹(40/120) = 19,5°. GS = 120 · cos 19,5° ≈ 113 kt, et non 120.</p>`,
+<p>Exemple : TAS 120 kt, vent traversier pur de 40 kt. Dérive : sin⁻¹(40/120) = 19,5°. GS = 120 · cos 19,5° ≈ 113 kt, et non 120.</p>
+<h2>La règle de l'horloge</h2>
+<p>Pour estimer un vent traversier de tête, lire l'angle du vent comme des minutes : 15° → ¼ de la force, 30° → ½, 45° → ¾, 60° et plus → toute la force. Exemple : piste 04, vent 085°/20 kt. Angle 45° → ¾ × 20 = 15 kt (valeur exacte 14 kt).</p>`,
     `<h2>Effective TAS</h2>
 <p>When the wind correction angle exceeds about <strong>10°</strong>, the aircraft crabs enough for its speed along the track to be clearly lower:</p><div class="formula">effective TAS = TAS · cos(WCA)   ·   GS = effective TAS ± wind component</div>
-<p>Example: TAS 120 kt, pure crosswind of 40 kt. WCA: sin⁻¹(40/120) = 19.5°. GS = 120 · cos 19.5° ≈ 113 kt, not 120.</p>`],
+<p>Example: TAS 120 kt, pure crosswind of 40 kt. WCA: sin⁻¹(40/120) = 19.5°. GS = 120 · cos 19.5° ≈ 113 kt, not 120.</p>
+<h2>The clock rule</h2>
+<p>To estimate a crosswind mentally, read the wind angle as minutes: 15° → ¼ of the strength, 30° → ½, 45° → ¾, 60° and more → the full strength. Example: runway 04, wind 085°/20 kt. Angle 45° → ¾ × 20 = 15 kt (exact value 14 kt).</p>`],
     quiz: [["Pourquoi un vent traversier pur réduit-il la vitesse sol ?", "Une partie de la TAS sert à compenser la dérive : seule TAS · cos(dérive) reste sur la route.", "Why does a pure crosswind reduce ground speed?", "Part of the TAS is used to correct drift: only TAS · cos(WCA) remains along the track."]],
   },
   "navgen/estime/montee-descente": {
-    ref: [["f-nav", "2"]],
+    ref: [["061", "56–58 et 66–69"], ["f-nav", "2"]],
     more: [`<h2>Altitude de référence</h2>
 <p>Pour estimer TAS et vent moyens sur toute une montée ou une descente, on prend une seule altitude :</p>
 <div class="formula">montée : altitude de départ + 2/3 du dénivelé   ·   descente : altitude d'arrivée + 1/2 du dénivelé</div>
 <p>L'avion passe plus de temps en haut de la montée, où le taux est plus faible. Exemple de 3 000 à 18 000 ft : référence 13 000 ft. De FL180 à 3 000 ft : 10 500 ft.</p>
 <h2>Pentes</h2><div class="formula">pente (%) = dénivelé (ft) / (distance sol (NM) × 60)   ·   taux (ft/min) ≈ pente (%) × GS (kt)</div>
-<p>Pour 3°, taux ≈ 5 × GS. Cette règle prend 1 NM ≈ 6 000 ft : l'erreur est d'environ 1 %.</p>`,
+<p>Pour 3°, taux ≈ 5 × GS. Cette règle prend 1 NM ≈ 6 000 ft : l'erreur est d'environ 1 %.</p>
+<h2>Où commencer la descente ?</h2>
+<p>Quand le taux est imposé, passer par le temps. Du FL300 au FL060 à 2 000 ft/min et 280 kt : 24 000 / 2 000 = 12 min = 0,2 h, donc 280 × 0,2 = <strong>56 NM</strong> avant le point. À l'inverse, du FL350 au FL110 en 80 NM à 330 kt : 80 / 330 = 14,5 min, donc 24 000 / 14,5 ≈ <strong>1 650 ft/min</strong>.</p>`,
     `<h2>Reference altitude</h2>
 <p>To estimate mean TAS and wind over a whole climb or descent, use a single altitude:</p>
 <div class="formula">climb: initial altitude + 2/3 of the height change   ·   descent: final altitude + 1/2 of the height change</div>
 <p>The aircraft spends more time near the top of the climb, where the rate is lower. Example from 3,000 to 18,000 ft: reference 13,000 ft. From FL180 to 3,000 ft: 10,500 ft.</p>
 <h2>Gradients</h2><div class="formula">gradient (%) = height change (ft) / (ground distance (NM) × 60)   ·   rate (ft/min) ≈ gradient (%) × GS (kt)</div>
-<p>For 3°, rate ≈ 5 × GS. This rule takes 1 NM ≈ 6,000 ft: the error is about 1 %.</p>`],
+<p>For 3°, rate ≈ 5 × GS. This rule takes 1 NM ≈ 6,000 ft: the error is about 1 %.</p>
+<h2>Where to start the descent?</h2>
+<p>When the rate is given, go through the time. From FL300 to FL060 at 2,000 ft/min and 280 kt: 24,000 / 2,000 = 12 min = 0.2 h, so 280 × 0.2 = <strong>56 NM</strong> before the point. Conversely, from FL350 to FL110 in 80 NM at 330 kt: 80 / 330 = 14.5 min, so 24,000 / 14.5 ≈ <strong>1,650 ft/min</strong>.</p>`],
     quiz: [["Montée de 2 000 à 17 000 ft : altitude de référence pour la TAS moyenne ?", "2 000 + 2/3 × 15 000 = 12 000 ft.", "Climb from 2,000 to 17,000 ft: reference altitude for the mean TAS?", "2,000 + 2/3 × 15,000 = 12,000 ft."]],
   },
   // ------------------------------------------------------------ 021 volumes 1 to 3: electrics, engines, fire, oxygen, controls
@@ -974,5 +990,407 @@ ${tw(["Contaminant", "Accélération", "Freinage"], [["Neige compactée, glace",
 <p>10 mm of wet snow with a specific gravity of 0.6 is equivalent to 6 mm of water.</p>
 ${tw(["Contaminant", "Acceleration", "Braking"], [["Compacted snow, ice", "Almost unchanged", "Very poor"], ["Water, slush, snow", "Slowed by displacement and spray", "Poor, risk of hydroplaning"]])}
 <p>A less obvious result: on landing, 13 mm of slush can give a <em>shorter</em> distance than 6 mm, because the contaminant slows the aircraft.</p>`],
+  },
+  // ------------------------------------------------------------ 050 Meteorology
+  "meteo/atmosphere/isa": {
+    ref: [["050", "9–26 et 38–39"]],
+    more: [`<h2>Reconnaître une inversion</h2>
+${tw(["Inversion", "Conditions", "Où"], [["Rayonnement", "Sol continental, nuit claire, vent faible ; disparaît en journée", "Au sol, quelques centaines de pieds"], ["Subsidence", "Anticyclone : l'air descend et se réchauffe par compression", "Moyenne troposphère, base souvent entre 1 500 et 3 000 m"], ["Frontale", "Air chaud au-dessus de l'air froid", "Le long de la surface frontale"], ["Turbulence", "Couche de frottement brassée, qui se refroidit à son sommet", "Au sommet de la couche brassée"]])}
+<p>Trois facteurs réduisent l'écart de température entre le jour et la nuit : une couverture nuageuse, du vent, une surface d'eau. La mer change peu de température parce qu'elle diffuse la chaleur en profondeur et la restitue la nuit.</p>`,
+    `<h2>Recognising an inversion</h2>
+${tw(["Inversion", "Conditions", "Where"], [["Radiation", "Continental surface, clear night, light wind; disappears during the day", "At the surface, a few hundred feet deep"], ["Subsidence", "Anticyclone: air sinks and warms by compression", "Middle troposphere, base often between 1,500 and 3,000 m"], ["Frontal", "Warm air above cold air", "Along the frontal surface"], ["Turbulence", "Mixed friction layer, which cools at its top", "At the top of the mixed layer"]])}
+<p>Three factors reduce the day-to-night temperature range: cloud cover, wind, a water surface. The sea changes little in temperature because it spreads heat downwards and gives it back at night.</p>`],
+    exam: [["Le minimum de température se produit environ une demi-heure après le lever du soleil : c'est l'heure la plus exposée au brouillard de rayonnement.", "The minimum temperature occurs about half an hour after sunrise: the time most exposed to radiation fog."]],
+  },
+  "meteo/atmosphere/altimetrie": {
+    ref: [["050", "27–47"]],
+    more: [`<h2>Passer du QFE au QNH avec la table standard</h2>
+<ol><li>Lire dans la table l'altitude-pression du terrain pour le QFE du jour.</li><li>Retrancher l'altitude topographique du terrain.</li><li>Lire dans la table la pression correspondant au résultat : c'est le QNH.</li></ol>
+<p>QFE et QNH diffusés sont arrondis à l'hectopascal <strong>inférieur</strong> : l'altimètre lit alors un peu trop bas, ce qui va dans le sens de la sécurité.</p>
+<h2>Altitude vraie : la formule et la règle des 4 %</h2>
+<div class="formula">(Z vraie − Z station) = (Z QNH − Z station) × T réelle / T standard (moyennes de la couche, en kelvins)</div>
+<p>Exemple : station à 1 000 ft, altitude indiquée au QNH 9 000 ft, air à ISA − 15. Au milieu de la couche (5 000 ft), T standard = 278 K et T réelle = 263 K : 8 000 × 263 / 278 ≈ 7 570 ft, soit une altitude vraie de <strong>8 570 ft</strong>. La règle des 4 % donne 8 000 × 6 % = 480 ft de correction, soit 8 520 ft : même ordre, un peu plus prudent.</p>
+<h2>Deux pièges de terrain</h2>
+<ul><li><strong>Dérive à droite dans l'hémisphère Nord</strong> : le vent vient de gauche, donc l'avion se dirige vers les basses pressions. À calage constant, il descend sans que l'altimètre le montre.</li>
+<li><strong>Vallée ou col étroit par vent fort</strong> : l'air accélère, sa pression baisse (effet Venturi) et l'altimètre indique trop haut. La marge au-dessus du relief doit augmenter avec le vent.</li></ul>`,
+    `<h2>From QFE to QNH with the standard table</h2>
+<ol><li>Read in the table the pressure altitude of the aerodrome for today's QFE.</li><li>Subtract the elevation of the aerodrome.</li><li>Read in the table the pressure that matches the result: this is the QNH.</li></ol>
+<p>Broadcast QFE and QNH are rounded <strong>down</strong> to the hectopascal: the altimeter then reads slightly low, which is on the safe side.</p>
+<h2>True altitude: the formula and the 4 % rule</h2>
+<div class="formula">(true alt − station elev.) = (QNH alt − station elev.) × actual T / standard T (layer means, in kelvins)</div>
+<p>Example: station at 1,000 ft, indicated altitude on QNH 9,000 ft, air at ISA − 15. In the middle of the layer (5,000 ft), standard T = 278 K and actual T = 263 K: 8,000 × 263 / 278 ≈ 7,570 ft, so the true altitude is <strong>8,570 ft</strong>. The 4 % rule gives a correction of 8,000 × 6 % = 480 ft, that is 8,520 ft: same order, slightly more cautious.</p>
+<h2>Two terrain traps</h2>
+<ul><li><strong>Drift to the right in the northern hemisphere</strong>: the wind comes from the left, so the aircraft is heading for low pressure. On a constant setting it descends without the altimeter showing it.</li>
+<li><strong>Narrow valley or pass in a strong wind</strong>: the air speeds up, its pressure falls (Venturi effect) and the altimeter reads too high. The margin above the terrain must grow with the wind.</li></ul>`],
+    exam: [["Selon l'énoncé, 1 hPa vaut 27, 28 ou 30 ft : prendre la valeur donnée par la question.", "Depending on the question, 1 hPa is worth 27, 28 or 30 ft: use the value given."]],
+    quiz: [["Un avion vole dans l'hémisphère Nord avec une dérive à droite, calage inchangé. Que fait son altitude vraie ?", "Elle diminue : le vent vient de gauche, les basses pressions sont devant.", "An aircraft flies in the northern hemisphere with drift to the right, setting unchanged. What happens to its true altitude?", "It decreases: the wind comes from the left, low pressure is ahead."]],
+  },
+  "meteo/atmosphere/humidite": {
+    ref: [["050", "95–116"]],
+    more: [`<h2>Les valeurs à retenir pour l'examen</h2>
+${tw(["Gradient", "Par 100 m", "Par 1 000 ft"], [["Adiabatique sec", "1 °C", "3 °C"], ["Adiabatique saturé (basses couches)", "0,6 °C", "1,8 °C"], ["Atmosphère type", "0,65 °C", "2 °C"]])}
+<h2>Ce qu'une advection fait à la stabilité</h2>
+${tw(["", "Dans les basses couches", "En altitude"], [["Air plus chaud", "Moins stable : l'air de base devient léger", "Plus stable : une inversion peut se former"], ["Air plus froid", "Plus stable : inversion près du sol", "Moins stable : le sommet devient lourd"]])}
+<p>La situation la plus instable associe donc de l'air chaud et humide près du sol et de l'air froid en altitude. C'est celle des orages les plus forts.</p>`,
+    `<h2>Values to remember for the exam</h2>
+${tw(["Lapse rate", "Per 100 m", "Per 1,000 ft"], [["Dry adiabatic", "1 °C", "3 °C"], ["Saturated adiabatic (lower layers)", "0.6 °C", "1.8 °C"], ["Standard atmosphere", "0.65 °C", "2 °C"]])}
+<h2>What advection does to stability</h2>
+${tw(["", "In the lower layers", "Aloft"], [["Warmer air", "Less stable: the air at the base becomes light", "More stable: an inversion may form"], ["Colder air", "More stable: inversion near the surface", "Less stable: the top becomes heavy"]])}
+<p>The most unstable situation therefore combines warm moist air near the surface with cold air aloft. It is the one that gives the strongest thunderstorms.</p>`],
+    quiz: [["De l'air froid arrive à 500 hPa au-dessus d'une masse d'air inchangée en surface. Effet ?", "L'instabilité augmente : le gradient réel devient plus fort.", "Cold air arrives at 500 hPa above an air mass unchanged at the surface. Effect?", "Instability increases: the environmental lapse rate becomes steeper."]],
+  },
+  "meteo/vent/vent-general": {
+    ref: [["050", "51–64"]],
+    more: [`<h2>Le vent change de direction pendant l'approche</h2>
+<p>Dans l'hémisphère Nord, le vent tourne à droite quand on monte et à gauche quand on descend. Un vent annoncé de travers au sol peut donc cacher un <strong>vent arrière</strong> plus haut. Sur une approche sans guidage vertical, il augmente la vitesse sol et impose un taux de descente plus élevé ; l'oublier conduit à arriver trop haut près du seuil. La figure « Le vent caché de l'approche » le calcule.</p>
+<h2>Convergence et divergence</h2>
+${tw(["", "En surface", "Mouvement vertical", "Près de la tropopause"], [["Dépression", "Convergence", "Ascendance", "Divergence"], ["Anticyclone", "Divergence", "Subsidence", "Convergence"]])}
+<p>Ces mouvements verticaux de grande échelle ne font que quelques centimètres par seconde, contre plusieurs mètres par seconde pour le vent. Ils suffisent pourtant à former ou à dissiper les nuages, parce qu'ils concernent toute la masse d'air pendant des jours.</p>`,
+    `<h2>The wind changes direction during the approach</h2>
+<p>In the northern hemisphere, the wind veers as you climb and backs as you descend. A reported crosswind at the surface can therefore hide a <strong>tailwind</strong> higher up. On an approach without vertical guidance it raises the ground speed and calls for a higher rate of descent; forgetting it leaves you too high near the threshold. The figure “The hidden wind of the approach” works it out.</p>
+<h2>Convergence and divergence</h2>
+${tw(["", "At the surface", "Vertical motion", "Near the tropopause"], [["Depression", "Convergence", "Ascent", "Divergence"], ["Anticyclone", "Divergence", "Subsidence", "Convergence"]])}
+<p>These large-scale vertical motions are only a few centimetres per second, against several metres per second for the wind. They are still enough to form or clear cloud, because they affect the whole air mass for days.</p>`],
+    exam: [["À l'examen : 10° et 70 % sur mer, 30° et 50 % sur terre.", "In the exam: 10° and 70 % over sea, 30° and 50 % over land."], ["À gradient égal, le vent du gradient est plus fort que le géostrophique autour d'un anticyclone, plus faible autour d'une dépression.", "For the same gradient, the gradient wind is stronger than geostrophic around a high, weaker around a low."]],
+  },
+  "meteo/vent/vents-locaux": {
+    ref: [["050", "70–77, 227–228 et 271–274"]],
+    more: [`<h2>Horaires et effets des brises</h2>
+<ul><li><strong>Brise de vallée</strong> (jour, elle monte) : elle met 2 à 3 h à s'établir et culmine en milieu d'après-midi. Un vent est nommé d'après son origine : une brise d'aval vient de l'aval, donc elle monte.</li>
+<li><strong>Brise de mer</strong> : elle peut ramener sur la côte le brouillard ou le stratus formés la nuit en mer. Un aérodrome côtier dégagé à midi peut donc se refermer.</li></ul>
+<h2>Relief et passage d'un front</h2>
+<ul><li>Côté au vent : nuages bloqués, précipitations renforcées et plus longues, plafond abaissé.</li><li>Côté sous le vent : précipitations plus faibles, éclaircies de foehn.</li><li>Pour un front froid, l'air froid franchit la crête avant de remplir la vallée sous le vent : l'instabilité y augmente en altitude.</li></ul>`,
+    `<h2>Timing and effects of breezes</h2>
+<ul><li><strong>Valley breeze</strong> (daytime, blowing up): it takes 2 to 3 h to set in and peaks in mid-afternoon. A wind is named after where it comes from.</li>
+<li><strong>Sea breeze</strong>: it can bring fog or stratus formed at sea overnight back over the coast. A coastal aerodrome that is clear at noon can therefore close again.</li></ul>
+<h2>High ground and the passage of a front</h2>
+<ul><li>Windward side: cloud held back, heavier and longer precipitation, lower ceiling.</li><li>Lee side: lighter precipitation, föhn clearances.</li><li>With a cold front, the cold air crosses the ridge before it fills the lee valley: instability increases there aloft.</li></ul>`],
+  },
+  "meteo/vent/jet-cat": {
+    ref: [["050", "84–93"]],
+    more: [`<h2>Comparer les jets</h2>
+${tw(["Jet", "Saison", "Cisaillement horizontal", "Cisaillement vertical"], [["Front polaire, côté cyclonique (froid)", "Toute l'année, plus fort en hiver", "20 à 50 kt / 100 NM", "7 à 10 kt / 1 000 ft au-dessus du cœur"], ["Front polaire, côté anticyclonique (chaud)", "—", "15 à 30 kt / 100 NM", "5 à 6 kt / 1 000 ft au-dessous du cœur"], ["Subtropical", "Hiver ; peut disparaître en été", "15 à 20 kt / 100 NM de chaque côté", "3 à 5 kt / 1 000 ft"], ["Est équatorial", "Été boréal seulement, 60 à 90 kt", "Faible", "Faible : peu de CAT"]])}
+<p>Le jet subtropical souffle toujours entre le sud-ouest et le nord-ouest, près du FL400. Le jet polaire ondule avec les dépressions et peut prendre une forte composante nord-sud.</p>
+<h2>Où est le jet par rapport au front en surface ?</h2>
+<ul><li>500 à 900 km <strong>en avant</strong> d'un front chaud.</li><li>250 à 1 000 km <strong>en arrière</strong> d'un front froid, dont la surface est plus raide.</li></ul>
+<h2>Deux indices de CAT sur une carte</h2>
+<ul><li>Le vent varie d'au moins 20 kt sur 60 NM à niveau constant.</li><li>La température varie d'au moins 5 °C sur 120 NM à niveau constant : le cisaillement vertical dépasse alors environ 5 kt par 1 000 ft.</li></ul>`,
+    `<h2>Comparing the jets</h2>
+${tw(["Jet", "Season", "Horizontal shear", "Vertical shear"], [["Polar front, cyclonic (cold) side", "All year, stronger in winter", "20 to 50 kt / 100 NM", "7 to 10 kt / 1,000 ft above the core"], ["Polar front, anticyclonic (warm) side", "—", "15 to 30 kt / 100 NM", "5 to 6 kt / 1,000 ft below the core"], ["Subtropical", "Winter; may disappear in summer", "15 to 20 kt / 100 NM on each side", "3 to 5 kt / 1,000 ft"], ["Tropical easterly", "Northern summer only, 60 to 90 kt", "Low", "Low: little CAT"]])}
+<p>The subtropical jet always blows from between south-west and north-west, near FL400. The polar jet meanders with the depressions and can take on a strong north-south component.</p>
+<h2>Where is the jet relative to the surface front?</h2>
+<ul><li>500 to 900 km <strong>ahead</strong> of a warm front.</li><li>250 to 1,000 km <strong>behind</strong> a cold front, whose surface is steeper.</li></ul>
+<h2>Two signs of CAT on a chart</h2>
+<ul><li>The wind changes by at least 20 kt over 60 NM at constant level.</li><li>The temperature changes by at least 5 °C over 120 NM at constant level: the vertical shear then exceeds about 5 kt per 1,000 ft.</li></ul>`],
+    exam: [["Cisaillement et CAT : côté froid (cyclonique) du jet polaire, le plus marqué.", "Shear and CAT: strongest on the cold (cyclonic) side of the polar jet."]],
+  },
+  "meteo/nuages/nuages": {
+    ref: [["050", "119–129 et 137–143"]],
+    more: [`<h2>Conditions de vol dans chaque famille</h2>
+${tw(["Nuages", "Visibilité interne", "Turbulence", "Givrage"], [["CI, CC, CS", "Plusieurs kilomètres", "Faible, sauf dans l'enclume d'un CB", "Nul ; cristaux dangereux près d'un CB"], ["AS, NS", "Quelques centaines de mètres", "Presque nulle", "Faible à modéré, étendu"], ["ST, SC", "Faible", "Faible, un peu plus dans SC", "Faible à modéré, plus fort au sommet des SC"], ["CU, TCU, CB", "Très faible", "Modérée à forte", "Modéré à fort"]])}
+<h2>Quand un nuage peut-il précipiter ?</h2>
+<p>Une gouttelette de nuage mesure environ 20 micromètres : elle ne tombe pas. Il faut une épaisseur suffisante pour la faire grossir, de l'ordre de <strong>500 m pour un stratus</strong> et de <strong>1 500 m pour un cumulus ou un altostratus</strong>. Dans l'immense majorité des cas, le sommet du nuage contient de la glace.</p>
+${tw(["Précipitation", "Taille", "Nuages"], [["Bruine DZ, neige en grains SG", "&lt; 0,5 mm ; ≤ 1 mm", "ST"], ["Pluie RA, neige SN", "0,5 à 6 mm", "NS, AS"], ["Averses SHRA, SHSN", "Grosses gouttes, flocons", "CU, CB, parfois AC"], ["Granules de glace PL", "&lt; 5 mm", "AS, NS, CU"], ["Grésil GS", "&lt; 5 mm", "CU, CB"], ["Grêle GR", "≥ 5 mm", "CB uniquement"]])}`,
+    `<h2>Flight conditions in each family</h2>
+${tw(["Clouds", "Visibility inside", "Turbulence", "Icing"], [["CI, CC, CS", "Several kilometres", "Light, except in the anvil of a CB", "None; hazardous ice crystals near a CB"], ["AS, NS", "A few hundred metres", "Almost none", "Light to moderate, extensive"], ["ST, SC", "Poor", "Light, a little more in SC", "Light to moderate, stronger at the top of SC"], ["CU, TCU, CB", "Very poor", "Moderate to severe", "Moderate to severe"]])}
+<h2>When can a cloud precipitate?</h2>
+<p>A cloud droplet is about 20 micrometres across: it does not fall. It takes enough depth to make it grow, about <strong>500 m for stratus</strong> and <strong>1,500 m for cumulus or altostratus</strong>. In the vast majority of cases the top of the cloud contains ice.</p>
+${tw(["Precipitation", "Size", "Clouds"], [["Drizzle DZ, snow grains SG", "&lt; 0.5 mm; ≤ 1 mm", "ST"], ["Rain RA, snow SN", "0.5 to 6 mm", "NS, AS"], ["Showers SHRA, SHSN", "Large drops, flakes", "CU, CB, sometimes AC"], ["Ice pellets PL", "&lt; 5 mm", "AS, NS, CU"], ["Small hail GS", "&lt; 5 mm", "CU, CB"], ["Hail GR", "≥ 5 mm", "CB only"]])}`],
+  },
+  "meteo/nuages/brouillard": {
+    ref: [["050", "130–134 et 275–278"]],
+    more: [`<h2>Trois façons d'atteindre la saturation</h2>
+${tw(["Mécanisme", "Brouillard obtenu"], [["Refroidissement", "Rayonnement, advection, pente (détente de l'air qui monte)"], ["Apport de vapeur", "Évaporation : fumée de mer, brouillard frontal"], ["Mélange", "Deux masses d'air proches de la saturation, de températures différentes"]])}
+<h2>Le brouillard côtier change de côté avec la saison</h2>
+<p>Le brouillard d'advection se forme toujours sur la surface la plus froide : <strong>sur la terre en hiver, sur la mer en été</strong>. Le secteur chaud d'une perturbation peut aussi l'étendre à l'intérieur des terres.</p>
+<h2>Trois visibilités différentes</h2>
+<ul><li><strong>En vol</strong> : estimée par le pilote.</li><li><strong>Au sol</strong> : mesurée ou observée à l'aérodrome.</li><li><strong>Oblique</strong> : vers la piste, le long du plan de descente. Au-dessus d'une couche mince, on voit la piste à la verticale puis on la perd en approche.</li></ul>`,
+    `<h2>Three ways to reach saturation</h2>
+${tw(["Mechanism", "Resulting fog"], [["Cooling", "Radiation, advection, upslope (expansion of rising air)"], ["Added vapour", "Evaporation: sea smoke, frontal fog"], ["Mixing", "Two nearly saturated air masses at different temperatures"]])}
+<h2>Coastal fog changes side with the season</h2>
+<p>Advection fog always forms over the colder surface: <strong>over land in winter, over the sea in summer</strong>. The warm sector of a depression can also spread it inland.</p>
+<h2>Three different visibilities</h2>
+<ul><li><strong>Flight</strong>: estimated by the pilot.</li><li><strong>Ground</strong>: measured or observed at the aerodrome.</li><li><strong>Slant</strong>: towards the runway, along the glide path. Above a shallow layer, the runway is visible from overhead and then lost on approach.</li></ul>`],
+  },
+  "meteo/systemes/fronts": {
+    ref: [["050", "153–181"]],
+    more: [`<h2>Lire les instruments au passage d'une perturbation</h2>
+<p>Hémisphère Nord, air chaud stable, perturbation venant de l'ouest :</p>
+${tw(["Zone", "Pression", "Point de rosée", "Vent", "Visibilité"], [["Tête", "Baisse lente", "Bas", "Sud-est à sud, faible", "Bonne"], ["Corps du front chaud", "Baisse forte", "Monte", "Sud, se renforce", "Baisse à mauvaise"], ["Secteur chaud", "Stable ou légère baisse", "Élevé, stable", "Sud-ouest", "Médiocre, brouillard possible"], ["Front froid", "Hausse brutale", "Chute", "Rotation rapide au nord-ouest, rafales", "Mauvaise puis meilleure"], ["Traîne", "Hausse", "Bas", "Nord-ouest, irrégulier", "Très bonne hors averses"]])}
+<p>Le <strong>point de rosée</strong> identifie mieux la masse d'air que la température, qui dépend aussi de l'heure et du soleil.</p>
+<h2>Air chaud stable ou instable</h2>
+<p>Le nom du front ne suffit pas : c'est la stabilité de l'air chaud soulevé qui décide des nuages. Si l'air chaud est instable, des CB se noient dans le NS du front chaud. Ils sont invisibles à l'œil et s'activent plutôt la nuit, quand la troposphère moyenne se refroidit. Le secteur chaud donne alors des averses et une ligne de grains peut précéder le front froid.</p>`,
+    `<h2>Reading the instruments as a depression passes</h2>
+<p>Northern hemisphere, stable warm air, depression coming from the west:</p>
+${tw(["Zone", "Pressure", "Dew point", "Wind", "Visibility"], [["Head", "Slow fall", "Low", "South-east to south, light", "Good"], ["Warm front rain belt", "Marked fall", "Rises", "South, strengthening", "Falling to poor"], ["Warm sector", "Steady or slight fall", "High, steady", "South-west", "Poor, fog possible"], ["Cold front", "Sharp rise", "Drops", "Rapid veer to north-west, gusts", "Poor then better"], ["Rear", "Rise", "Low", "North-west, irregular", "Very good outside showers"]])}
+<p>The <strong>dew point</strong> identifies the air mass better than the temperature, which also depends on the time of day and the sun.</p>
+<h2>Stable or unstable warm air</h2>
+<p>The name of the front is not enough: the stability of the lifted warm air decides the cloud. If the warm air is unstable, CBs are embedded in the NS of the warm front. They cannot be seen and tend to be more active at night, when the middle troposphere cools. The warm sector then gives showers, and a squall line may run ahead of the cold front.</p>`],
+    quiz: [["Quel paramètre suivre pour dater le passage d'un front froid ?", "Le point de rosée et la pression : le premier chute, la seconde remonte brutalement, et le vent tourne au nord-ouest.", "Which parameter should you follow to time the passage of a cold front?", "Dew point and pressure: the first drops, the second rises sharply, and the wind veers to the north-west."]],
+  },
+  "meteo/systemes/pression": {
+    ref: [["050", "31–35, 185–195 et 224–226"]],
+    more: [`<h2>Resserrement des isobares : ordres de grandeur</h2>
+${tw(["Situation", "Gradient horizontal"], [["Hors perturbation", "1 à 2 hPa / 100 km"], ["Dépression des latitudes moyennes", "3 à 5 hPa / 100 km"], ["Cyclone tropical", "30 à 50 hPa / 100 km"]])}
+<h2>Thermique ou dynamique ?</h2>
+<ul><li><strong>Thermique</strong> : créé par une surface froide (anticyclone d'hiver en Sibérie) ou chaude (dépression d'été au Sahara). Peu épais, il s'inverse en altitude.</li><li><strong>Dynamique</strong> : créé par la convergence ou la divergence près de la tropopause (Açores, Islande). Il s'étend sur toute la troposphère.</li></ul>
+<h2>La goutte froide</h2>
+<p>Une poche d'air froid isolée en altitude, parfois invisible sur la carte de surface. Elle se repère à 500 hPa par un minimum fermé de géopotentiel et de température. Elle reste de quelques jours à plus d'une semaine, surtout au printemps et en automne, et donne un temps très instable. Sur la Méditerranée encore chaude d'automne, elle produit les pluies les plus violentes.</p>
+<h2>La dépression polaire</h2>
+<p>De 100 à 400 km de diamètre, intense, avec une spirale nuageuse, un cœur chaud et parfois un œil comme un cyclone. Sa petite taille la rend difficile à prévoir.</p>`,
+    `<h2>Isobar spacing: orders of magnitude</h2>
+${tw(["Situation", "Horizontal gradient"], [["Undisturbed area", "1 to 2 hPa / 100 km"], ["Mid-latitude depression", "3 to 5 hPa / 100 km"], ["Tropical cyclone", "30 to 50 hPa / 100 km"]])}
+<h2>Thermal or dynamic?</h2>
+<ul><li><strong>Thermal</strong>: created by a cold surface (winter high over Siberia) or a hot one (summer low over the Sahara). Shallow, it reverses aloft.</li><li><strong>Dynamic</strong>: created by convergence or divergence near the tropopause (Azores, Iceland). It extends through the whole troposphere.</li></ul>
+<h2>The cold pool (cut-off low)</h2>
+<p>A pocket of cold air isolated aloft, sometimes invisible on the surface chart. It shows at 500 hPa as a closed minimum of geopotential and temperature. It lasts from a few days to more than a week, mostly in spring and autumn, and gives very unstable weather. Over the Mediterranean, still warm in autumn, it produces the most violent rain.</p>
+<h2>The polar low</h2>
+<p>100 to 400 km across, intense, with a cloud spiral, a warm core and sometimes an eye like a cyclone. Its small size makes it hard to forecast.</p>`],
+    exam: [["Goutte froide : à chercher sur la carte 500 hPa, pas sur la carte de surface.", "Cold pool: look for it on the 500 hPa chart, not on the surface chart."]],
+  },
+  "meteo/systemes/climatologie": {
+    ref: [["050", "63–69, 196–201 et 205–228"]],
+    more: [`<h2>Un cyclone en chiffres</h2>
+<ul><li>Mer à au moins <strong>26 °C sur 50 m</strong> d'épaisseur, formation surtout entre 5° et 15° de latitude, jamais entre 4° N et 4° S.</li>
+<li>Convergence en surface, <strong>divergence en altitude</strong>, faible cisaillement vertical.</li>
+<li>Œil : 10 à 15 km en général, de 8 à 200 km selon les cas. Air subsident, chaud et calme. Le vent maximal est dans le mur qui l'entoure.</li>
+<li>Pression au centre souvent inférieure à 950 hPa ; onde de tempête de 6 à 7 m dans les cas graves.</li>
+<li>Le cœur est <strong>chaud</strong> : une dépression frontale, elle, tire son énergie d'un contraste de masses d'air.</li></ul>
+<h3>Où et quand</h3>
+${tw(["Bassin", "Saison", "Cyclones par an (≈)"], [["Pacifique Nord-Ouest", "Avril à janvier", "17"], ["Océan Indien Sud", "Octobre à mai", "10"], ["Pacifique Nord-Est", "Mai à novembre", "9"], ["Atlantique Nord", "Juin à novembre", "6"], ["Pacifique Sud-Ouest, Australie", "Octobre à mai", "5"], ["Océan Indien Nord", "Avril à décembre", "2"]])}
+<h2>Alizés et front intertropical</h2>
+<p>Les cumulus d'alizé ont une base vers 500 à 700 m et un sommet rarement au-dessus de 3 000 m : l'inversion de subsidence les bloque. Vers l'ouest des océans, la couche humide s'épaissit et le plafond de l'inversion monte.</p>`,
+    `<h2>A cyclone in figures</h2>
+<ul><li>Sea at 26 °C or more <strong>through a depth of 50 m</strong>, formation mostly between 5° and 15° of latitude, never between 4° N and 4° S.</li>
+<li>Convergence at the surface, <strong>divergence aloft</strong>, weak vertical shear.</li>
+<li>Eye: usually 10 to 15 km across, from 8 to 200 km depending on the case. Sinking, warm, calm air. The strongest wind is in the wall around it.</li>
+<li>Central pressure often below 950 hPa; storm surge of 6 to 7 m in severe cases.</li>
+<li>The core is <strong>warm</strong>, whereas a frontal depression draws its energy from a contrast between air masses.</li></ul>
+<h3>Where and when</h3>
+${tw(["Basin", "Season", "Cyclones per year (≈)"], [["North-west Pacific", "April to January", "17"], ["South Indian Ocean", "October to May", "10"], ["North-east Pacific", "May to November", "9"], ["North Atlantic", "June to November", "6"], ["South-west Pacific, Australia", "October to May", "5"], ["North Indian Ocean", "April to December", "2"]])}
+<h2>Trade winds and the intertropical front</h2>
+<p>Trade wind cumulus has a base around 500 to 700 m and tops rarely above 3,000 m: the subsidence inversion holds it down. Towards the western side of the oceans the moist layer deepens and the inversion rises.</p>`],
+    quiz: [["Pourquoi le centre d'un cyclone est-il dégagé ?", "L'air y descend et se réchauffe : c'est une subsidence au milieu des ascendances du mur.", "Why is the centre of a cyclone clear?", "Air sinks and warms there: it is subsidence in the middle of the ascending air of the wall."]],
+  },
+  "meteo/phenomenes/givrage": {
+    ref: [["050", "231–244"]],
+    more: [`<h2>Mesurer la sévérité</h2>
+${tw(["", "Eau surfondue", "Pour le pilote (OACI)"], [["Faible", "&lt; 0,6 g/m³", "En dessous du givrage modéré"], ["Modéré", "0,6 à 1,2 g/m³", "Un changement de cap ou d'altitude est souhaitable"], ["Fort", "&gt; 1,2 g/m³", "Un changement immédiat est indispensable"]])}
+<p>L'essentiel du givrage se rencontre entre 0 et −18 °C en air stable, entre 0 et −30 °C en air instable, où les ascendances transportent l'eau surfondue plus haut.</p>
+<h2>Givrage par cristaux de glace</h2>
+<ul><li>Vers 30° N – 30° S surtout, au-dessus de zones de pluie forte et dans des nuages denses d'apparence cirriforme, restes d'un amas orageux.</li>
+<li>L'écho radar est faible au niveau de vol, fort en dessous : incliner l'antenne vers le bas pour le voir.</li>
+<li>Risques : sondes Pitot bouchées, perte de poussée. Aucun dépôt sur la cellule n'avertit l'équipage.</li>
+<li>Conduite : contourner à 30 NM au moins du cœur, ne pas survoler la cellule, sortir de la zone et le signaler.</li></ul>
+<h2>Deux givrages qu'on oublie</h2>
+<ul><li><strong>Carburant froid</strong> : après un long vol, les réservoirs restent sous 0 °C. Pluie ou air humide gèlent sur l'aile à l'escale, même par température positive.</li>
+<li><strong>Carburateur</strong> : de −5 à +20 °C, parfois +30 °C, en air humide et à puissance réduite. En descente, l'hélice continue de tourner et masque l'arrêt du moteur.</li></ul>`,
+    `<h2>Measuring severity</h2>
+${tw(["", "Supercooled water", "For the pilot (ICAO)"], [["Light", "&lt; 0.6 g/m³", "Less than moderate icing"], ["Moderate", "0.6 to 1.2 g/m³", "A change of heading or altitude is desirable"], ["Severe", "&gt; 1.2 g/m³", "An immediate change is essential"]])}
+<p>Most icing occurs between 0 and −18 °C in stable air, between 0 and −30 °C in unstable air, where updraughts carry supercooled water higher.</p>
+<h2>Ice crystal icing</h2>
+<ul><li>Mostly within 30° N – 30° S, above areas of heavy rain and in dense cirrus-like cloud left by a storm cluster.</li>
+<li>The radar echo is weak at flight level and strong below: tilt the antenna down to see it.</li>
+<li>Risks: blocked pitot probes, thrust loss. No deposit on the airframe warns the crew.</li>
+<li>Action: pass at least 30 NM from the core, do not overfly the cell, leave the area and report it.</li></ul>
+<h2>Two forgotten kinds of icing</h2>
+<ul><li><strong>Cold-soaked fuel</strong>: after a long flight the tanks stay below 0 °C. Rain or moist air freezes on the wing during the turnaround, even with a positive outside temperature.</li>
+<li><strong>Carburettor</strong>: from −5 to +20 °C, sometimes +30 °C, in moist air at reduced power. In descent the propeller keeps turning and hides the engine failure.</li></ul>`],
+  },
+  "meteo/phenomenes/orages": {
+    ref: [["050", "248–267 et 292–296"]],
+    more: [`<h2>D'où viennent les cisaillements de vent ?</h2>
+${tw(["Phénomène", "Part des cas étudiés"], [["Orages, rafales descendantes, fronts de rafales", "50 %"], ["Averses de pluie ou de neige", "15 %"], ["Fronts", "15 %"], ["Vent fort en surface", "5 %"], ["Jet de basse altitude", "5 %"], ["Inversion, brise de mer, autres", "10 %"]])}
+<h2>Ordres de grandeur</h2>
+<ul><li><strong>Front de rafales</strong> : jusqu'à 20 km devant l'orage aux latitudes moyennes, 35 km sous les tropiques. Épaisseur jusqu'à 1 000 m, vent supérieur à 50 kt, rotation pouvant atteindre 180°.</li>
+<li><strong>Rafale descendante</strong> : plus de 720 ft/min à 300 ft du sol. Moins de 5 min pour une microrafale, 5 à 30 min pour une macrorafale.</li>
+<li><strong>Supercellule</strong> : cellule unique de 30 à 50 km, ascendance de plus de 40 m/s. Elle dévie à droite du vent moyen dans l'hémisphère Nord.</li></ul>
+<h2>La foudre et l'avion</h2>
+<p>Le sommet du CB, en cristaux, est chargé positivement ; la région voisine de 0 °C l'est négativement. L'avion se charge par frottement avec les particules et peut déclencher l'éclair. Conséquences : perforations ponctuelles, radôme endommagé, éblouissement, parasites en HF, compas perturbé. Le <strong>feu de Saint-Elme</strong> sur le pare-brise annonce un champ électrique fort.</p>
+<h2>Les pièges du radar</h2>
+<ul><li>La grêle sèche renvoie peu ; dès qu'elle fond en surface, son écho devient très fort.</li><li>À inclinaison fixe, une cellule semble s'affaiblir quand on s'en approche : le faisceau vise de plus en plus haut, dans la glace.</li><li>Une zone noire derrière un écho fort n'est pas une zone libre.</li></ul>`,
+    `<h2>Where does wind shear come from?</h2>
+${tw(["Phenomenon", "Share of the cases studied"], [["Thunderstorms, downbursts, gust fronts", "50 %"], ["Rain or snow showers", "15 %"], ["Fronts", "15 %"], ["Strong surface wind", "5 %"], ["Low-level jet", "5 %"], ["Inversion, sea breeze, other", "10 %"]])}
+<h2>Orders of magnitude</h2>
+<ul><li><strong>Gust front</strong>: up to 20 km ahead of the storm at mid-latitudes, 35 km in the tropics. Up to 1,000 m deep, wind above 50 kt, direction change of up to 180°.</li>
+<li><strong>Downburst</strong>: more than 720 ft/min at 300 ft above the ground. Less than 5 min for a microburst, 5 to 30 min for a macroburst.</li>
+<li><strong>Supercell</strong>: a single cell 30 to 50 km across, updraught above 40 m/s. It moves to the right of the mean wind in the northern hemisphere.</li></ul>
+<h2>Lightning and the aircraft</h2>
+<p>The top of the CB, made of crystals, is positively charged; the region near 0 °C is negatively charged. The aircraft charges up by friction with particles and can trigger the flash. Consequences: small punctures, damaged radome, dazzle, HF interference, disturbed compass. <strong>St Elmo's fire</strong> on the windshield shows a strong electric field.</p>
+<h2>Radar traps</h2>
+<ul><li>Dry hail reflects little; once its surface melts, its echo becomes very strong.</li><li>At constant tilt, a cell seems to weaken as you approach: the beam points higher and higher, into the ice.</li><li>A black area behind a strong echo is not a clear area.</li></ul>`],
+    exam: [["Microrafale : moins de 4 km et moins de 5 min ; macrorafale : plus de 4 km, 5 à 30 min.", "Microburst: less than 4 km and less than 5 min; macroburst: more than 4 km, 5 to 30 min."]],
+  },
+  "meteo/phenomenes/turbulence": {
+    ref: [["050", "78–84, 245–247 et 325–326"]],
+    more: [`<h2>Turbulence convective : l'heure compte</h2>
+<p>Elle apparaît en fin de matinée au-dessus des sols qui chauffent vite (sable, roche, zones bâties), culmine en milieu ou fin d'après-midi et cesse une à deux heures avant le coucher du soleil. Un lac ou une forêt donnent au contraire de l'air calme ou descendant. Au-dessus du sommet des cumulus, l'air est en général calme.</p>
+<h2>Turbulence orographique : trois conditions</h2>
+<ul><li>Un vent d'au moins 20 kt.</li><li>La stabilité : l'air instable renforce la turbulence, l'air stable crée des ondes.</li><li>La forme du relief : une pente raide sous le vent donne les tourbillons les plus forts.</li></ul>
+<h2>Cendres volcaniques : qui informe ?</h2>
+<p>Neuf centres VAAC couvrent le monde : Anchorage, Buenos Aires, Darwin, Londres, Montréal, Tokyo, Toulouse, Washington, Wellington. Leurs cartes distinguent les concentrations de 200 à 2 000, de 2 000 à 4 000 et de plus de 4 000 µg/m³. Le SIGMET VA est valable 6 h.</p>`,
+    `<h2>Convective turbulence: the time of day matters</h2>
+<p>It appears in late morning over surfaces that heat quickly (sand, rock, built-up areas), peaks in mid to late afternoon and ends one or two hours before sunset. A lake or a forest gives calm or sinking air instead. Above the cumulus tops the air is usually smooth.</p>
+<h2>Orographic turbulence: three conditions</h2>
+<ul><li>A wind of at least 20 kt.</li><li>Stability: unstable air strengthens the turbulence, stable air creates waves.</li><li>The shape of the terrain: a steep lee slope gives the strongest eddies.</li></ul>
+<h2>Volcanic ash: who informs?</h2>
+<p>Nine VAACs cover the world: Anchorage, Buenos Aires, Darwin, London, Montreal, Tokyo, Toulouse, Washington, Wellington. Their charts separate concentrations of 200 to 2,000, 2,000 to 4,000 and more than 4,000 µg/m³. The VA SIGMET is valid for 6 h.</p>`],
+  },
+  "meteo/information/metar-taf": {
+    ref: [["050", "281–335"]],
+    more: [`<h2>Quelles couches de nuages figurent dans un METAR ?</h2>
+<ol><li>La plus basse, quelle que soit son étendue.</li><li>La suivante si elle couvre plus de 2 octas (SCT ou plus).</li><li>La suivante si elle couvre plus de 4 octas (BKN ou OVC).</li><li>Les CB et TCU, toujours.</li></ol>
+<h2>METAR et message local (ATIS) : pas les mêmes mesures</h2>
+${tw(["", "METAR, SPECI", "MET REPORT, ATIS"], [["Vent", "Moyenne 10 min, nord vrai", "Moyenne 2 min, nord magnétique"], ["RVR", "Moyenne 10 min", "Moyenne 1 min"], ["Visibilité", "Dominante sur l'aérodrome", "Représentative de la piste"], ["Nuages", "Sur l'aérodrome et ses abords", "Zone de toucher"]])}
+<h2>SIGMET, AIRMET, GAMET</h2>
+${tw(["Message", "Contenu", "Validité"], [["SIGMET", "Phénomènes dangereux pour tous", "4 h ; 6 h pour cendres et cyclones"], ["AIRMET", "Phénomènes modérés non prévus par le GAMET, sous le FL100 (FL150 en montagne)", "6 h au plus, 4 h de préférence"], ["GAMET", "Prévision de zone pour le vol à basse hauteur, en deux sections", "6 h"]])}
+<p>Seuils d'un AIRMET : vent de surface moyen supérieur à 30 kt, visibilité inférieure à 5 000 m, nuages BKN ou OVC sous 1 000 ft, givrage, turbulence ou ondes modérés, orages isolés ou occasionnels.</p>
+<h2>Groupes d'évolution</h2>
+<p>PROB30 ou PROB40 peut précéder TEMPO, jamais BECMG ni FM. Une probabilité de 50 % ou plus n'est pas codée : on emploie directement BECMG, TEMPO ou FM.</p>`,
+    `<h2>Which cloud layers appear in a METAR?</h2>
+<ol><li>The lowest, whatever its extent.</li><li>The next one if it covers more than 2 oktas (SCT or more).</li><li>The next one if it covers more than 4 oktas (BKN or OVC).</li><li>CB and TCU, always.</li></ol>
+<h2>METAR and local report (ATIS): different measurements</h2>
+${tw(["", "METAR, SPECI", "MET REPORT, ATIS"], [["Wind", "10-min mean, true north", "2-min mean, magnetic north"], ["RVR", "10-min mean", "1-min mean"], ["Visibility", "Prevailing over the aerodrome", "Representative of the runway"], ["Cloud", "Over the aerodrome and its vicinity", "Touchdown zone"]])}
+<h2>SIGMET, AIRMET, GAMET</h2>
+${tw(["Message", "Content", "Validity"], [["SIGMET", "Phenomena hazardous to all aircraft", "4 h; 6 h for ash and cyclones"], ["AIRMET", "Moderate phenomena not in the GAMET, below FL100 (FL150 in mountains)", "6 h at most, 4 h preferred"], ["GAMET", "Area forecast for low-level flights, in two sections", "6 h"]])}
+<p>AIRMET thresholds: mean surface wind above 30 kt, visibility below 5,000 m, BKN or OVC cloud below 1,000 ft, moderate icing, turbulence or mountain waves, isolated or occasional thunderstorms.</p>
+<h2>Change groups</h2>
+<p>PROB30 or PROB40 may precede TEMPO, never BECMG or FM. A probability of 50 % or more is not coded: BECMG, TEMPO or FM is used directly.</p>`],
+    exam: [["VC : phénomène entre environ 8 et 16 km de l'aérodrome.", "VC: phenomenon between about 8 and 16 km from the aerodrome."]],
+    quiz: [["METAR : 24015KT. Tour : 15 kt de même direction moyenne. Déclinaison 10° Ouest. Quelle direction la tour annonce-t-elle ?", "250° : le METAR est en nord vrai, la tour en nord magnétique (240 + 10).", "METAR: 24015KT. Tower: same wind, 15 kt. Variation 10° West. Which direction does the tower report?", "250°: the METAR uses true north, the tower magnetic north (240 + 10)."]],
+  },
+  "navgen/terre/forme-coordonnees": {
+    ref: [["061", "7–15 et 29–32"]],
+    more: [`<h2>Les ordres de grandeur du globe</h2>
+<ul><li>Circonférence : 360 × 60 = <strong>21 600 NM</strong>, soit environ 40 000 km. Rayon moyen : 6 367 km ≈ 3 438 NM.</li>
+<li>L'axe de rotation fait <strong>66,5°</strong> avec le plan de l'écliptique ; l'équateur fait donc 23,5° avec ce plan. Cette inclinaison crée les saisons, pas la distance au Soleil.</li></ul>
+<h2>Saisons et parallèles remarquables</h2>
+${tw(["Moment", "Déclinaison du Soleil", "Conséquence"], [["Équinoxes", "0°", "Jour et nuit de 12 h partout"], ["Solstice de juin", "23,5° N", "Soleil au zénith du tropique du Cancer ; jour continu au nord de 66,5° N"], ["Solstice de décembre", "23,5° S", "Zénith du tropique du Capricorne ; nuit continue au nord de 66,5° N"]])}`,
+    `<h2>Orders of magnitude for the globe</h2>
+<ul><li>Circumference: 360 × 60 = <strong>21,600 NM</strong>, about 40,000 km. Mean radius: 6,367 km ≈ 3,438 NM.</li>
+<li>The spin axis makes <strong>66.5°</strong> with the plane of the ecliptic, so the equator makes 23.5° with it. This tilt creates the seasons, not the distance from the Sun.</li></ul>
+<h2>Seasons and special parallels</h2>
+${tw(["Time", "Declination of the Sun", "Consequence"], [["Equinoxes", "0°", "12 h of day and 12 h of night everywhere"], ["June solstice", "23.5° N", "Sun overhead the tropic of Cancer; continuous day north of 66.5° N"], ["December solstice", "23.5° S", "Overhead the tropic of Capricorn; continuous night north of 66.5° N"]])}`],
+  },
+  "navgen/terre/directions": {
+    ref: [["061", "16–21"]],
+    more: [`<h2>Une seule formule, avec des signes</h2>
+<div class="formula">vrai = compas + déviation + déclinaison   (Est positif, Ouest négatif)</div>
+<p>Exemple : cap compas 248°, déviation −3°, déclinaison +5° : 248 − 3 + 5 = <strong>250° vrai</strong>.</p>
+<h2>Pourquoi la déviation change</h2>
+<ul><li>Avec le <strong>cap</strong> : les masses de fer de l'avion tournent avec lui par rapport à l'aiguille.</li><li>Avec la <strong>latitude</strong> : plus la composante horizontale du champ terrestre est faible, plus le champ parasite de l'avion pèse.</li></ul>
+<p>La régulation du compas consiste à placer l'avion sur plusieurs caps connus, à compenser, puis à inscrire les écarts restants sur la table de déviation. Elle se refait après un foudroiement, un changement d'équipement ou un long stationnement au même cap.</p>`,
+    `<h2>One formula, with signs</h2>
+<div class="formula">true = compass + deviation + variation   (East positive, West negative)</div>
+<p>Example: compass heading 248°, deviation −3°, variation +5°: 248 − 3 + 5 = <strong>250° true</strong>.</p>
+<h2>Why deviation changes</h2>
+<ul><li>With <strong>heading</strong>: the iron in the aircraft turns with it relative to the needle.</li><li>With <strong>latitude</strong>: the weaker the horizontal component of the Earth's field, the more the stray field of the aircraft matters.</li></ul>
+<p>A compass swing places the aircraft on several known headings, compensates, then records what is left on the deviation card. It is repeated after a lightning strike, an equipment change or a long stay on the same heading.</p>`],
+  },
+  "navgen/terre/temps": {
+    ref: [["061", "135–156"]],
+    more: [`<h2>Deux formules sans piège de signe</h2>
+<div class="formula">UTC = heure locale + longitude Ouest / 15   ·   UTC = heure locale − longitude Est / 15</div>
+<p>Si le résultat dépasse 24 h, retrancher 24 h et ajouter un jour ; s'il est négatif, ajouter 24 h et retrancher un jour. Exemple : 05 h locale le 12, par 120° E : 05 − 8 = −3, donc <strong>21 h UTC le 11</strong>.</p>
+<h2>Lever du Soleil : pourquoi −0° 50′</h2>
+<p>La réfraction relève l'image du Soleil de 34′ et son rayon apparent est de 16′. Au lever et au coucher, son centre est donc 50′ sous l'horizon. Le crépuscule civil dure le temps de passer de −0° 50′ à −6°.</p>
+<h2>Ce qui change la durée</h2>
+<ul><li><strong>Latitude</strong> : à l'équateur, le Soleil descend presque à la verticale et le crépuscule dure un peu plus de 20 min. Il s'allonge vers les pôles et peut durer toute la nuit en été.</li>
+<li><strong>Altitude</strong> : l'horizon visible s'abaisse d'environ 3,5° au FL350. Au FL300, aux latitudes moyennes, le Soleil se lève une demi-heure plus tôt et se couche une demi-heure plus tard qu'au sol.</li></ul>
+<p>Les tables sont calculées pour Greenwich : l'heure lue est l'heure locale moyenne de n'importe quel point à la même latitude. La figure « Durée du jour et crépuscule civil » refait le calcul.</p>`,
+    `<h2>Two formulas without a sign trap</h2>
+<div class="formula">UTC = local mean time + West longitude / 15   ·   UTC = local mean time − East longitude / 15</div>
+<p>If the result is more than 24 h, subtract 24 h and add a day; if it is negative, add 24 h and subtract a day. Example: 0500 LMT on the 12th at 120° E: 05 − 8 = −3, so <strong>2100 UTC on the 11th</strong>.</p>
+<h2>Sunrise: why −0° 50′</h2>
+<p>Refraction raises the image of the Sun by 34′ and its apparent radius is 16′. At sunrise and sunset its centre is therefore 50′ below the horizon. Civil twilight lasts for the time it takes to go from −0° 50′ to −6°.</p>
+<h2>What changes the duration</h2>
+<ul><li><strong>Latitude</strong>: at the equator the Sun goes down almost vertically and twilight lasts a little over 20 min. It gets longer towards the poles and can last all night in summer.</li>
+<li><strong>Altitude</strong>: the visible horizon drops by about 3.5° at FL350. At FL300, at mid-latitudes, the Sun rises half an hour earlier and sets half an hour later than on the ground.</li></ul>
+<p>The tables are computed for Greenwich: the time read is the local mean time of any point at the same latitude. The figure “Day length and civil twilight” does the calculation.</p>`],
+    quiz: [["Il est 23 h UTC le 3 mars. Heure locale moyenne et date par 150° E ?", "23 + 10 = 33 h, soit 09 h le 4 mars.", "It is 2300 UTC on 3 March. Local mean time and date at 150° E?", "23 + 10 = 33 h, that is 0900 on 4 March."]],
+  },
+  "navgen/cartes/projections": {
+    ref: [["061", "97–116"]],
+    more: [`<h2>Trois cartes, une seule famille</h2>
+<p>Mercator et stéréographique polaire sont les deux cas limites de la projection conique : le parallèle d'origine est à 0° (n = 0) ou à 90° (n = 1). Entre les deux, on a une carte de Lambert.</p>
+${tw(["À savoir calculer", "Relation"], [["Convergence de la carte", "Δg × n, avec n = sin(parallèle d'origine)"], ["Parallèle d'origine", "≈ moyenne des deux parallèles standards"], ["Route vraie le long d'une droite", "varie de n degrés par degré de longitude"], ["Droite et loxodromie", "écart de ½ convergence aux extrémités, nul au milieu"], ["Échelle de Mercator", "E₁ · cos L₁ = E₂ · cos L₂"]])}
+<h3>Exemples</h3>
+<ul><li>Lambert, parallèles standards 30° N et 60° N : origine ≈ 45° N, n = 0,71. Sur 40° de longitude, la route le long d'une droite change de 28°.</li>
+<li>Mercator au 1/1 000 000 à l'équateur : à 60°, cos 60° = 0,5, donc 1/500 000. L'échelle a doublé.</li>
+<li>Entre 20° N et 20° S, l'échelle de Mercator varie de 6 % au plus.</li></ul>`,
+    `<h2>Three charts, one family</h2>
+<p>Mercator and polar stereographic are the two limiting cases of the conical projection: the parallel of origin is at 0° (n = 0) or 90° (n = 1). In between you get a Lambert chart.</p>
+${tw(["Know how to compute", "Relation"], [["Chart convergency", "ch.long × n, with n = sin(parallel of origin)"], ["Parallel of origin", "≈ mean of the two standard parallels"], ["True track along a straight line", "changes by n degrees per degree of longitude"], ["Straight line and rhumb line", "½ convergency apart at the ends, zero in the middle"], ["Mercator scale", "S₁ · cos L₁ = S₂ · cos L₂"]])}
+<h3>Examples</h3>
+<ul><li>Lambert, standard parallels 30° N and 60° N: origin ≈ 45° N, n = 0.71. Over 40° of longitude, the track along a straight line changes by 28°.</li>
+<li>Mercator 1:1,000,000 at the equator: at 60°, cos 60° = 0.5, so 1:500,000. The scale has doubled.</li>
+<li>Between 20° N and 20° S, the Mercator scale varies by 6 % at most.</li></ul>`],
+    quiz: [["Lambert, n = 0,8. Une droite part de A en route 060° et arrive en B 25° plus à l'est (hémisphère Nord). Route en B ? Route loxodromique ?", "Convergence 25 × 0,8 = 20° : route 080° en B, loxodromie 070°.", "Lambert, n = 0.8. A straight line leaves A on track 060° and reaches B 25° further east (northern hemisphere). Track at B? Rhumb line track?", "Convergency 25 × 0.8 = 20°: track 080° at B, rhumb line 070°."]],
+  },
+  "navgen/cartes/echelle": {
+    ref: [["061", "80–81, 99–100 et 117–131"]],
+    more: [`<h2>Retrouver l'échelle à partir de deux points</h2>
+<ol><li>Calculer la distance sur la Terre : Δ latitude en minutes, ou Δ longitude × cos L.</li><li>La convertir : 1 NM = 185 200 cm.</li><li>Diviser par la longueur mesurée.</li></ol>
+<p>Exemple : deux points à 60° N, 20° de longitude d'écart, à 10 cm sur la carte. Distance : 1 200 × 0,5 = 600 NM = 111 120 000 cm. Échelle ≈ <strong>1/11 100 000</strong> à cette latitude.</p>
+<h2>Lire le relief</h2>
+<ul><li><strong>Courbes de niveau</strong> : précises sur la forme et la pente (serrées = raide), mais elles chargent la carte.</li><li><strong>Teintes hypsométriques</strong> : une couleur par tranche d'altitude ; lecture rapide, mais une même teinte cache plusieurs centaines de mètres d'écart.</li><li><strong>Cotes</strong> : altitude exacte d'un sommet.</li></ul>
+<h2>Porter un relèvement</h2>
+<p>Un radial VOR se trace à partir du nord magnétique <strong>de la station</strong>, déjà indiqué par sa rose. Un relèvement ADF est mesuré à bord : on ajoute le cap et on applique la déclinaison <strong>de l'avion</strong>.</p>`,
+    `<h2>Finding the scale from two points</h2>
+<ol><li>Compute the Earth distance: ch.lat in minutes, or ch.long × cos L.</li><li>Convert it: 1 NM = 185,200 cm.</li><li>Divide by the measured length.</li></ol>
+<p>Example: two points at 60° N, 20° of longitude apart, 10 cm apart on the chart. Distance: 1,200 × 0.5 = 600 NM = 111,120,000 cm. Scale ≈ <strong>1:11,100,000</strong> at that latitude.</p>
+<h2>Reading relief</h2>
+<ul><li><strong>Contour lines</strong>: accurate for shape and slope (close together = steep), but they load the chart.</li><li><strong>Layer tints</strong>: one colour per altitude band; quick to read, but a single tint hides differences of several hundred metres.</li><li><strong>Spot heights</strong>: exact elevation of a summit.</li></ul>
+<h2>Plotting a bearing</h2>
+<p>A VOR radial is drawn from the magnetic north <strong>of the station</strong>, already shown by its rose. An ADF bearing is measured on board: add the heading and apply the variation <strong>at the aircraft</strong>.</p>`],
+  },
+  "navgen/cartes/grille": { ref: [["061", "103–107"]] },
+  "navgen/magnetisme/champ": { ref: [["061", "16–21"]] },
+  "navgen/estime/un-sur-soixante": {
+    ref: [["061", "26–28, 63–64 et 77–79"]],
+    more: [`<h2>La méthode du double de l'erreur</h2>
+<ol><li>Au premier repère, mesurer l'écart et calculer l'erreur de route A.</li><li>Corriger de <strong>2 × A</strong> : on retrouve la route après la même distance que celle déjà parcourue.</li><li>Une fois sur la route, reprendre A dans l'autre sens et garder ce cap.</li></ol>
+<p>Exemple : 4 NM à gauche après 60 NM, soit A = 4°. Corriger de 8° à droite pendant 60 NM, puis revenir de 4° à gauche. Avant le départ, tracer sur la carte deux lignes à 5° et 10° de part et d'autre de la route permet de lire A sans calcul.</p>
+<h2>Estimer une distance à l'œil</h2>
+<div class="formula">distance (NM) ≈ hauteur (ft) / (100 × angle sous l'horizon (°))</div>
+<p>Un repère vu 3° sous l'horizon depuis 3 000 ft de hauteur est à environ 10 NM. L'erreur sur l'angle rend la méthode très approximative.</p>`,
+    `<h2>The double track error method</h2>
+<ol><li>At the first landmark, measure the offset and compute the track error A.</li><li>Correct by <strong>2 × A</strong>: you regain track after the same distance as already flown.</li><li>Once on track, take A back the other way and hold that heading.</li></ol>
+<p>Example: 4 NM left after 60 NM, so A = 4°. Turn 8° right for 60 NM, then 4° back to the left. Before departure, drawing lines at 5° and 10° on either side of the track lets you read A without a calculation.</p>
+<h2>Judging a distance by eye</h2>
+<div class="formula">distance (NM) ≈ height (ft) / (100 × angle below the horizon (°))</div>
+<p>A landmark seen 3° below the horizon from a height of 3,000 ft is about 10 NM away. The error on the angle makes the method very approximate.</p>`],
+  },
+  "navgen/estime/calculs": {
+    ref: [["061", "30, 34–45 et 53–54"]],
+    more: [`<h2>Arriver à une heure imposée</h2>
+<p>À distance égale, vitesse et temps sont inversement proportionnels :</p><div class="formula">nouvelle GS = GS × temps prévu / nouveau temps</div>
+<p>Exemple : 120 NM à 480 kt = 15 min. Le contrôle demande 2 min de plus : 480 × 15 / 17 ≈ <strong>424 kt</strong>. Réduire la vitesse du même pourcentage que l'allongement du temps (2/15 = 13 %, soit 416 kt) est une approximation : elle ferait arriver une vingtaine de secondes trop tard.</p>
+<h2>Monter en gardant un paramètre constant</h2>
+${tw(["Constant", "CAS", "TAS", "Mach"], [["CAS", "=", "augmente", "augmente"], ["Mach (sous la tropopause)", "diminue", "diminue", "="], ["TAS", "diminue", "=", "augmente"]])}
+<p>En descente, tout s'inverse. Mach, CAS et niveau de vol sont liés <strong>sans la température</strong> : deux d'entre eux donnent le troisième. La température n'intervient que pour la TAS. Exemples : M 0,80 au FL370 correspond à une CAS d'environ 260 kt ; 289 kt au FL290, à M 0,75.</p>`,
+    `<h2>Arriving at a required time</h2>
+<p>Over the same distance, speed and time are inversely proportional:</p><div class="formula">new GS = GS × planned time / new time</div>
+<p>Example: 120 NM at 480 kt = 15 min. ATC asks for 2 min more: 480 × 15 / 17 ≈ <strong>424 kt</strong>. Reducing the speed by the same percentage as the time increase (2/15 = 13 %, that is 416 kt) is an approximation: it would make you arrive about twenty seconds late.</p>
+<h2>Climbing with one parameter constant</h2>
+${tw(["Constant", "CAS", "TAS", "Mach"], [["CAS", "=", "increases", "increases"], ["Mach (below the tropopause)", "decreases", "decreases", "="], ["TAS", "decreases", "=", "increases"]])}
+<p>In descent everything reverses. Mach, CAS and flight level are linked <strong>without temperature</strong>: two of them give the third. Temperature matters only for TAS. Examples: M 0.80 at FL370 is a CAS of about 260 kt; 289 kt at FL290 is M 0.75.</p>`],
+  },
+  "navgen/estime/position": {
+    ref: [["061", "63–64, 73–84 et 127–131"]],
+    more: [`<h2>Choisir sa ligne de position</h2>
+<ul><li><strong>Perpendiculaire à la route</strong> : elle donne l'heure de passage, donc la vitesse sol et l'estimée. Elle ne dit rien de l'écart latéral.</li><li><strong>Parallèle à la route</strong> : elle confirme que l'on suit la route. Elle ne dit rien de l'avancement.</li></ul>
+<p>L'incertitude d'une position estimée est un cercle dont le rayon grandit avec le temps depuis le dernier point sûr.</p>
+<h2>Position incertaine : dans l'ordre</h2>
+<ol><li>Noter l'heure, garder un cap et un niveau stables, tenir l'avion d'abord.</li><li>Contrôler le directionnel avec le compas de secours.</li><li>Appeler le contrôle et utiliser les aides radio.</li><li>Estimer la distance depuis le dernier point sûr et comparer <strong>du sol vers la carte</strong>.</li><li>Carburant bas et pas de contact : « PAN PAN » sur 121,5 MHz.</li></ol>
+<h2>Décider d'un déroutement</h2>
+<p>Quatre questions : l'aérodrome est-il ouvert ? la météo le permet-elle ? le carburant suffit-il ? l'avion est-il en état ? Ensuite seulement : route, distance, heure d'arrivée, altitude de sécurité, contrôle.</p>`,
+    `<h2>Choosing a position line</h2>
+<ul><li><strong>Perpendicular to the track</strong>: it gives the time of passage, so the ground speed and the estimate. It says nothing about the lateral error.</li><li><strong>Parallel to the track</strong>: it confirms you are following the track. It says nothing about progress.</li></ul>
+<p>The uncertainty of an estimated position is a circle whose radius grows with the time since the last fix.</p>
+<h2>Unsure of position: in this order</h2>
+<ol><li>Note the time, hold a steady heading and level, fly the aircraft first.</li><li>Check the direction indicator against the standby compass.</li><li>Call ATC and use radio aids.</li><li>Estimate the distance from the last fix and compare <strong>from the ground to the chart</strong>.</li><li>Low fuel and no contact: “PAN PAN” on 121.5 MHz.</li></ol>
+<h2>Deciding to divert</h2>
+<p>Four questions: is the aerodrome open? does the weather allow it? is there enough fuel? is the aircraft fit? Only then: track, distance, ETA, safe altitude, ATC.</p>`],
   },
 };

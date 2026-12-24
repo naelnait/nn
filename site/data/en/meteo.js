@@ -157,7 +157,7 @@ ${quiz(
 <h2>Clear air turbulence (CAT)</h2>
 <ul><li>Caused by wind <strong>shear</strong> (mainly vertical); cloud-free, invisible to radar.</li>
 <li>Favoured areas: the <strong>cold (polar) side</strong> of the jet, just <strong>below the core</strong>, near the tropopause; strongly curved flow (upper troughs and ridges); where two jets converge.</li>
-<li>Rule of thumb: vertical shear above ≈ 5 kt per 1000 ft or horizontal shear above ≈ 20 kt per 100 NM.</li>
+<li>Rule of thumb: vertical shear above ≈ 5 kt per 1000 ft or horizontal shear above ≈ 20 kt per 60 NM.</li>
 <li>Escape: change level by a few thousand feet, guided by other aircraft's reports, or move laterally towards the warm side of the jet. Slow to turbulence penetration speed, seat belts fastened.</li></ul>
 <h2>Turbulence intensity</h2>
 <div class="tw"><table><tbody>
@@ -392,7 +392,7 @@ ${quiz(
 <tr><td>RESN</td><td>Recent weather: snow</td></tr>
 <tr><td>TEMPO 1500 TSRA</td><td>Trend forecast (2 h): temporarily 1500 m in thunderstorm</td></tr></tbody></table></div>
 <p>Cloud amount: <strong>FEW</strong> 1–2 oktas, <strong>SCT</strong> 3–4, <strong>BKN</strong> 5–7, <strong>OVC</strong> 8; <strong>VV</strong> vertical visibility (sky obscured); NSC: no significant cloud; NCD: no cloud detected (automatic station). The <strong>ceiling</strong> is the base of the lowest BKN or OVC layer below 20,000 ft.</p>
-<p>Weather codes: intensity <code>-</code> / <code>+</code>, VC (in the vicinity: 8 km). Descriptors: MI (shallow), BC (patches), PR (partial), DR (low drifting), BL (blowing), SH (shower), TS (thunderstorm), FZ (freezing). Precipitation: DZ, RA, SN, SG, PL, GR (hail ≥ 5 mm), GS (small hail). Obscuration: BR, FG, FU (smoke), VA (ash), DU, SA, HZ. Other: SQ (squall), FC (funnel cloud, tornado), SS, DS, PO (dust whirls).</p>
+<p>Weather codes: intensity <code>-</code> / <code>+</code>, VC (in the vicinity: between about 8 and 16 km). Descriptors: MI (shallow), BC (patches), PR (partial), DR (low drifting), BL (blowing), SH (shower), TS (thunderstorm), FZ (freezing). Precipitation: DZ, RA, SN, SG, PL, GR (hail ≥ 5 mm), GS (small hail). Obscuration: BR, FG, FU (smoke), VA (ash), DU, SA, HZ. Other: SQ (squall), FC (funnel cloud, tornado), SS, DS, PO (dust whirls).</p>
 <p><strong>CAVOK</strong>: visibility ≥ 10 km, no cloud below 5000 ft or below the highest minimum sector altitude (whichever is greater), no CB or TCU, no significant weather.</p>
 <p>Trend (TREND, 2 h): NOSIG, BECMG, TEMPO. Wind shear: WS R27. Runway state at the end of the message according to current rules.</p>
 <h2>TAF</h2>

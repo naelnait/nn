@@ -110,7 +110,7 @@ export default {
       o += X(p.X(vt) - 12, p.Y(290) - 2, ["poursuivre : TODA", "continue: TODA"], "e b c2 h") + X(p.X(va) + 8, p.Y(q.asda(va)) - 2, ["s'arrêter : ASDA", "stop: ASDA"], "b c3 h");
       o += p.dot(q.x, q.top, 0, `${nf(q.top)} t`, "m");
       if (ok) o += L(p.X(q.lo), p.Y(S.m), p.X(q.hi), p.Y(S.m), "s4", 6) + X(p.X((q.lo + q.hi) / 2), p.Y(S.m) + fs(1.6), ["V1 possibles", "possible V1"], "m b c4 h");
-      else o += L(p.X(110), p.Y(S.m), p.X(170), p.Y(S.m), "s1 d", 2.4) + X(p.X(140), p.Y(S.m) - 9, ["aucune V1 possible", "no possible V1"], "m b c1 h");
+      else o += L(p.X(110), p.Y(S.m), p.X(170), p.Y(S.m), "s1 d", 2.4) + X(p.X(140), p.Y(226), ["aucune V1 possible à cette masse", "no possible V1 at this mass"], "m b c1 h");
       return o;
     },
     r: (S) => { const q = v1(S), ok = S.m <= q.top + 1e-6 && q.hi >= q.lo; return [[["Masse limitée par la piste", "Field length limited mass"], `${nf(q.top)} t`], [["V1 à cette masse", "V1 at that mass"], `${nf(q.x)} kt`], [["Plage pour la masse choisie", "Range for the chosen mass"], ok ? `${nf(q.lo)} – ${nf(q.hi)} kt` : ["aucune", "none"], ok ? "good" : "bad"], [["Piste", "Runway"], abs(S.s - S.c) < 5 ? ["équilibrée", "balanced"] : ["non équilibrée", "unbalanced"]]]; },

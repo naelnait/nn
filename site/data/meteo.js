@@ -157,7 +157,7 @@ ${quiz(
 <h2>Turbulence en air clair (CAT)</h2>
 <ul><li>Due au <strong>cisaillement</strong> du vent (vertical surtout) ; sans nuage, invisible au radar.</li>
 <li>Zones privilégiées : côté <strong>froid (polaire)</strong> du jet, juste <strong>sous le cœur</strong>, près de la tropopause ; zones de forte courbure (thalwegs, crêtes d'altitude) ; confluence de deux jets.</li>
-<li>Repère : cisaillement vertical supérieur à ≈ 5 kt par 1000 ft ou horizontal supérieur à ≈ 20 kt par 100 NM.</li>
+<li>Repère : cisaillement vertical supérieur à ≈ 5 kt par 1000 ft ou horizontal supérieur à ≈ 20 kt par 60 NM.</li>
 <li>Sortie : changer de niveau de quelques milliers de pieds en s'appuyant sur les comptes rendus des autres avions, ou s'écarter latéralement vers le côté chaud du jet. Réduire à la vitesse de pénétration en turbulence, ceintures attachées.</li></ul>
 <h2>Intensités de turbulence</h2>
 <div class="tw"><table><tbody>
@@ -392,7 +392,7 @@ ${quiz(
 <tr><td>RESN</td><td>Temps récent : neige</td></tr>
 <tr><td>TEMPO 1500 TSRA</td><td>Prévision de tendance (2 h) : temporairement 1500 m dans l'orage</td></tr></tbody></table></div>
 <p>Nébulosité : <strong>FEW</strong> 1–2 octas, <strong>SCT</strong> 3–4, <strong>BKN</strong> 5–7, <strong>OVC</strong> 8 ; <strong>VV</strong> visibilité verticale (ciel invisible) ; NSC : pas de nuage significatif ; NCD : aucun nuage détecté (station automatique). Le <strong>plafond</strong> est la base de la plus basse couche BKN ou OVC sous 20 000 ft.</p>
-<p>Codes de temps : intensité <code>-</code> / <code>+</code>, VC (au voisinage : 8 km). Descripteurs : MI (mince), BC (bancs), PR (partiel), DR (chasse basse), BL (chasse haute), SH (averse), TS (orage), FZ (se congelant). Précipitations : DZ, RA, SN, SG, PL, GR (grêle ≥ 5 mm), GS (grésil). Obscurcissements : BR, FG, FU (fumée), VA (cendres), DU, SA, HZ. Autres : SQ (grain), FC (trombe, tornade), SS, DS, PO (tourbillons de poussière).</p>
+<p>Codes de temps : intensité <code>-</code> / <code>+</code>, VC (au voisinage : entre 8 et 16 km environ). Descripteurs : MI (mince), BC (bancs), PR (partiel), DR (chasse basse), BL (chasse haute), SH (averse), TS (orage), FZ (se congelant). Précipitations : DZ, RA, SN, SG, PL, GR (grêle ≥ 5 mm), GS (grésil). Obscurcissements : BR, FG, FU (fumée), VA (cendres), DU, SA, HZ. Autres : SQ (grain), FC (trombe, tornade), SS, DS, PO (tourbillons de poussière).</p>
 <p><strong>CAVOK</strong> : visibilité ≥ 10 km, aucun nuage sous 5000 ft ou sous l'altitude minimale de secteur la plus élevée (la plus grande des deux), pas de CB ni de TCU, aucun phénomène significatif.</p>
 <p>Tendance (TREND, 2 h) : NOSIG, BECMG, TEMPO. Cisaillement : WS R27. État de piste en fin de message selon les règles en vigueur.</p>
 <h2>TAF</h2>
