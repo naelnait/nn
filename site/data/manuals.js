@@ -2209,4 +2209,249 @@ ${tw(["Signal", "Meaning"], [["LLL", "Operation completed"], ["LL underlined", "
 <h2>Who is notified?</h2>
 <p>The State of Occurrence informs the States of Registry, of the Operator, of Design and of Manufacture, and ICAO above 2,250 kg or for a turbojet aeroplane. The safety investigation is separate from the judicial one. The cockpit voice recording is not made public.</p>`],
   },
+  "pof/portance/bernoulli": {
+    ref: [["081", "17–34"]],
+    more: [`<h2>Calculer avec Bernoulli</h2>
+<p>Air au niveau de la mer, V = 60 m/s, puis 75 m/s dans un étranglement. La pression totale ne change pas, donc la pression statique baisse de ½ × 1,225 × (75² − 60²) = <strong>1 240 Pa</strong>, soit 12,4 hPa. Surface réduite d'un cinquième : la vitesse monte d'un quart.</p>
+<h2>Les vitesses, dans l'ordre</h2>
+${tw(["Vitesse", "Correction appliquée"], [["IAS", "lue sur l'instrument"], ["CAS", "IAS corrigée des erreurs d'instrument et de position"], ["EAS", "CAS corrigée de la compressibilité (toujours ≤ CAS)"], ["TAS", "EAS corrigée de la densité : EAS × √(ρ0/ρ)"]])}
+<h2>En montée</h2>
+<ul><li>À IAS constante : la TAS et le Mach augmentent.</li><li>À Mach constant sous la tropopause : la TAS diminue, car l'air se refroidit. Au-dessus : elle reste constante.</li><li>Altitude de conjonction : là où l'IAS et le Mach choisis donnent la même TAS. On passe de l'un à l'autre.</li></ul>
+<p>Bernoulli suppose un fluide parfait : l'équation ne vaut pas <strong>dans</strong> la couche limite.</p>`,
+    `<h2>Calculating with Bernoulli</h2>
+<p>Air at sea level, V = 60 m/s, then 75 m/s in a constriction. Total pressure does not change, so static pressure falls by ½ × 1.225 × (75² − 60²) = <strong>1,240 Pa</strong>, or 12.4 hPa. Area reduced by a fifth: speed up by a quarter.</p>
+<h2>The speeds, in order</h2>
+${tw(["Speed", "Correction applied"], [["IAS", "read on the instrument"], ["CAS", "IAS corrected for instrument and position errors"], ["EAS", "CAS corrected for compressibility (always ≤ CAS)"], ["TAS", "EAS corrected for density: EAS × √(ρ0/ρ)"]])}
+<h2>In the climb</h2>
+<ul><li>At constant IAS: TAS and Mach increase.</li><li>At constant Mach below the tropopause: TAS falls, because the air gets colder. Above it: it stays constant.</li><li>Crossover altitude: where the chosen IAS and Mach give the same TAS. You change from one to the other.</li></ul>
+<p>Bernoulli assumes an ideal fluid: the equation does not hold <strong>inside</strong> the boundary layer.</p>`],
+  },
+  "pof/portance/portance": {
+    ref: [["081", "36–58 et 82–83"]],
+    more: [`<h2>Raisonner par rapports, sans calculatrice</h2>
+<p>En palier, le produit CL × V² est constant.</p>
+${tw(["La vitesse est multipliée par", "CL est multiplié par"], [["1,1", "0,83"], ["1,3", "0,59"], ["2", "0,25"], ["0,8", "1,56"]])}
+<p>À 1,3 VS, le CL vaut donc 59 % du CL maximal. Il reste une marge de manœuvre : n = 1,3² = 1,69 avant le décrochage, soit 54° d'inclinaison.</p>
+<h2>Qu'est-ce qui déplace la courbe CL(α) ?</h2>
+${tw(["Changement", "Effet"], [["Cambrure à l'arrière (volets)", "Courbe vers le haut, incidence critique un peu plus faible"], ["Cambrure ou fente à l'avant (becs)", "Courbe prolongée, incidence critique plus grande"], ["Allongement plus faible ou flèche", "Pente plus faible, incidence critique plus grande"], ["Givre", "CL maximal et incidence critique plus faibles"]])}`,
+    `<h2>Reasoning with ratios, without a calculator</h2>
+<p>In level flight, the product CL × V² is constant.</p>
+${tw(["Speed is multiplied by", "CL is multiplied by"], [["1.1", "0.83"], ["1.3", "0.59"], ["2", "0.25"], ["0.8", "1.56"]])}
+<p>At 1.3 VS, CL is therefore 59 % of the maximum CL. A manoeuvre margin remains: n = 1.3² = 1.69 before the stall, or 54° of bank.</p>
+<h2>What moves the CL(α) curve?</h2>
+${tw(["Change", "Effect"], [["Camber at the rear (flaps)", "Curve moves up, slightly lower critical angle"], ["Camber or slot at the front (slats)", "Curve extended, higher critical angle"], ["Lower aspect ratio or sweep", "Shallower slope, higher critical angle"], ["Ice", "Lower maximum CL and critical angle"]])}`],
+    quiz: [["En palier, la vitesse augmente de 30 %. Que devient CL ?", "CL × V² est constant : CL est divisé par 1,69, il vaut 59 % de sa valeur.", "In level flight, speed increases by 30 %. What happens to CL?", "CL × V² is constant: CL is divided by 1.69, to 59 % of its value."]],
+  },
+  "pof/portance/profil": {
+    ref: [["081", "37–56"]],
+    more: [`<h2>Vocabulaire précis de l'aile</h2>
+${tw(["Terme", "Définition", "Ordre de grandeur"], [["Épaisseur relative", "Épaisseur maximale ÷ corde", "10 à 15 % sur un avion de ligne"], ["Cambrure relative", "Cambrure maximale ÷ corde", "0 à 5 %"], ["Effilement", "Corde au bout ÷ corde à l'emplanture", "0,4 à 0,8 ; 1 = aile rectangulaire, 0 = delta"], ["Corde géométrique moyenne", "Surface ÷ envergure", "443 / 64,75 = 6,8 m sur l'A350-900"], ["Vrillage géométrique", "Le calage change le long de l'envergure", "quelques degrés"], ["Vrillage aérodynamique", "Le profil change le long de l'envergure", "—"]])}
+<h2>La pression autour du profil</h2>
+<ul><li>Au point d'arrêt : vitesse nulle, pression maximale (pression totale).</li><li>Quand l'incidence augmente, ce point recule sous l'intrados. Le pic de dépression devient plus fort et avance vers le bord d'attaque.</li><li>Profil symétrique à incidence nulle : les dépressions des deux faces se compensent, portance nulle.</li></ul>`,
+    `<h2>Precise wing vocabulary</h2>
+${tw(["Term", "Definition", "Typical value"], [["Thickness ratio", "Maximum thickness ÷ chord", "10 to 15 % on an airliner"], ["Camber ratio", "Maximum camber ÷ chord", "0 to 5 %"], ["Taper ratio", "Tip chord ÷ root chord", "0.4 to 0.8; 1 = rectangular wing, 0 = delta"], ["Mean geometric chord", "Area ÷ span", "443 / 64.75 = 6.8 m on the A350-900"], ["Geometric twist", "The incidence changes along the span", "a few degrees"], ["Aerodynamic twist", "The section changes along the span", "—"]])}
+<h2>Pressure around the section</h2>
+<ul><li>At the stagnation point: zero speed, maximum pressure (total pressure).</li><li>As angle of attack increases, this point moves back under the lower surface. The suction peak gets stronger and moves towards the leading edge.</li><li>Symmetrical section at zero angle of attack: suction on both faces balances out, no lift.</li></ul>`],
+  },
+  "pof/portance/couche-limite": {
+    ref: [["081", "35–36, 91 et 133–140"]],
+    more: [`<h2>Comparer les deux couches</h2>
+${tw(["", "Laminaire", "Turbulente"], [["Épaisseur", "faible", "plus grande"], ["Vitesse près de la paroi", "augmente lentement", "augmente vite"], ["Frottement", "faible", "fort"], ["Décollement", "tôt", "tard"], ["Traînée de forme", "plus grande", "plus faible"]])}
+<p>La limite est fixée là où la vitesse atteint <strong>99 %</strong> de celle de l'écoulement libre. L'épaisseur croît avec la distance parcourue sur l'aile et diminue quand la vitesse augmente. Sur un avion de ligne, seule une très petite part de l'aile est laminaire.</p>
+<h2>Deux points à ne pas confondre</h2>
+<ul><li><strong>Transition</strong> : la couche passe de laminaire à turbulente. L'air reste collé.</li><li><strong>Décollement</strong> : l'air quitte la paroi. Il avance quand l'incidence augmente.</li></ul>
+<h2>Générateurs de tourbillons</h2>
+<p>Petites lames placées avant les gouvernes ou sur l'extrados. Elles ramènent de l'air rapide vers la paroi. Le prix : un peu de traînée en permanence, même en croisière.</p>`,
+    `<h2>Comparing the two layers</h2>
+${tw(["", "Laminar", "Turbulent"], [["Thickness", "small", "larger"], ["Speed near the wall", "rises slowly", "rises quickly"], ["Friction", "low", "high"], ["Separation", "early", "late"], ["Form drag", "larger", "smaller"]])}
+<p>The edge is set where the speed reaches <strong>99 %</strong> of the free flow. Thickness grows with the distance travelled along the wing and falls as speed increases. On an airliner, only a very small part of the wing is laminar.</p>
+<h2>Two points not to confuse</h2>
+<ul><li><strong>Transition</strong>: the layer changes from laminar to turbulent. The air stays attached.</li><li><strong>Separation</strong>: the air leaves the surface. The point moves forward as angle of attack increases.</li></ul>
+<h2>Vortex generators</h2>
+<p>Small blades ahead of the control surfaces or on the upper surface. They bring fast air down to the wall. The price: a little drag all the time, even in cruise.</p>`],
+  },
+  "pof/trainee/parasite": {
+    ref: [["081", "59–60 et 76–81"]],
+    more: [`<h2>Ce qui change la courbe de traînée</h2>
+${tw(["Changement", "Parasite", "Induite", "Vitesse de traînée minimale"], [["Masse plus forte", "inchangée", "plus forte", "augmente"], ["Altitude, à IAS constante", "inchangée", "inchangée", "même IAS, TAS plus forte"], ["Train, volets ou aérofreins sortis", "plus forte", "presque inchangée", "diminue"], ["Facteur de charge", "inchangée", "× n²", "augmente"]])}
+<h2>Exemple : l'effet de la masse</h2>
+<p>La masse passe de 200 à 242 t (+ 21 %). La vitesse de traînée minimale augmente de √1,21 = <strong>+ 10 %</strong>. La traînée minimale, égale au poids divisé par la finesse maximale, augmente de <strong>21 %</strong>.</p>`,
+    `<h2>What changes the drag curve</h2>
+${tw(["Change", "Parasite", "Induced", "Minimum drag speed"], [["Higher mass", "unchanged", "higher", "increases"], ["Altitude, at constant IAS", "unchanged", "unchanged", "same IAS, higher TAS"], ["Gear, flaps or speed brakes out", "higher", "almost unchanged", "decreases"], ["Load factor", "unchanged", "× n²", "increases"]])}
+<h2>Example: the effect of mass</h2>
+<p>Mass goes from 200 to 242 t (+ 21 %). Minimum drag speed increases by √1.21 = <strong>+ 10 %</strong>. Minimum drag, equal to weight divided by the best lift/drag ratio, increases by <strong>21 %</strong>.</p>`],
+    quiz: [["On sort les aérofreins. Que devient la vitesse de traînée minimale ?", "Elle diminue : la traînée parasite augmente, elle égale donc la traînée induite à une vitesse plus faible.", "The speed brakes are extended. What happens to minimum drag speed?", "It decreases: parasite drag increases, so it equals induced drag at a lower speed."]],
+  },
+  "pof/trainee/frottement": {
+    ref: [["081", "54–55, 59, 98 et 133–139"]],
+    more: [`<h2>Laminaire ou turbulent : quel bilan ?</h2>
+${tw(["Corps", "Traînée dominante", "Couche limite préférée"], [["Profilé (aile, fuselage)", "frottement", "laminaire, tant qu'elle reste collée"], ["Non profilé (train, mât, bille)", "forme", "turbulente, car elle décolle plus tard"]])}
+<h2>Avion ancien, pluie forte</h2>
+<ul><li>Bosses, joints usés, peinture abîmée : la transition avance, la couche limite s'épaissit, la consommation augmente. Certaines compagnies appliquent un facteur de dégradation par avion au plan de vol.</li><li>Pluie très forte : traînée plus forte, CL maximal et incidence critique plus faibles. L'effet ressemble à celui du givre.</li></ul>`,
+    `<h2>Laminar or turbulent: what is the balance?</h2>
+${tw(["Body", "Main drag", "Preferred boundary layer"], [["Streamlined (wing, fuselage)", "friction", "laminar, as long as it stays attached"], ["Blunt (gear, mast, ball)", "form", "turbulent, because it separates later"]])}
+<h2>Older aircraft, heavy rain</h2>
+<ul><li>Dents, worn seals, damaged paint: transition moves forward, the boundary layer thickens, fuel burn rises. Some airlines apply a degradation factor per aircraft to the flight plan.</li><li>Very heavy rain: more drag, lower maximum CL and critical angle of attack. The effect resembles that of ice.</li></ul>`],
+  },
+  "pof/trainee/forme": {
+    ref: [["081", "54–56 et 59–60"]],
+    more: [`<h2>Le vocabulaire des questions</h2>
+<ul><li>Traînée de <strong>profil</strong> = frottement + forme.</li><li>Traînée <strong>parasite</strong> = profil + interférence.</li><li>Traînée <strong>totale</strong> = parasite + induite (+ onde à grande vitesse).</li></ul>
+<h2>Avec l'incidence</h2>
+<p>À faible incidence, la traînée de forme change peu. Près du décrochage, le décollement remonte vers l'avant, le sillage s'élargit et la traînée augmente brusquement. La zone décollée ne participe plus à la portance.</p>`,
+    `<h2>The vocabulary used in questions</h2>
+<ul><li><strong>Profile</strong> drag = friction + form.</li><li><strong>Parasite</strong> drag = profile + interference.</li><li><strong>Total</strong> drag = parasite + induced (+ wave drag at high speed).</li></ul>
+<h2>With angle of attack</h2>
+<p>At low angle of attack, form drag changes little. Near the stall, separation moves forward, the wake widens and drag rises sharply. The separated area no longer contributes to lift.</p>`],
+  },
+  "pof/trainee/interference": { ref: [["081", "76"]] },
+  "pof/trainee/onde": {
+    ref: [["081", "101–126"]],
+    more: [`<h2>Trois Mach à ne pas confondre</h2>
+${tw(["Mach", "Définition"], [["Mach critique (Mcrit)", "Un premier point de l'aile atteint Mach 1. Aucun choc, presque pas de traînée en plus."], ["Mach de divergence de traînée", "La traînée a nettement augmenté (+ 10 % dans le manuel). Toujours supérieur à Mcrit."], ["MMO", "Limite réglementaire d'exploitation"]])}
+<h2>Ce qui fait varier Mcrit</h2>
+<ul><li>Incidence plus forte (masse, facteur de charge) : l'air accélère plus, Mcrit <strong>diminue</strong>.</li><li>Profil plus mince, flèche plus forte : Mcrit <strong>augmente</strong>.</li></ul>
+<h2>Deux origines</h2>
+<ol><li>La pression totale perdue dans le choc.</li><li>Le décollement que le choc provoque au pied de l'onde.</li></ol>
+<p>Le vrai coût apparaît en croisière : au-delà du Mach de divergence, un petit gain de vitesse coûte beaucoup de carburant.</p>`,
+    `<h2>Three Mach numbers not to confuse</h2>
+${tw(["Mach", "Definition"], [["Critical Mach (Mcrit)", "A first point on the wing reaches Mach 1. No shock, almost no extra drag."], ["Drag divergence Mach", "Drag has clearly increased (+ 10 % in the manual). Always higher than Mcrit."], ["MMO", "Regulatory operating limit"]])}
+<h2>What changes Mcrit</h2>
+<ul><li>Higher angle of attack (mass, load factor): air accelerates more, Mcrit <strong>decreases</strong>.</li><li>Thinner section, more sweep: Mcrit <strong>increases</strong>.</li></ul>
+<h2>Two causes</h2>
+<ol><li>The total pressure lost through the shock.</li><li>The separation the shock causes at its foot.</li></ol>
+<p>The real cost appears in cruise: beyond the drag divergence Mach, a small gain in speed costs a lot of fuel.</p>`],
+  },
+  "pof/trainee/induite": {
+    ref: [["081", "61–73 et 81–82"]],
+    more: [`<h2>Doubler la vitesse : la chaîne complète</h2>
+<p>En palier : CL est divisé par 4, donc CDi (qui suit CL²) par 16. Comme V² est multiplié par 4, la <strong>force</strong> de traînée induite est divisée par 4 seulement. Les questions d'examen jouent sur cette différence entre coefficient et force.</p>
+<h2>Forme de l'aile et répartition de portance</h2>
+${tw(["Aile", "Où la portance locale est la plus forte", "Où commence le décrochage"], [["Elliptique", "partout pareil", "partout à la fois"], ["Rectangulaire", "à l'emplanture", "à l'emplanture : bien"], ["Très effilée", "vers le bout", "vers le bout : mauvais"], ["En flèche", "vers le bout", "au bout : cabré et perte des ailerons"]])}
+<h2>Pourquoi ne pas allonger l'aile sans fin ?</h2>
+<ul><li>Moment de flexion plus fort à l'emplanture : aile plus lourde.</li><li>Roulis plus lent, car l'aile s'y oppose davantage.</li><li>Garde au sol plus faible en inclinaison, places de parking plus larges.</li></ul>
+<h2>Effet de sol à l'arrondi</h2>
+<ul><li>Portance plus forte, traînée plus faible : distance d'atterrissage plus longue.</li><li>Moment à piquer, car la déflexion sur l'empennage diminue.</li><li>Incidence critique plus faible : attention à un arrondi très cabré.</li><li>Pression statique perturbée : vitesse et altitude indiquées un peu trop faibles.</li></ul>
+<p>Au décollage, tout s'inverse en quittant le sol.</p>`,
+    `<h2>Doubling speed: the whole chain</h2>
+<p>In level flight: CL is divided by 4, so CDi (which follows CL²) by 16. As V² is multiplied by 4, the induced drag <strong>force</strong> is divided by 4 only. Exam questions play on this difference between coefficient and force.</p>
+<h2>Wing shape and lift distribution</h2>
+${tw(["Wing", "Where local lift is highest", "Where the stall starts"], [["Elliptical", "the same everywhere", "everywhere at once"], ["Rectangular", "at the root", "at the root: good"], ["Highly tapered", "towards the tip", "towards the tip: bad"], ["Swept", "towards the tip", "at the tip: pitch-up and loss of ailerons"]])}
+<h2>Why not lengthen the wing endlessly?</h2>
+<ul><li>Higher bending moment at the root: heavier wing.</li><li>Slower roll, because the wing resists it more.</li><li>Less ground clearance when banked, wider parking stands.</li></ul>
+<h2>Ground effect in the flare</h2>
+<ul><li>More lift, less drag: longer landing distance.</li><li>Nose-down moment, because the downwash on the tail decreases.</li><li>Lower critical angle of attack: beware of a very nose-high flare.</li><li>Disturbed static pressure: indicated speed and altitude slightly too low.</li></ul>
+<p>On take-off, everything reverses as you leave the ground.</p>`],
+    quiz: [["En palier, la vitesse double. Par combien sont divisés CDi et la traînée induite ?", "CDi par 16, la force de traînée induite par 4.", "In level flight, speed doubles. By how much are CDi and induced drag divided?", "CDi by 16, the induced drag force by 4."]],
+  },
+  "pof/trainee/polaire": {
+    ref: [["081", "74–81 et 283–292"]],
+    more: [`<h2>Les points remarquables, du plus lent au plus rapide</h2>
+${tw(["Point", "Ce qu'il donne", "Repère"], [["CL maximal", "Vitesse de décrochage", "sommet de la polaire"], ["CL^1,5/CD maximal", "Puissance minimale : autonomie d'un avion à hélice, taux de chute minimal", "0,76 Vmd"], ["CL/CD maximal", "Traînée minimale : autonomie d'un réacteur, distance d'un avion à hélice, meilleur plané", "Vmd, tangente depuis l'origine"], ["CL^0,5/CD maximal", "Distance d'un réacteur", "1,32 Vmd"]])}
+<h2>Second régime : quoi faire</h2>
+<ol><li>Reconnaître : il faut <strong>plus</strong> de poussée pour voler moins vite.</li><li>Corriger la vitesse avec la poussée, tôt et franchement ; la trajectoire avec l'assiette.</li><li>Sans marge de poussée, la seule sortie est de descendre pour reprendre de la vitesse.</li></ol>
+<p>En approche, train et volets sortis, Vmd diminue : la zone instable recule un peu. L'automanettes corrige en continu ce que l'avion ne corrige plus seul.</p>`,
+    `<h2>The notable points, slowest to fastest</h2>
+${tw(["Point", "What it gives", "Mark"], [["Maximum CL", "Stall speed", "top of the polar"], ["Maximum CL^1.5/CD", "Minimum power: endurance of a propeller aircraft, minimum sink rate", "0.76 Vmd"], ["Maximum CL/CD", "Minimum drag: endurance of a jet, range of a propeller aircraft, best glide", "Vmd, tangent from the origin"], ["Maximum CL^0.5/CD", "Range of a jet", "1.32 Vmd"]])}
+<h2>Reversed command: what to do</h2>
+<ol><li>Recognise it: <strong>more</strong> thrust is needed to fly slower.</li><li>Correct speed with thrust, early and firmly; the flight path with attitude.</li><li>With no thrust in reserve, the only way out is to descend to regain speed.</li></ol>
+<p>On approach with gear and flaps down, Vmd decreases: the unstable zone moves back a little. The autothrust corrects continuously what the aircraft no longer corrects by itself.</p>`],
+  },
+  "pof/decrochage/hypersustentation": {
+    ref: [["081", "85–94"]],
+    more: [`<h2>Pourquoi par étapes ?</h2>
+<p>Au début du braquage, la portance augmente vite et la traînée peu. À la fin, c'est l'inverse. Donc :</p>
+<ul><li><strong>Décollage</strong> : braquage faible, bonne finesse pour monter, surtout avec un moteur en panne.</li><li><strong>Atterrissage</strong> : braquage fort, vitesse faible, traînée utile.</li><li><strong>Remise de gaz</strong> : rentrer d'un cran d'abord. On perd beaucoup de traînée et peu de portance.</li><li><strong>Ordre de sortie</strong> : becs avant volets. Rentrée : volets avant becs. L'incidence critique reste ainsi haute.</li></ul>
+<h2>Comparer les dispositifs</h2>
+${tw(["Dispositif", "Cambrure", "Surface", "Fente"], [["Volet simple", "oui", "non", "non"], ["Volet d'intrados", "oui", "non", "non, fort sillage"], ["Volet à fente", "oui", "peu", "oui"], ["Volet Fowler", "oui", "<strong>oui</strong>", "souvent"], ["Volet Krueger", "oui", "oui", "non"], ["Bec à fente", "oui", "peu", "oui"]])}
+<h2>Aérofreins ou spoilers ?</h2>
+<p>Un aérofrein de fuselage augmente la traînée sans toucher à la portance. Un spoiler d'aile fait les deux. Dans les deux cas, Vmd diminue. Au sol, le spoiler sert surtout à mettre le poids sur les roues.</p>`,
+    `<h2>Why in steps?</h2>
+<p>At the start of the deflection, lift rises quickly and drag little. At the end it is the reverse. So:</p>
+<ul><li><strong>Take-off</strong>: small setting, good lift/drag ratio for the climb, above all with an engine out.</li><li><strong>Landing</strong>: large setting, low speed, useful drag.</li><li><strong>Go-around</strong>: retract one step first. You lose a lot of drag and little lift.</li><li><strong>Extension order</strong>: slats before flaps. Retraction: flaps before slats. The critical angle of attack stays high.</li></ul>
+<h2>Comparing the devices</h2>
+${tw(["Device", "Camber", "Area", "Slot"], [["Plain flap", "yes", "no", "no"], ["Split flap", "yes", "no", "no, large wake"], ["Slotted flap", "yes", "little", "yes"], ["Fowler flap", "yes", "<strong>yes</strong>", "often"], ["Krueger flap", "yes", "yes", "no"], ["Slotted slat", "yes", "little", "yes"]])}
+<h2>Air brakes or spoilers?</h2>
+<p>A fuselage air brake adds drag without touching lift. A wing spoiler does both. In both cases Vmd decreases. On the ground, the spoiler mainly puts the weight on the wheels.</p>`],
+  },
+  "pof/decrochage/decrochage-special": {
+    ref: [["081", "95–98, 146–150, 160–163 et 203–204"]],
+    more: [`<h2>Spirale ou vrille ?</h2>
+${tw(["", "Virage engagé (spirale)", "Vrille"], [["Aile", "pas décrochée", "décrochée, de façon dissymétrique"], ["Vitesse", "augmente vite", "faible et presque stable"], ["Facteur de charge", "augmente", "proche de 1"], ["Sortie", "Réduire les gaz, ailes à plat, puis ressource douce", "Réduire les gaz, palonnier opposé, manche secteur avant, ailerons neutres"]])}
+<h2>Le décrochage, reconnu à temps</h2>
+<ul><li>Commandes molles, réponse lente.</li><li>Bruit de l'air plus faible, vibrations (buffet).</li><li>Alarme sonore, vibreur de manche.</li><li>Descente malgré le manche en arrière, roulis non commandé.</li></ul>
+<p>L'incidence critique peut être dépassée à <strong>toute vitesse, toute assiette et toute puissance</strong>. La première action est toujours la même : réduire l'incidence.</p>
+<h2>Givre : aile ou empennage ?</h2>
+${tw(["", "Aile", "Plan horizontal"], [["Quand", "à basse vitesse", "à la sortie des volets"], ["Signe", "buffet dans la cellule, roulis", "manche qui part en avant, piqué brusque"], ["Action", "réduire l'incidence, ajouter de la poussée", "<strong>rentrer</strong> les volets d'un cran, tirer"]])}
+<p>Une faible couche peut réduire le CL maximal de façon importante, jusqu'à la moitié dans les cas sévères. L'empennage, plus fin que l'aile, givre avant elle.</p>`,
+    `<h2>Spiral dive or spin?</h2>
+${tw(["", "Spiral dive", "Spin"], [["Wing", "not stalled", "stalled, asymmetrically"], ["Speed", "rises fast", "low and almost steady"], ["Load factor", "increases", "close to 1"], ["Recovery", "Reduce power, wings level, then gentle pull-out", "Reduce power, opposite rudder, stick forward, ailerons neutral"]])}
+<h2>The stall, recognised in time</h2>
+<ul><li>Soft controls, slow response.</li><li>Less wind noise, vibration (buffet).</li><li>Aural warning, stick shaker.</li><li>Descent despite back stick, uncommanded roll.</li></ul>
+<p>The critical angle of attack can be exceeded at <strong>any speed, any attitude and any power</strong>. The first action is always the same: reduce angle of attack.</p>
+<h2>Ice: wing or tail?</h2>
+${tw(["", "Wing", "Tailplane"], [["When", "at low speed", "when flaps are extended"], ["Sign", "airframe buffet, roll", "stick moves forward, sudden nose-down"], ["Action", "reduce angle of attack, add thrust", "<strong>retract</strong> flaps one step, pull"]])}
+<p>A thin layer can reduce maximum CL a great deal, by up to half in severe cases. The tail, thinner than the wing, ices up before it.</p>`],
+    quiz: [["Une forte inclinaison, le nez bas, la vitesse augmente vite. Vrille ou spirale ? Première action ?", "Spirale : l'aile n'est pas décrochée. Réduire les gaz, remettre les ailes à plat, puis tirer doucement.", "Steep bank, nose low, speed rising fast. Spin or spiral dive? First action?", "Spiral dive: the wing is not stalled. Reduce power, level the wings, then pull gently."]],
+  },
+  "pof/limitations/flottement": {
+    ref: [["081", "237–240"]],
+    more: [`<h2>Pourquoi le flottement s'amplifie</h2>
+<p>L'aile fléchit et se tord à des rythmes différents. Quand la vitesse augmente, ces rythmes se rapprochent. S'ils deviennent égaux, chaque flexion renforce la torsion suivante : l'énergie vient de l'écoulement.</p>
+${tw(["Remède", "Effet"], [["Aile plus rigide en torsion", "Les deux rythmes se rejoignent à une vitesse plus haute"], ["Moteurs placés en avant, sous l'aile", "Centre de gravité de l'aile vers l'avant"], ["Masses devant la charnière des gouvernes", "Centre de gravité de la gouverne sur son axe : plus de couplage"], ["Jeu contrôlé en entretien, pas d'eau ni de givre dans les gouvernes", "L'équilibrage reste valable"]])}
+<p>Si un flottement commence : réduire la vitesse tout de suite. En réalité, il est souvent trop rapide pour agir ; la vraie protection est de respecter VMO/MMO.</p>
+<h2>Train et volets</h2>
+<p><strong>VLO</strong> (manœuvre) est en général plus faible que <strong>VLE</strong> (sorti) : les portes ouvertes et les vérins sont moins solides que le train verrouillé. VFE diminue quand le braquage augmente ; avec volets sortis, le facteur de charge permis est limité à 2.</p>`,
+    `<h2>Why flutter grows</h2>
+<p>The wing bends and twists at different rates. As speed increases, these rates get closer. If they become equal, each bending reinforces the next twist: the energy comes from the airflow.</p>
+${tw(["Remedy", "Effect"], [["Wing stiffer in torsion", "The two rates meet at a higher speed"], ["Engines ahead of and below the wing", "Wing centre of gravity moves forward"], ["Weights ahead of the control hinge", "Centre of gravity of the control on its axis: no more coupling"], ["Play checked in maintenance, no water or ice in the controls", "The balance stays valid"]])}
+<p>If flutter starts: reduce speed at once. In reality it is often too fast to act; the true protection is to respect VMO/MMO.</p>
+<h2>Gear and flaps</h2>
+<p><strong>VLO</strong> (operating) is usually lower than <strong>VLE</strong> (extended): open doors and jacks are weaker than the locked gear. VFE decreases as the setting increases; with flaps out, the permitted load factor is limited to 2.</p>`],
+  },
+  "pof/mecanique/virage": {
+    ref: [["081", "305–313"]],
+    more: [`<h2>Exemple complet</h2>
+<p>TAS 200 kt (102,9 m/s), inclinaison 45°.</p>
+<ol><li>Rayon : 102,9² / (9,81 × 1) = 1 079 m, soit 0,58 NM.</li><li>Vitesse angulaire : 9,81 / 102,9 = 0,095 rad/s, soit 5,5°/s.</li><li>Tour complet : 360 / 5,5 = <strong>66 s</strong>.</li><li>Facteur de charge : 1,41. Vitesse de décrochage + 19 %.</li></ol>
+<h2>Virage non symétrique</h2>
+${tw(["", "Dérapé", "Glissé"], [["Cause", "trop de palonnier côté virage", "pas assez de palonnier"], ["Bille", "vers l'extérieur", "vers l'intérieur"], ["Force centrifuge", "trop forte pour l'inclinaison", "trop faible"], ["Correction", "relâcher le palonnier ou incliner plus", "pied du côté de la bille ou incliner moins"]])}
+<p>Règle simple : <strong>le pied chasse la bille</strong>. À basse vitesse, le virage dérapé est le plus dangereux : il prépare une vrille.</p>
+<h2>Virage en montée et en descente</h2>
+<p>En montée, l'aile extérieure a la plus grande incidence : elle décroche la première. En descente, c'est l'aile intérieure.</p>`,
+    `<h2>Complete example</h2>
+<p>TAS 200 kt (102.9 m/s), bank 45°.</p>
+<ol><li>Radius: 102.9² / (9.81 × 1) = 1,079 m, or 0.58 NM.</li><li>Rate of turn: 9.81 / 102.9 = 0.095 rad/s, or 5.5°/s.</li><li>Full turn: 360 / 5.5 = <strong>66 s</strong>.</li><li>Load factor: 1.41. Stall speed + 19 %.</li></ol>
+<h2>Uncoordinated turn</h2>
+${tw(["", "Skid", "Slip"], [["Cause", "too much rudder into the turn", "not enough rudder"], ["Ball", "to the outside", "to the inside"], ["Centrifugal force", "too great for the bank", "too small"], ["Correction", "release rudder or bank more", "foot on the ball's side or bank less"]])}
+<p>Simple rule: <strong>step on the ball</strong>. At low speed, the skidding turn is the most dangerous: it sets up a spin.</p>
+<h2>Turning in climb and descent</h2>
+<p>In the climb, the outer wing has the higher angle of attack: it stalls first. In the descent, it is the inner wing.</p>`],
+  },
+  "pof/mecanique/montee-descente": {
+    ref: [["081", "292–305"]],
+    more: [`<h2>Pente et vario, en pratique</h2>
+<p>Poussée 300 kN, traînée 180 kN, poids 2 400 kN, TAS 250 kt.</p>
+<ol><li>Pente : (300 − 180) / 2 400 = <strong>5 %</strong>, soit 2,9°.</li><li>Vario : 250 × 101,3 × 0,05 ≈ <strong>1 270 ft/min</strong>. À retenir : vario ≈ vitesse (kt) × pente (%).</li></ol>
+<h2>Vx et Vy avec l'altitude</h2>
+${tw(["Avion à réaction", "Effet de l'altitude"], [["Vx (IAS)", "presque constante, proche de Vmd"], ["Vy (IAS)", "diminue"], ["Au plafond absolu", "Vx = Vy, pente et vario nuls"], ["Plafond pratique", "là où le vario maximal tombe à 500 ft/min (réacteur) ou 100 ft/min (hélice)"]])}
+<h2>Monter à assiette constante : le piège</h2>
+<p>La poussée baisse avec l'altitude, donc la pente aussi. Comme assiette = pente + incidence, l'incidence augmente et la vitesse diminue. Sans surveillance, on finit au décrochage. Le pilote automatique en mode vario conduit au même piège.</p>
+<h2>Plané</h2>
+${tw(["Facteur", "Distance", "Taux de chute"], [["Masse plus forte (au Vmd adapté)", "identique", "plus fort"], ["Volets ou train sortis", "plus courte", "plus fort"], ["Vent de face", "plus courte", "inchangé"], ["Plus lent ou plus rapide que Vmd", "plus courte dans les deux cas", "minimal un peu sous Vmd"]])}
+<p>Finesse 18, 6 000 ft perdus : 18 × 6 000 / 6 076 = <strong>17,8 NM</strong> sans vent.</p>
+<p>En montée comme en descente stabilisée, la portance est légèrement <strong>inférieure</strong> au poids : n = cos γ.</p>`,
+    `<h2>Gradient and vertical speed in practice</h2>
+<p>Thrust 300 kN, drag 180 kN, weight 2,400 kN, TAS 250 kt.</p>
+<ol><li>Gradient: (300 − 180) / 2,400 = <strong>5 %</strong>, or 2.9°.</li><li>Vertical speed: 250 × 101.3 × 0.05 ≈ <strong>1,270 ft/min</strong>. To remember: vertical speed ≈ speed (kt) × gradient (%).</li></ol>
+<h2>Vx and Vy with altitude</h2>
+${tw(["Jet aircraft", "Effect of altitude"], [["Vx (IAS)", "almost constant, close to Vmd"], ["Vy (IAS)", "decreases"], ["At the absolute ceiling", "Vx = Vy, zero gradient and vertical speed"], ["Service ceiling", "where the best rate of climb falls to 500 ft/min (jet) or 100 ft/min (propeller)"]])}
+<h2>Climbing at constant attitude: the trap</h2>
+<p>Thrust falls with altitude, so the gradient does too. As attitude = path angle + angle of attack, angle of attack increases and speed falls. Left unwatched, it ends in a stall. The autopilot in vertical speed mode leads to the same trap.</p>
+<h2>Glide</h2>
+${tw(["Factor", "Distance", "Rate of descent"], [["Higher mass (at the matching Vmd)", "the same", "higher"], ["Flaps or gear out", "shorter", "higher"], ["Headwind", "shorter", "unchanged"], ["Slower or faster than Vmd", "shorter in both cases", "minimum a little below Vmd"]])}
+<p>Lift/drag ratio 18, 6,000 ft lost: 18 × 6,000 / 6,076 = <strong>17.8 NM</strong> in still air.</p>
+<p>In a steady climb or descent, lift is slightly <strong>less</strong> than weight: n = cos γ.</p>`],
+    quiz: [["On monte à assiette et manette constantes. Que font l'incidence et l'IAS ?", "La poussée et la pente diminuent, donc l'incidence augmente et l'IAS diminue.", "You climb at constant attitude and thrust lever position. What happens to angle of attack and IAS?", "Thrust and gradient fall, so angle of attack increases and IAS decreases."]],
+  },
 };
