@@ -308,7 +308,7 @@ ${quiz(
 <li><strong>MSA</strong> (altitude minimale de secteur) : franchissement d'au moins <strong>1 000 ft (300 m)</strong> de tous les obstacles dans un secteur de <strong>25 NM</strong> autour d'une aide radio ou d'un point.</li></ul>
 ${f(`OCA = OCH + altitude de référence (seuil ou aérodrome)   ·   DA = OCA + marges de l'exploitant`)}
 <h2>Approche directe et manœuvre à vue</h2>
-<ul><li>Approche <strong>directe</strong> si l'angle entre la trajectoire finale et l'axe de piste est de <strong>30° au plus</strong> et si la pente de descente le permet.</li>
+<ul><li>Approche <strong>directe</strong> si l'angle entre la trajectoire finale et l'axe de piste est de <strong>30° au plus</strong> (catégories A et B) ou <strong>15° au plus</strong> (C, D et E) et si la pente de descente le permet.</li>
 <li>Sinon, <strong>manœuvre à vue</strong> (circling) : l'approche se termine par une prise de terrain à vue dans une aire protégée qui dépend de la catégorie. Si les références visuelles sont perdues, on commence l'approche interrompue de la procédure initiale par un virage montant vers la piste d'atterrissage, puis on rejoint la trajectoire publiée.</li>
 <li>Si l'alignement de descente ILS est perdu en approche, poursuivre en approche LOC seule si elle est publiée et si le temps le permet, sinon remettre les gaz.</li></ul>
 ${exam(`<ul><li>Départ rectiligne ≤ 15° ; pas de virage avant 394 ft.</li><li>PDG 3,3 %.</li><li>MOC : initial 300 m, intermédiaire 150 m.</li><li>MSA : 1 000 ft dans 25 NM.</li><li>Précision : FAP et DA/DH ; classique : FAF et MDA/MDH.</li></ul>`)}

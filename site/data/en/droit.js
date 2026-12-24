@@ -308,7 +308,7 @@ ${quiz(
 <li><strong>MSA</strong> (minimum sector altitude): clearance of at least <strong>1,000 ft (300 m)</strong> above all obstacles within a sector of <strong>25 NM</strong> around a radio aid or a point.</li></ul>
 ${f(`OCA = OCH + reference elevation (threshold or aerodrome)   ·   DA = OCA + operator margins`)}
 <h2>Straight-in approach and circling</h2>
-<ul><li><strong>Straight-in</strong> approach if the angle between the final approach track and the runway centreline is <strong>30° or less</strong> and the descent gradient allows it.</li>
+<ul><li><strong>Straight-in</strong> approach if the angle between the final approach track and the runway centreline is <strong>30° or less</strong> (categories A and B) or <strong>15° or less</strong> (C, D and E) and the descent gradient allows it.</li>
 <li>Otherwise, <strong>visual manoeuvring</strong> (circling): the approach ends with a visual circuit within a protected area that depends on the category. If visual reference is lost, start the missed approach of the original procedure with a climbing turn towards the landing runway, then join the published track.</li>
 <li>If the ILS glide path is lost during the approach, continue as a localizer-only approach if published and time permits, otherwise go around.</li></ul>
 ${exam(`<ul><li>Straight departure ≤ 15°; no turn before 394 ft.</li><li>PDG 3.3 %.</li><li>MOC: initial 300 m, intermediate 150 m.</li><li>MSA: 1,000 ft within 25 NM.</li><li>Precision: FAP and DA/DH; non-precision: FAF and MDA/MDH.</li></ul>`)}

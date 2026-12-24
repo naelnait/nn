@@ -13,6 +13,7 @@ export const VOLUMES = {
   "061": ["ENAC 061, navigation générale", "ENAC 061, General Navigation"],
   "062": ["ENAC 062, radionavigation", "ENAC 062, Radio Navigation"],
   "070": ["ENAC 070, procédures opérationnelles", "ENAC 070, Operational Procedures"],
+  "010": ["ENAC 010, droit aérien", "ENAC 010, Air Law"],
   "f-agk": ["Fiche AGK manuscrite", "Handwritten AGK summary"],
   "f-nav": ["Fiche navigation générale manuscrite", "Handwritten General Navigation summary"],
 };
@@ -1879,5 +1880,333 @@ ${tw(["Label", "Transport index (TI)"], [["I white", "0"], ["II yellow", "more t
 <p>The TIs of all packages are added up; the total per aircraft is limited by the Technical Instructions.</p>
 <h2>Accepting a package</h2>
 <ul><li>Transport document in two copies, in English at least.</li><li>Acceptance checklist completed; packaging with no leak or damage.</li><li>“Cargo aircraft only” label: never on a passenger flight.</li><li>Nothing in the cabin or on the flight deck, apart from listed exceptions.</li><li>In flight, in an emergency: give ATC the UN number, class, quantity and location.</li></ul>`],
+  },
+  "droit/conventions/chicago": {
+    ref: [["010", "7–20"]],
+    more: [`<h2>D'autres articles à connaître</h2>
+${tw(["Article", "Contenu"], [["3 bis", "Pas d'usage des armes contre un avion civil en vol. Un État peut exiger l'atterrissage d'un avion qui survole son territoire sans droit"], ["8", "Aucun survol par un aéronef sans pilote sans autorisation spéciale"], ["9", "Zones interdites permises, sans distinction entre les avions du pays et les avions étrangers en service régulier"], ["16", "Droit de visiter un avion étranger, sans retard excessif"], ["95", "Dénonciation possible ; elle prend effet un an après réception"]])}
+<h2>Deux accords annexes</h2>
+<p>Ils ont été signés en même temps que la convention, mais restent indépendants. L'accord de <strong>transit</strong> donne les libertés 1 et 2. L'accord de <strong>transport</strong> y ajoute les libertés 3 à 5 ; peu d'États l'ont adopté. D'où l'importance des accords bilatéraux.</p>
+<h2>Cabotage : le piège</h2>
+<p>Un État qui l'accorde à un autre État à titre exclusif doit s'attendre à la même demande des autres : l'article 7 interdit l'exclusivité. En pratique, on le refuse presque partout, sauf dans l'Union européenne.</p>`,
+    `<h2>Other articles to know</h2>
+${tw(["Article", "Content"], [["3 bis", "No use of weapons against a civil aircraft in flight. A State may require the landing of an aircraft flying over its territory without authority"], ["8", "No flight by a pilotless aircraft without special authorisation"], ["9", "Prohibited areas are allowed, with no distinction between national and foreign aircraft on scheduled services"], ["16", "Right to search a foreign aircraft, without unreasonable delay"], ["95", "Denunciation is possible; it takes effect one year after receipt"]])}
+<h2>Two side agreements</h2>
+<p>They were signed at the same time as the convention but stand on their own. The <strong>transit</strong> agreement gives freedoms 1 and 2. The <strong>transport</strong> agreement adds freedoms 3 to 5; few States adopted it. Hence the importance of bilateral agreements.</p>
+<h2>Cabotage: the trap</h2>
+<p>A State that grants it exclusively to another State must expect the same request from the others: Article 7 forbids exclusivity. In practice it is refused almost everywhere, except within the European Union.</p>`],
+  },
+  "droit/conventions/securite-conventions": {
+    ref: [["010", "20–25"]],
+    more: [`<h2>Tokyo : exiger ou demander ?</h2>
+${tw(["À qui", "Le commandant de bord peut"], [["Équipage", "<strong>exiger</strong> son aide pour contraindre une personne"], ["Passagers", "la <strong>demander</strong> ou l'autoriser, jamais l'exiger"]])}
+<p>Au-dessus de l'État d'immatriculation ou de la haute mer, ces pouvoirs ne valent que si le dernier décollage ou le prochain atterrissage prévu est dans un autre État.</p>
+<h2>Deux conventions sur les biens</h2>
+<ul><li><strong>Rome 1933</strong> : saisie conservatoire d'un avion par un créancier. Exemptés : les avions d'État, ceux d'une ligne régulière en service et ceux prêts à partir pour un vol commercial.</li><li><strong>Genève 1948</strong> : reconnaissance internationale des droits sur un avion (propriété, hypothèque, location).</li></ul>
+<h2>Règlement européen 261/2004</h2>
+${tw(["Distance du vol", "Indemnité"], [["Jusqu'à 1 500 km", "250 €"], ["Plus de 1 500 km dans l'UE, ou de 1 500 à 3 500 km ailleurs", "400 €"], ["Au-delà de 3 500 km, hors UE", "600 €"]])}
+<p>Refus d'embarquement : on cherche d'abord des volontaires. Prise en charge : repas, hôtel, transport vers l'hôtel, communications. Une révision du règlement est discutée depuis plusieurs années : vérifier les montants en vigueur.</p>
+<p>Responsabilité du transporteur : les manuels citent encore 113 100 DTS. Ce premier plafond est révisé tous les cinq ans.</p>`,
+    `<h2>Tokyo: require or request?</h2>
+${tw(["Whom", "The commander may"], [["Crew", "<strong>require</strong> their help to restrain a person"], ["Passengers", "<strong>request</strong> or authorise it, never require it"]])}
+<p>Over the State of Registry or the high seas, these powers apply only if the last take-off or the next intended landing is in another State.</p>
+<h2>Two conventions on property</h2>
+<ul><li><strong>Rome 1933</strong>: precautionary arrest of an aircraft by a creditor. Exempt: State aircraft, aircraft in service on a scheduled line, and those ready to leave on a commercial flight.</li><li><strong>Geneva 1948</strong>: international recognition of rights in an aircraft (ownership, mortgage, lease).</li></ul>
+<h2>European Regulation 261/2004</h2>
+${tw(["Flight distance", "Compensation"], [["Up to 1,500 km", "€250"], ["Over 1,500 km within the EU, or 1,500 to 3,500 km elsewhere", "€400"], ["Over 3,500 km, outside the EU", "€600"]])}
+<p>Denied boarding: volunteers are sought first. Care: meals, hotel, transport to the hotel, communications. A revision of the regulation has been under discussion for several years: check the amounts in force.</p>
+<p>Carrier liability: manuals still quote 113,100 SDR. This first ceiling is reviewed every five years.</p>`],
+  },
+  "droit/conventions/europe": {
+    ref: [["010", "26–32 et 480–482"]],
+    more: [`<h2>Ne pas confondre les organisations</h2>
+${tw(["Organisation", "Nature", "Rôle"], [["AESA", "Agence de l'Union européenne", "Prépare les règles, certifie les types, contrôle les autorités nationales"], ["CEAC", "Conférence d'États européens, plus large que l'UE", "Coordonne les politiques ; textes sans force obligatoire"], ["Eurocontrol", "Organisation d'États, plus large que l'UE", "Gestion du réseau et des créneaux, plans de vol, redevances de route, contrôle de l'espace supérieur à Maastricht"], ["JAA", "Ancienne association d'autorités", "Dissoute en 2009. Ses JAR ont donné les règlements actuels"]])}
+<h2>Lire une référence</h2>
+<p><strong>CAT.OP.MPA.150</strong> : règle, dans la partie transport commercial du règlement 965/2012. <strong>AMC1 CAT.OP.MPA.150</strong> : une façon acceptée de la respecter. <strong>GM1</strong> : une explication.</p>`,
+    `<h2>Do not confuse the organisations</h2>
+${tw(["Organisation", "Nature", "Role"], [["EASA", "Agency of the European Union", "Prepares rules, certifies types, oversees national authorities"], ["ECAC", "Conference of European States, wider than the EU", "Coordinates policies; texts are not binding"], ["Eurocontrol", "Organisation of States, wider than the EU", "Network and slot management, flight plans, route charges, upper airspace control at Maastricht"], ["JAA", "Former association of authorities", "Disbanded in 2009. Its JARs led to the current regulations"]])}
+<h2>Reading a reference</h2>
+<p><strong>CAT.OP.MPA.150</strong>: a rule, in the commercial air transport part of Regulation 965/2012. <strong>AMC1 CAT.OP.MPA.150</strong>: an accepted way to comply with it. <strong>GM1</strong>: an explanation.</p>`],
+  },
+  "droit/navigabilite/certificats": {
+    ref: [["010", "36–43"]],
+    more: [`<h2>Qui fait quoi ?</h2>
+${tw(["Étape", "Responsable"], [["Concevoir le type et démontrer sa conformité", "Organisme de conception agréé (DOA)"], ["Délivrer le certificat de type", "État de conception"], ["Produire chaque avion conforme au type", "Organisme de production agréé (POA)"], ["Délivrer ou valider le CDN", "État d'immatriculation"], ["Juger un avion endommagé", "État d'immatriculation, même si le dommage a eu lieu ailleurs"], ["Entretenir et garder les dossiers", "Exploitant et organisme de gestion du maintien de la navigabilité"]])}
+<h2>Un CDN européen reste valide tant que…</h2>
+<ul><li>l'avion est entretenu selon les règles ;</li><li>il reste sur le même registre ;</li><li>le certificat de type n'est pas retiré ;</li><li>le CDN n'est ni suspendu ni retiré.</li></ul>
+<p>Avion vendu dans un autre État : le nouvel État d'immatriculation peut s'appuyer sur l'ancien CDN pour délivrer le sien.</p>`,
+    `<h2>Who does what?</h2>
+${tw(["Step", "Responsible"], [["Design the type and show compliance", "Approved design organisation (DOA)"], ["Issue the type certificate", "State of Design"], ["Build each aircraft to the type", "Approved production organisation (POA)"], ["Issue or validate the CofA", "State of Registry"], ["Assess a damaged aircraft", "State of Registry, even if the damage happened elsewhere"], ["Maintain and keep the records", "Operator and continuing airworthiness organisation"]])}
+<h2>A European CofA stays valid as long as…</h2>
+<ul><li>the aircraft is maintained under the rules;</li><li>it stays on the same register;</li><li>the type certificate is not withdrawn;</li><li>the CofA is neither suspended nor withdrawn.</li></ul>
+<p>Aircraft sold to another State: the new State of Registry may rely on the former CofA to issue its own.</p>`],
+  },
+  "droit/navigabilite/immatriculation": {
+    ref: [["010", "47–50"]],
+    more: [`<h2>Plus léger que l'air</h2>
+${tw(["Aéronef", "Emplacement", "Hauteur"], [["Dirigeable", "Sur l'enveloppe ou sur les plans de queue", "≥ 50 cm"], ["Ballon sphérique", "Deux endroits opposés, près de l'équateur", "≥ 50 cm"], ["Ballon libre sans pilote", "Sur la plaque d'identification", "—"]])}
+<h2>Forme des caractères</h2>
+<ul><li>Lettres capitales romaines et chiffres arabes, sans ornement.</li><li>Largeur : deux tiers de la hauteur, sauf le I et le 1.</li><li>Épaisseur du trait : un sixième de la hauteur.</li></ul>
+<h2>Exemples de marques de nationalité</h2>
+<p>F France, D Allemagne, G Royaume-Uni, I Italie, EC Espagne, HB Suisse, OO Belgique, PH Pays-Bas, OH Finlande, N États-Unis, C Canada, B Chine. Elles viennent des séries d'indicatifs radio attribuées par l'UIT.</p>`,
+    `<h2>Lighter than air</h2>
+${tw(["Aircraft", "Position", "Height"], [["Airship", "On the hull or on the tail surfaces", "≥ 50 cm"], ["Spherical balloon", "Two opposite places, near the equator", "≥ 50 cm"], ["Unmanned free balloon", "On the identification plate", "—"]])}
+<h2>Shape of the characters</h2>
+<ul><li>Capital Roman letters and Arabic numerals, without ornament.</li><li>Width: two thirds of the height, except I and 1.</li><li>Line thickness: one sixth of the height.</li></ul>
+<h2>Examples of nationality marks</h2>
+<p>F France, D Germany, G United Kingdom, I Italy, EC Spain, HB Switzerland, OO Belgium, PH Netherlands, OH Finland, N United States, C Canada, B China. They come from the radio call sign series allocated by the ITU.</p>`],
+  },
+  "droit/navigabilite/licences": {
+    ref: [["010", "53–74"]],
+    more: [`<h2>Durée des qualifications</h2>
+${tw(["Qualification", "Validité", "Pour proroger"], [["Monomoteur à pistons (SEP)", "24 mois", "Contrôle dans les 3 derniers mois, ou 12 h de vol dans la dernière année dont une heure avec instructeur"], ["Multimoteur à pistons (MEP)", "12 mois", "Contrôle dans les 3 derniers mois et 10 étapes comme commandant de bord (ou une avec examinateur)"], ["Type", "12 mois", "Contrôle dans les 3 derniers mois"], ["Vol aux instruments (IR)", "12 mois", "Contrôle dans les 3 derniers mois"], ["Instructeur", "3 ans", "Deux conditions parmi : expérience, stage, évaluation"]])}
+<p>Après la date limite, on ne proroge plus, on <strong>renouvelle</strong> : remise à niveau si nécessaire, puis épreuve.</p>
+<h2>MCC : ni licence ni qualification</h2>
+<p>La formation au travail en équipage donne un certificat. Il est obligatoire avant une première qualification de type multipilote.</p>
+<h2>Aptitude médicale : quand s'arrêter et demander conseil ?</h2>
+<ul><li>Opération ou geste invasif, hospitalisation.</li><li>Prise régulière d'un médicament.</li><li>Première prescription de lunettes ou de lentilles.</li><li>Blessure ou maladie importante empêchant de voler, grossesse.</li></ul>
+<p>Classe 1 : la première visite se fait dans un centre aéromédical (AeMC) ; les suivantes, chez un médecin agréé (AME). Visite passée dans les 45 jours avant la date limite : la date anniversaire est conservée.</p>`,
+    `<h2>How long ratings last</h2>
+${tw(["Rating", "Validity", "To revalidate"], [["Single-engine piston (SEP)", "24 months", "Check in the last 3 months, or 12 h of flight in the last year including one hour with an instructor"], ["Multi-engine piston (MEP)", "12 months", "Check in the last 3 months and 10 route sectors as PIC (or one with an examiner)"], ["Type", "12 months", "Check in the last 3 months"], ["Instrument rating (IR)", "12 months", "Check in the last 3 months"], ["Instructor", "3 years", "Two conditions out of: experience, seminar, assessment"]])}
+<p>After the expiry date you no longer revalidate, you <strong>renew</strong>: refresher training if needed, then a test.</p>
+<h2>MCC: neither a licence nor a rating</h2>
+<p>Multi-crew cooperation training gives a certificate. It is required before a first multi-pilot type rating.</p>
+<h2>Medical fitness: when to stop and ask for advice?</h2>
+<ul><li>Surgery or invasive procedure, admission to hospital.</li><li>Regular use of a medicine.</li><li>First prescription of glasses or contact lenses.</li><li>Significant injury or illness preventing flight, pregnancy.</li></ul>
+<p>Class 1: the first examination is at an aero-medical centre (AeMC); later ones with an approved examiner (AME). An examination in the 45 days before expiry keeps the anniversary date.</p>`],
+  },
+  "droit/regles/regles-air": {
+    ref: [["010", "78–84, 103–116 et 125–130"]],
+    more: [`<h2>Au sol, qui passe ?</h2>
+${tw(["Situation", "Règle"], [["Face à face", "Chacun s'arrête, ou s'écarte vers la droite"], ["Convergence", "Priorité à celui qui vient de la droite"], ["Dépassement", "Priorité à celui qui est dépassé"], ["Barre d'arrêt allumée", "Arrêt obligatoire, même avec une clairance de traverser : attendre l'extinction"]])}
+<h2>Vol en formation</h2>
+<p>Accord préalable des commandants de bord. Pour le contrôle, la formation compte comme un seul avion. Chacun reste à moins de 0,5 NM (1 km) et 100 ft du chef de formation.</p>
+<h2>VFR : limites hautes</h2>
+<p>L'OACI interdit le VFR au-dessus du FL200 sauf autorisation. Les règles européennes sont plus strictes : pas de VFR au-dessus du FL195 sans espace réservé ou accord, et aucun accord au-dessus du FL285 là où la séparation verticale est de 1 000 ft (RVSM).</p>
+<h2>Plan de vol déposé en vol</h2>
+<p>Il doit arriver à l'organisme au moins 10 min avant l'entrée dans l'espace contrôlé. Déposer n'est pas recevoir : attendre la clairance avant d'entrer.</p>`,
+    `<h2>On the ground, who goes first?</h2>
+${tw(["Situation", "Rule"], [["Head-on", "Each stops, or moves to the right"], ["Converging", "Priority to the one coming from the right"], ["Overtaking", "Priority to the one being overtaken"], ["Lit stop bar", "Stop, even with a clearance to cross: wait until it goes out"]])}
+<h2>Formation flight</h2>
+<p>Agreed beforehand by the pilots-in-command. For ATC, the formation counts as one aircraft. Each stays within 0.5 NM (1 km) and 100 ft of the leader.</p>
+<h2>VFR: upper limits</h2>
+<p>ICAO forbids VFR above FL200 unless authorised. European rules are stricter: no VFR above FL195 without reserved airspace or agreement, and no agreement above FL285 where vertical separation is 1,000 ft (RVSM).</p>
+<h2>Flight plan filed in flight</h2>
+<p>It must reach the unit at least 10 min before entering controlled airspace. Filing is not receiving: wait for the clearance before entering.</p>`],
+  },
+  "droit/regles/feux": {
+    ref: [["010", "83–84, 173–182 et 388"]],
+    more: [`<h2>Signaux du pilote au placeur</h2>
+${tw(["Geste", "Sens"], [["Main ouverte devant le visage, puis poing fermé", "Freins serrés"], ["Poing fermé, puis main ouverte", "Freins desserrés"], ["Bras tendus, paumes vers l'extérieur, mains ramenées pour se croiser devant le visage", "Mettre les cales"], ["Mains croisées devant le visage, puis bras écartés", "Enlever les cales"], ["Nombre de doigts d'une main", "Prêt à démarrer ce moteur (1 : extérieur gauche)"]])}
+<h2>Signaux au sol dans l'aire à signaux</h2>
+${tw(["Panneau", "Sens"], [["Carré rouge, croix jaune en diagonale", "Atterrissage interdit"], ["Carré rouge, une diagonale jaune", "Précautions spéciales : mauvais état de l'aire"], ["Haltère blanc", "Atterrir, décoller et rouler sur les pistes et voies seulement"], ["Haltère blanc à barres noires", "Atterrir et décoller sur piste ; rouler ailleurs est permis"], ["Croix blanche ou jaune", "Zone fermée, inutilisable"], ["T blanc ou orange", "Atterrir vers la barre du T, en suivant son pied"], ["C noir sur fond jaune", "Bureau de piste (comptes rendus)"], ["Double croix blanche", "Vols de planeurs"]])}`,
+    `<h2>Signals from pilot to marshaller</h2>
+${tw(["Gesture", "Meaning"], [["Open hand in front of the face, then clenched fist", "Brakes engaged"], ["Clenched fist, then open hand", "Brakes released"], ["Arms extended, palms outwards, hands moved in to cross in front of the face", "Insert chocks"], ["Hands crossed in front of the face, then arms moved apart", "Remove chocks"], ["Number of fingers on one hand", "Ready to start that engine (1: left outer)"]])}
+<h2>Ground signals in the signal area</h2>
+${tw(["Panel", "Meaning"], [["Red square, yellow diagonal cross", "Landing prohibited"], ["Red square, one yellow diagonal", "Special precautions: poor state of the area"], ["White dumb-bell", "Land, take off and taxi on runways and taxiways only"], ["White dumb-bell with black bars", "Land and take off on runways; taxiing elsewhere is allowed"], ["White or yellow cross", "Closed area, unfit for use"], ["White or orange T", "Land along the shaft, towards the cross arm"], ["Black C on yellow", "Air traffic services reporting office"], ["Double white cross", "Glider flights"]])}`],
+  },
+  "droit/regles/transpondeur": {
+    ref: [["010", "319–326 et 339–345"]],
+    more: [`<h2>Comment le contrôleur vous identifie</h2>
+<ul><li><strong>Radar secondaire</strong> : lecture de l'indicatif dans l'étiquette, code particulier, passage de STANDBY à normal, ou IDENT.</li><li><strong>Radar primaire</strong> : position annoncée au-dessus d'un repère connu, cap constaté, ou virage demandé d'au moins 30°.</li></ul>
+<h2>Contrôle de votre altitude transmise</h2>
+<p>Au premier contact, annoncer le niveau : le contrôleur le compare à l'écran. L'écart admis est de <strong>± 200 ft</strong> en espace RVSM et de <strong>± 300 ft</strong> ailleurs. Au-delà : vérifier le calage, puis couper le mode C si l'écart reste.</p>
+<h2>Interception : ce que fait l'intercepteur</h2>
+<ol><li>Approche par l'arrière, lentement. Un seul avion se place à gauche, un peu au-dessus et devant.</li><li>Balancement des ailes : suivre.</li><li>Ordres radio contraires d'une autre source : demander des précisions, mais continuer à <strong>suivre l'intercepteur</strong>.</li></ol>`,
+    `<h2>How the controller identifies you</h2>
+<ul><li><strong>Secondary radar</strong>: call sign read in the label, discrete code, switching from STANDBY to normal, or IDENT.</li><li><strong>Primary radar</strong>: position reported over a known point, observed heading, or a requested turn of at least 30°.</li></ul>
+<h2>Checking your transmitted altitude</h2>
+<p>On first contact, state your level: the controller compares it with the display. The tolerance is <strong>± 200 ft</strong> in RVSM airspace and <strong>± 300 ft</strong> elsewhere. Beyond that: check the setting, then switch mode C off if the difference remains.</p>
+<h2>Interception: what the interceptor does</h2>
+<ol><li>Slow approach from behind. One aircraft only takes position on the left, slightly above and ahead.</li><li>Rocking wings: follow.</li><li>Conflicting radio orders from another source: ask for clarification but keep <strong>following the interceptor</strong>.</li></ol>`],
+  },
+  "droit/procedures/departs-approches": {
+    ref: [["010", "218–225, 241–291"]],
+    more: [`<h2>Pentes et angles à retenir</h2>
+${tw(["Segment", "Pente optimale", "Pente maximale", "Angle"], [["Initial", "4 %", "8 %", "≤ 90° (précision) ou 120° (classique) avec l'axe suivant"], ["Intermédiaire", "presque nulle", "5,2 %", "dans l'axe de la finale ; ≤ 30° si le FAF est une balise"], ["Final, approche classique", "5,2 % (3°)", "6,5 % (A, B) ; 6,1 % (C, D, E)", "directe : ≤ 30° (A, B), ≤ 15° (C, D, E)"], ["Final, ILS", "3°", "3,5° (3° en CAT II/III)", "minimum 2,5°"]])}
+<h2>Se retourner vers la finale</h2>
+${tw(["Procédure", "Description"], [["45°/180°", "Éloignement guidé, virage de 45°, 1 min (A, B) ou 1 min 15 s (C, D, E) depuis le début du virage, puis 180° de l'autre côté"], ["80°/260°", "Virage de 80°, puis 260° de l'autre côté. Au choix du pilote, sauf interdiction publiée"], ["Virage de base", "Éloignement et rapprochement non réciproques, reliés par un virage"], ["Hippodrome", "Quand la ligne droite manque pour perdre l'altitude, ou que l'entrée directe est impossible"]])}
+<p>L'entrée se fait dans un secteur de ± 30° autour de l'axe d'éloignement. Sinon, passer par l'attente ou l'hippodrome.</p>
+<h2>Approche interrompue : trois phases</h2>
+<ol><li><strong>Initiale</strong> : du MAPt au début de montée (SOC). Pas de virage : l'équipage change la configuration.</li><li><strong>Intermédiaire</strong> : montée jusqu'à 50 m (164 ft) de marge. Virage de 15° au plus.</li><li><strong>Finale</strong> : jusqu'à l'attente, une nouvelle approche ou le retour en route. Virages permis.</li></ol>
+<h2>Manœuvres à vue (circling)</h2>
+${tw(["Catégorie", "Marge d'obstacle", "OCH la plus basse", "Visibilité la plus basse"], [["A", "295 ft", "394 ft", "1,9 km"], ["B", "295 ft", "492 ft", "2,8 km"], ["C", "394 ft", "591 ft", "3,7 km"], ["D", "394 ft", "689 ft", "4,6 km"], ["E", "492 ft", "787 ft", "6,5 km"]])}
+<h2>Départ avec virage : vitesse maximale</h2>
+<p>A 120 kt, B 165 kt, C 265 kt, D 290 kt, E 300 kt, sauf limite publiée plus basse. Les procédures de départ supposent <strong>tous les moteurs en marche</strong> : la panne moteur est l'affaire de l'exploitant.</p>`,
+    `<h2>Gradients and angles to remember</h2>
+${tw(["Segment", "Optimum gradient", "Maximum gradient", "Angle"], [["Initial", "4 %", "8 %", "≤ 90° (precision) or 120° (non-precision) with the next track"], ["Intermediate", "almost flat", "5.2 %", "aligned with final; ≤ 30° if the FAF is a facility"], ["Final, non-precision", "5.2 % (3°)", "6.5 % (A, B); 6.1 % (C, D, E)", "straight-in: ≤ 30° (A, B), ≤ 15° (C, D, E)"], ["Final, ILS", "3°", "3.5° (3° for CAT II/III)", "minimum 2.5°"]])}
+<h2>Turning back towards final</h2>
+${tw(["Procedure", "Description"], [["45°/180°", "Outbound track, 45° turn, 1 min (A, B) or 1 min 15 s (C, D, E) from the start of the turn, then 180° the other way"], ["80°/260°", "80° turn, then 260° the other way. Pilot's choice, unless published otherwise"], ["Base turn", "Outbound and inbound tracks not reciprocal, joined by a turn"], ["Racetrack", "When there is not enough straight distance to lose altitude, or direct entry is not possible"]])}
+<p>Entry is within a sector of ± 30° around the outbound track. Otherwise, go through the hold or the racetrack.</p>
+<h2>Missed approach: three phases</h2>
+<ol><li><strong>Initial</strong>: from the MAPt to the start of climb (SOC). No turn: the crew changes configuration.</li><li><strong>Intermediate</strong>: climb until 50 m (164 ft) of clearance. Turn of 15° at most.</li><li><strong>Final</strong>: to the hold, a new approach or back en route. Turns allowed.</li></ol>
+<h2>Visual manoeuvring (circling)</h2>
+${tw(["Category", "Obstacle clearance", "Lowest OCH", "Lowest visibility"], [["A", "295 ft", "394 ft", "1.9 km"], ["B", "295 ft", "492 ft", "2.8 km"], ["C", "394 ft", "591 ft", "3.7 km"], ["D", "394 ft", "689 ft", "4.6 km"], ["E", "492 ft", "787 ft", "6.5 km"]])}
+<h2>Departure with a turn: maximum speed</h2>
+<p>A 120 kt, B 165 kt, C 265 kt, D 290 kt, E 300 kt, unless a lower limit is published. Departure procedures assume <strong>all engines running</strong>: engine failure is for the operator to plan.</p>`],
+    quiz: [["Un obstacle de 900 ft se trouve à 4 NM de l'extrémité de piste. Quelle pente sera publiée ?", "Surface à 2,5 % : 16 + 0,025 × 24 304 = 624 ft, l'obstacle la perce. Pente vers l'obstacle : 884 / 24 304 = 3,6 %. Plus 0,8 % : 4,4 %.", "An obstacle 900 ft high is 4 NM from the runway end. What gradient will be published?", "2.5 % surface: 16 + 0.025 × 24,304 = 624 ft, the obstacle breaks through. Gradient to the obstacle: 884 / 24,304 = 3.6 %. Plus 0.8 %: 4.4 %."]],
+  },
+  "droit/procedures/attente-altimetrie": {
+    ref: [["010", "103–112 et 229–238"]],
+    more: [`<h2>Attente en turbulence</h2>
+${tw(["Niveau", "Vitesse normale", "En turbulence"], [["Jusqu'à 14 000 ft", "230 kt (A, B : 170 kt)", "280 kt (A, B : 170 kt)"], ["14 000 à 20 000 ft", "240 kt", "280 kt ou M 0,80, la plus faible"], ["20 000 à 34 000 ft", "265 kt", "280 kt ou M 0,80, la plus faible"], ["Au-dessus de 34 000 ft", "M 0,83", "M 0,83"]])}
+<p>La vitesse de turbulence demande l'accord du contrôle, sauf si la carte indique que l'aire la prévoit.</p>
+<h2>Corriger le vent</h2>
+<ol><li>En rapprochement, mesurer la dérive : le guidage la donne.</li><li>En éloignement, appliquer environ <strong>trois fois</strong> cette dérive : les deux virages n'ont pas été corrigés.</li><li>Ajuster le chronomètre pour une minute en rapprochement. Vent arrière en éloignement : raccourcir.</li></ol>
+<h2>EAT</h2>
+<p>L'heure d'approche prévue est donnée quand le retard atteint 10 min. C'est l'heure de <strong>quitter</strong> l'attente. En panne radio, elle fixe le début de la descente.</p>
+<h2>Calculer le niveau de transition</h2>
+<p>TA 5 000 ft, QNH 1003. Le niveau dont l'altitude réelle est au moins 5 000 ft : 5 000 + (1013 − 1003) × 27 = 5 270 ft de pression. Premier niveau utilisable : <strong>FL 55</strong>, ou FL 60 là où l'on exige 1 000 ft de couche ou des dizaines entières. QNH bas : niveau de transition plus haut.</p>
+<h2>Contrôle des altimètres avant le vol</h2>
+<p>Au QNH, sur un point d'altitude connue : ± 60 ft si l'appareil est vérifié jusqu'à 30 000 ft, ± 80 ft s'il l'est jusqu'à 50 000 ft. L'exploitant peut être plus strict.</p>`,
+    `<h2>Holding in turbulence</h2>
+${tw(["Level", "Normal speed", "In turbulence"], [["Up to 14,000 ft", "230 kt (A, B: 170 kt)", "280 kt (A, B: 170 kt)"], ["14,000 to 20,000 ft", "240 kt", "280 kt or M 0.80, whichever is less"], ["20,000 to 34,000 ft", "265 kt", "280 kt or M 0.80, whichever is less"], ["Above 34,000 ft", "M 0.83", "M 0.83"]])}
+<p>The turbulence speed needs ATC approval, unless the chart shows that the area allows for it.</p>
+<h2>Correcting for wind</h2>
+<ol><li>Inbound, measure the drift: the track guidance gives it.</li><li>Outbound, apply about <strong>three times</strong> that drift: the two turns were not corrected.</li><li>Adjust the timing for one minute inbound. Tailwind outbound: shorten.</li></ol>
+<h2>EAT</h2>
+<p>The expected approach time is given when the delay reaches 10 min. It is the time to <strong>leave</strong> the hold. With a radio failure, it sets the start of descent.</p>
+<h2>Working out the transition level</h2>
+<p>TA 5,000 ft, QNH 1003. The level whose true altitude is at least 5,000 ft: 5,000 + (1013 − 1003) × 27 = 5,270 ft of pressure altitude. First usable level: <strong>FL 55</strong>, or FL 60 where a 1,000 ft layer or whole tens are required. Low QNH: higher transition level.</p>
+<h2>Altimeter check before flight</h2>
+<p>On QNH, at a point of known elevation: ± 60 ft if the instrument is tested to 30,000 ft, ± 80 ft if tested to 50,000 ft. The operator may be stricter.</p>`],
+  },
+  "droit/ats/espaces": {
+    ref: [["010", "91–100, 147–173"]],
+    more: [`<h2>Service consultatif : une étape intermédiaire</h2>
+<p>La classe F est temporaire : elle existe avant qu'un vrai service de contrôle soit en place. Un vol IFR qui ne veut pas du service dépose quand même un plan de vol et annonce ses changements.</p>
+<h2>Ce que la tour doit dire, et quand</h2>
+${tw(["Moment", "Information"], [["Avant la mise en route, sur demande", "Heure prévue de décollage"], ["Avant le roulage", "Piste, vent, QNH, température (turbine), visibilité ou RVR, heure"], ["Avant le décollage", "Changement de vent, de température, de visibilité ; météo significative au départ"], ["Avant l'entrée en circuit", "Piste, vent, QNH"], ["En finale", "Danger soudain, variation du vent, état de piste, panne d'une aide, RVR"]])}
+<h2>Choix de la piste en service</h2>
+<p>Face au vent en général. La tour tient aussi compte du trafic, de la longueur, des aides disponibles et du bruit. L'équipage peut demander une autre piste, quitte à attendre.</p>
+<h2>Balisage</h2>
+<p>La rampe d'approche s'allume aussi de jour à la demande d'un avion, et toujours quand les feux de piste sont allumés. Les feux d'une piste non utilisée restent éteints.</p>`,
+    `<h2>Advisory service: an interim step</h2>
+<p>Class F is temporary: it exists until a real control service is set up. An IFR flight that does not want the service still files a flight plan and reports its changes.</p>
+<h2>What the tower must say, and when</h2>
+${tw(["When", "Information"], [["Before start-up, on request", "Expected take-off time"], ["Before taxi", "Runway, wind, QNH, temperature (turbine), visibility or RVR, time"], ["Before take-off", "Change of wind, temperature or visibility; significant weather on departure"], ["Before entering the circuit", "Runway, wind, QNH"], ["On final", "Sudden hazard, wind variation, runway state, failure of an aid, RVR"]])}
+<h2>Choosing the runway in use</h2>
+<p>Usually into wind. The tower also considers traffic, length, available aids and noise. The crew may ask for another runway, even if it means waiting.</p>
+<h2>Lighting</h2>
+<p>Approach lights are also turned on by day at an aircraft's request, and always when the runway lights are on. The lights of a runway not in use stay off.</p>`],
+  },
+  "droit/ats/separation": {
+    ref: [["010", "134–144, 186–213, 296–313 et 319–326"]],
+    more: [`<h2>Séparation longitudinale sans radar</h2>
+${tw(["Situation", "Minimum"], [["Même route, même niveau", "15 min"], ["Idem, aides permettant des positions fréquentes", "10 min"], ["Partis du même aérodrome ou passés au même point, le premier plus rapide d'au moins 20 kt", "5 min"], ["Idem, d'au moins 40 kt", "3 min"], ["Routes qui se croisent", "15 min, ou 10 min avec positions fréquentes"], ["Montée ou descente à travers le niveau de l'autre", "15 min ; 10 min avec positions fréquentes ; 5 min si le changement commence dans les 10 min après un point précis"], ["Routes opposées", "Séparation verticale de 10 min avant à 10 min après le croisement estimé"], ["Distance DME ou GNSS", "20 NM ; 10 NM si le premier est plus rapide de 20 kt, ou en montée et descente"]])}
+<h2>Technique du nombre de Mach</h2>
+${tw(["Premier avion plus rapide de", "Intervalle"], [["0 (même Mach)", "10 min"], ["M 0,02", "9 min"], ["M 0,03", "8 min"], ["M 0,04", "7 min"], ["M 0,05", "6 min"], ["M 0,06", "5 min"]])}
+<h2>Au départ</h2>
+<ul><li><strong>1 min</strong> si les routes divergent d'au moins 45° juste après le décollage.</li><li><strong>2 min</strong> sur la même route si le premier est plus rapide d'au moins 40 kt.</li><li><strong>5 min</strong> si le second doit traverser le niveau du premier.</li></ul>
+<h2>Pistes parallèles : écart entre les axes</h2>
+${tw(["Utilisation", "Écart minimal"], [["Approches indépendantes", "1 035 m, avec une zone interdite (NTZ) surveillée entre les axes"], ["Approches dépendantes (séparation en diagonale)", "915 m"], ["Départs indépendants", "760 m, routes divergentes d'au moins 15°"], ["Une piste pour l'arrivée, l'autre pour le départ", "760 m, corrigés de 30 m par 150 m de décalage des seuils"]])}
+<h2>Sillage à l'atterrissage, sans radar</h2>
+<p>Moyen derrière lourd : 2 min. Léger derrière lourd ou moyen : 3 min. Le contrôleur n'applique pas ces temps à un avion qui a accepté d'assurer lui-même sa séparation à vue : c'est alors au pilote de garder la distance.</p>
+<h2>Réglage de vitesse</h2>
+<p>Pas de réduction sous 250 kt en descente initiale sans accord de l'équipage. Pas d'ordre de vitesse à un avion en attente. Descendre vite et ralentir en même temps ne va pas ensemble : dire lequel des deux est possible.</p>`,
+    `<h2>Longitudinal separation without radar</h2>
+${tw(["Situation", "Minimum"], [["Same track, same level", "15 min"], ["Same, with aids giving frequent positions", "10 min"], ["Same departure aerodrome or same reporting point, the first at least 20 kt faster", "5 min"], ["Same, at least 40 kt faster", "3 min"], ["Crossing tracks", "15 min, or 10 min with frequent positions"], ["Climbing or descending through the other's level", "15 min; 10 min with frequent positions; 5 min if the change starts within 10 min of an exact reporting point"], ["Opposite tracks", "Vertical separation from 10 min before to 10 min after the estimated crossing"], ["DME or GNSS distance", "20 NM; 10 NM if the first is 20 kt faster, or in climb and descent"]])}
+<h2>Mach number technique</h2>
+${tw(["First aircraft faster by", "Interval"], [["0 (same Mach)", "10 min"], ["M 0.02", "9 min"], ["M 0.03", "8 min"], ["M 0.04", "7 min"], ["M 0.05", "6 min"], ["M 0.06", "5 min"]])}
+<h2>On departure</h2>
+<ul><li><strong>1 min</strong> if tracks diverge by at least 45° right after take-off.</li><li><strong>2 min</strong> on the same track if the first is at least 40 kt faster.</li><li><strong>5 min</strong> if the second has to cross the level of the first.</li></ul>
+<h2>Parallel runways: spacing between centrelines</h2>
+${tw(["Use", "Minimum spacing"], [["Independent approaches", "1,035 m, with a monitored no-transgression zone (NTZ) between them"], ["Dependent approaches (diagonal separation)", "915 m"], ["Independent departures", "760 m, tracks diverging by at least 15°"], ["One runway for arrivals, the other for departures", "760 m, adjusted by 30 m per 150 m of threshold stagger"]])}
+<h2>Wake turbulence on landing, without radar</h2>
+<p>Medium behind heavy: 2 min. Light behind heavy or medium: 3 min. ATC does not apply these times to an aircraft that has accepted to maintain its own visual separation: keeping the distance is then up to the pilot.</p>
+<h2>Speed control</h2>
+<p>No reduction below 250 kt in initial descent without the crew's agreement. No speed instruction to an aircraft in a hold. Descending fast and slowing down at the same time do not go together: say which one is possible.</p>`],
+    quiz: [["Deux avions sur la même route au même niveau : M 0,84 puis M 0,80. Quel intervalle minimal au point commun ?", "Le premier est plus rapide de M 0,04 : 7 min.", "Two aircraft on the same track at the same level: M 0.84 then M 0.80. Minimum interval at the common point?", "The first is faster by M 0.04: 7 min."]],
+  },
+  "droit/aerodromes/ais": {
+    ref: [["010", "363–372"]],
+    more: [`<h2>Où chercher dans l'AIP ?</h2>
+${tw(["Question", "Section"], [["Différences avec l'OACI, documents à bord, heures de lever du soleil", "GEN"], ["Redevances d'aérodrome et de route", "GEN 4"], ["Règles, espaces, FIR, TMA", "ENR 1 et 2"], ["Routes ATS", "ENR 3"], ["Aides à la navigation en route", "ENR 4"], ["Zones interdites, réglementées, dangereuses", "ENR 5"], ["Fiche d'un aérodrome : distances déclarées, balisage, cartes", "AD 2"]])}
+<h2>Une zone, trois lettres</h2>
+<ul><li><strong>P</strong> (interdite) : on n'entre pas.</li><li><strong>R</strong> (réglementée) : on entre sous conditions.</li><li><strong>D</strong> (dangereuse) : activités dangereuses à certaines heures ; l'entrée n'est pas interdite.</li></ul>
+<h2>Code couleur des volcans (ASHTAM)</h2>
+${tw(["Couleur", "Sens"], [["Vert", "Volcan calme"], ["Jaune", "Activité au-dessus de la normale"], ["Orange", "Éruption probable, ou en cours avec peu de cendres"], ["Rouge", "Éruption forte en cours ou imminente, cendres importantes"]])}
+<h2>Après le vol</h2>
+<p>L'équipage signale les défauts des installations et les oiseaux observés : l'AIS transmet et publie si besoin.</p>`,
+    `<h2>Where to look in the AIP?</h2>
+${tw(["Question", "Section"], [["Differences from ICAO, documents on board, sunrise times", "GEN"], ["Aerodrome and route charges", "GEN 4"], ["Rules, airspace, FIR, TMA", "ENR 1 and 2"], ["ATS routes", "ENR 3"], ["En-route navigation aids", "ENR 4"], ["Prohibited, restricted, danger areas", "ENR 5"], ["Data for one aerodrome: declared distances, lighting, charts", "AD 2"]])}
+<h2>One area, three letters</h2>
+<ul><li><strong>P</strong> (prohibited): no entry.</li><li><strong>R</strong> (restricted): entry under conditions.</li><li><strong>D</strong> (danger): dangerous activities at certain times; entry is not forbidden.</li></ul>
+<h2>Volcano colour code (ASHTAM)</h2>
+${tw(["Colour", "Meaning"], [["Green", "Quiet volcano"], ["Yellow", "Activity above normal"], ["Orange", "Eruption likely, or under way with little ash"], ["Red", "Strong eruption under way or imminent, significant ash"]])}
+<h2>After the flight</h2>
+<p>The crew reports faulty facilities and birds observed: the AIS passes it on and publishes if needed.</p>`],
+  },
+  "droit/aerodromes/aerodromes-infra": {
+    ref: [["010", "375–425"]],
+    more: [`<h2>Lire la piste depuis le poste</h2>
+${tw(["Marque", "Règle"], [["Bandes de seuil", "Selon la largeur : 18 m → 4, 23 m → 6, 30 m → 8, 45 m → 12, 60 m → 16"], ["Numéro", "Dixième du cap magnétique d'approche, arrondi ; L, C, R pour les parallèles"], ["Zone de toucher", "Paires de marques selon la LDA : moins de 900 m → 1 ; 900 à 1 200 → 2 ; 1 200 à 1 500 → 3 ; 1 500 à 2 400 → 4 ; plus → 6"], ["Axe", "Trait et intervalle : 50 à 75 m au total"], ["Croix", "Piste ou voie fermée : blanche sur piste, jaune sur voie de circulation"]])}
+<h2>Seuil décalé</h2>
+<p>La partie avant le seuil sert au roulage et au décollage, pas au toucher. De nuit, ses feux de bord paraissent <strong>rouges</strong> à l'avion en approche. Seule la LDA de ce côté diminue ; l'autre sens garde ses distances.</p>
+<h2>Feux : quand sont-ils obligatoires ?</h2>
+<ul><li>Bord de piste : nuit ou approche de précision. Tous les 60 m au plus (100 m sans instruments).</li><li>Axe de piste : CAT II et III, et décollage avec une RVR sous 400 m.</li><li>Sortie de piste : axe vert et jaune alternés jusqu'à la limite de la zone sensible ILS. Tant que l'on voit du jaune, on est encore dans cette zone.</li></ul>
+<h2>PCN d'hier, PCR d'aujourd'hui</h2>
+<p>Exemple de lecture : <strong>PCR 850/F/B/W/T</strong>. Force portante 850, chaussée souple, sol de résistance moyenne, pression de pneus sans limite, évaluation technique. Le principe est le même que pour l'ancien PCN ; seule l'échelle des nombres change.</p>
+<h2>Catégorie incendie (SSLIA)</h2>
+${tw(["Longueur de l'avion", "Largeur du fuselage", "Catégorie"], [["28 à 39 m", "5 m", "6"], ["39 à 49 m", "5 m", "7"], ["49 à 61 m", "7 m", "8"], ["61 à 76 m", "7 m", "9"], ["76 à 90 m", "8 m", "10"]])}
+<p>On part de la longueur. Si le fuselage est plus large que la limite, on monte d'une catégorie.</p>`,
+    `<h2>Reading the runway from the flight deck</h2>
+${tw(["Marking", "Rule"], [["Threshold stripes", "By width: 18 m → 4, 23 m → 6, 30 m → 8, 45 m → 12, 60 m → 16"], ["Number", "One tenth of the magnetic approach heading, rounded; L, C, R for parallels"], ["Touchdown zone", "Pairs of marks by LDA: under 900 m → 1; 900 to 1,200 → 2; 1,200 to 1,500 → 3; 1,500 to 2,400 → 4; more → 6"], ["Centreline", "Stripe and gap: 50 to 75 m together"], ["Cross", "Closed runway or taxiway: white on a runway, yellow on a taxiway"]])}
+<h2>Displaced threshold</h2>
+<p>The part before the threshold is used for taxi and take-off, not for touchdown. At night, its edge lights look <strong>red</strong> to an approaching aircraft. Only the LDA from that side is reduced; the other direction keeps its distances.</p>
+<h2>Lights: when are they mandatory?</h2>
+<ul><li>Runway edge: night or precision approach. Every 60 m at most (100 m for non-instrument runways).</li><li>Runway centreline: CAT II and III, and take-off with an RVR below 400 m.</li><li>Runway exit: alternating green and yellow centreline up to the edge of the ILS sensitive area. As long as you see yellow, you are still inside that area.</li></ul>
+<h2>PCN yesterday, PCR today</h2>
+<p>Example: <strong>PCR 850/F/B/W/T</strong>. Bearing strength 850, flexible pavement, medium subgrade, no tyre pressure limit, technical evaluation. The principle is the same as for the former PCN; only the scale of the numbers changes.</p>
+<h2>Fire category (RFF)</h2>
+${tw(["Aeroplane length", "Fuselage width", "Category"], [["28 to 39 m", "5 m", "6"], ["39 to 49 m", "5 m", "7"], ["49 to 61 m", "7 m", "8"], ["61 to 76 m", "7 m", "9"], ["76 to 90 m", "8 m", "10"]])}
+<p>Start from the length. If the fuselage is wider than the limit, go up one category.</p>`],
+    quiz: [["Un avion mesure 58 m de long et 7,2 m de large au fuselage. Catégorie SSLIA ?", "La longueur donne 8, mais la largeur dépasse 7 m : catégorie 9.", "An aeroplane is 58 m long with a fuselage 7.2 m wide. RFF category?", "The length gives 8, but the width is above 7 m: category 9."]],
+  },
+  "droit/autres/surete-facilitation": {
+    ref: [["010", "429–455"]],
+    more: [`<h2>Équipage : passer la frontière</h2>
+<p>Le CMC permet l'entrée temporaire pendant l'escale, sans visa, si l'équipage reste près de l'aérodrome et repart sur le même avion ou sur son prochain vol prévu. Il ne remplace pas la licence.</p>
+<h2>Trois mots de la sûreté</h2>
+${tw(["Terme", "Question posée"], [["Menace", "Qui veut attaquer, et avec quels moyens ?"], ["Vulnérabilité", "Où nos défenses sont-elles faibles ?"], ["Risque", "Quelle probabilité et quelles conséquences, compte tenu des deux ?"]])}
+<h2>Passagers mélangés</h2>
+<p>Si des passagers contrôlés rencontrent des passagers non contrôlés après le point d'inspection : zone vidée et fouillée, puis tous repassent au contrôle avec leurs bagages de cabine.</p>
+<h2>Avion en intervention illicite : que fait le contrôle ?</h2>
+<ul><li>Il donne la priorité et sépare les autres avions.</li><li>Il envoie des informations sans attendre de réponse.</li><li>Il prévient les organismes sur la route et l'autorité de sûreté.</li></ul>`,
+    `<h2>Crew: crossing the border</h2>
+<p>The CMC allows temporary entry during a stopover, without a visa, if the crew stays near the aerodrome and leaves on the same aircraft or on their next scheduled flight. It does not replace the licence.</p>
+<h2>Three security terms</h2>
+${tw(["Term", "Question asked"], [["Threat", "Who wants to attack, and with what means?"], ["Vulnerability", "Where are our defences weak?"], ["Risk", "How likely and how serious, given the other two?"]])}
+<h2>Passengers mixed</h2>
+<p>If screened passengers meet unscreened ones after the screening point: the area is cleared and searched, then everyone is screened again with their cabin baggage.</p>
+<h2>Aircraft under unlawful interference: what does ATC do?</h2>
+<ul><li>It gives priority and separates other aircraft.</li><li>It sends information without expecting a reply.</li><li>It warns the units along the route and the security authority.</li></ul>`],
+  },
+  "droit/autres/sar-enquetes": {
+    ref: [["010", "157–160 et 457–473"]],
+    more: [`<h2>Vous voyez un avion ou un navire en détresse</h2>
+<ol><li>Le garder en vue, tant que c'est raisonnable ou jusqu'à ce que le RCC vous libère.</li><li>Déterminer sa position.</li><li>Transmettre : type, identification, état, position, heure UTC, nombre de personnes vues, si elles ont quitté l'appareil, météo sur place, meilleur accès au sol.</li><li>Suivre les instructions du RCC.</li></ol>
+<h2>Guider un navire vers les lieux</h2>
+<ol><li>Tourner autour de lui au moins une fois.</li><li>Couper sa route devant lui, bas, en balançant les ailes ou en variant le régime moteur.</li><li>Prendre le cap à suivre.</li></ol>
+<p>Pour annuler : couper son sillage <strong>derrière</strong> lui, avec les mêmes signaux.</p>
+<h2>Signaux des équipes au sol vers l'avion</h2>
+${tw(["Signal", "Sens"], [["LLL", "Opération terminée"], ["LL souligné", "Tout le personnel est retrouvé"], ["++", "Une partie seulement est retrouvée"], ["XX", "Impossible de continuer, retour à la base"], ["NN", "Rien trouvé, la recherche continue"], ["→ →", "Avion signalé dans cette direction"]])}
+<h2>Accident : ce qui ne compte pas</h2>
+<ul><li>Blessure naturelle, volontaire ou causée par un tiers ; passager clandestin caché hors des zones prévues.</li><li>Dommage limité au moteur, aux capots, aux hélices, aux bouts d'aile, aux antennes, aux pneus, aux freins, ou petites bosses.</li></ul>
+<p>Un avion disparu ou inaccessible est un accident. Un décès dans les 30 jours compte comme mortel.</p>
+<h2>Qui est prévenu ?</h2>
+<p>L'État d'occurrence avertit les États d'immatriculation, de l'exploitant, de conception et de construction, et l'OACI au-delà de 2 250 kg ou pour un avion à turboréacteurs. L'enquête de sécurité est séparée de l'enquête judiciaire. L'enregistrement des voix du poste n'est pas rendu public.</p>`,
+    `<h2>You see an aircraft or ship in distress</h2>
+<ol><li>Keep it in sight, as long as is reasonable or until the RCC releases you.</li><li>Determine its position.</li><li>Report: type, identification, condition, position, UTC time, number of persons seen, whether they have left the craft, weather on the spot, best ground access.</li><li>Follow the RCC's instructions.</li></ol>
+<h2>Directing a ship to the scene</h2>
+<ol><li>Circle it at least once.</li><li>Cross its course ahead, low, rocking the wings or varying engine power.</li><li>Take up the heading to follow.</li></ol>
+<p>To cancel: cross its wake <strong>behind</strong> it, with the same signals.</p>
+<h2>Signals from ground teams to aircraft</h2>
+${tw(["Signal", "Meaning"], [["LLL", "Operation completed"], ["LL underlined", "All personnel found"], ["++", "Only some personnel found"], ["XX", "Unable to continue, returning to base"], ["NN", "Nothing found, search continues"], ["→ →", "Aircraft reported in this direction"]])}
+<h2>Accident: what does not count</h2>
+<ul><li>Injury that is natural, self-inflicted or caused by others; stowaway hidden outside normal areas.</li><li>Damage limited to the engine, cowlings, propellers, wing tips, antennas, tyres, brakes, or small dents.</li></ul>
+<p>A missing or inaccessible aircraft is an accident. A death within 30 days counts as fatal.</p>
+<h2>Who is notified?</h2>
+<p>The State of Occurrence informs the States of Registry, of the Operator, of Design and of Manufacture, and ICAO above 2,250 kg or for a turbojet aeroplane. The safety investigation is separate from the judicial one. The cockpit voice recording is not made public.</p>`],
   },
 };
