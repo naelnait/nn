@@ -47,5 +47,5 @@ for (const s of SUBJECTS) for (const c of s.chapters) for (const t of c.topics) 
   const at = body.search(/<div class="box (a350|exam)">/);
   if (m.more) body = at < 0 ? body + m.more[EN] : body.slice(0, at) + m.more[EN] + body.slice(at);
   if (m.quiz) quiz = (quiz || QUIZ) + m.quiz.map((q) => `<details class="q"><summary>${q[EN * 2]}</summary><p>${q[EN * 2 + 1]}</p></details>`).join("");
-  t.html = body + quiz + `<p class="ref">${EN ? "To go further in your documents: " : "Pour aller plus loin dans tes documents : "}${m.ref.map(([v, p]) => `${VOLUMES[v][EN]}, p. ${p}`).join(" ; ")} ${EN ? "(PDF pages)" : "(pages du PDF)"}.</p>`;
+  t.html = body + quiz + `<p class="ref">${EN ? "To go further in your documents: " : "Pour aller plus loin dans tes documents : "}${m.ref.map(([v, p]) => `${VOLUMES[v][EN]}, p. ${EN ? p.replace(" et ", " and ") : p}`).join(EN ? "; " : " ; ")} ${EN ? "(PDF pages)" : "(pages du PDF)"}.</p>`;
 }
