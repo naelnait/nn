@@ -57,5 +57,15 @@ for (const file of readdirSync(site + "js/fig").filter((f) => f !== "kit.js" && 
     for (const d of list) for (const part of ["t", "c"]) if (d[part] && (d[part].length !== 2 || d[part].some((x) => !x))) err(`${file} ${key}: ${part} needs French and English`);
   }
 }
+// additions from the manuals: known lesson, known volume, both languages present
+const { MANUALS, VOLUMES } = await import(site + "data/manuals.js");
+for (const [key, m] of Object.entries(MANUALS)) {
+  if (!keys.has(key)) err(`manuals.js: no lesson ${key}`);
+  if (!m.ref?.length || m.ref.some(([v, p]) => !VOLUMES[v] || !p)) err(`manuals.js ${key}: reference`);
+  if (m.more && (m.more.length !== 2 || m.more.some((x) => !x || /undefined/.test(x)))) err(`manuals.js ${key}: more needs French and English`);
+  if (m.more && ["<h2>", "<li>", "<tr>", "class=\"formula\""].some((x) => m.more[0].split(x).length !== m.more[1].split(x).length)) err(`manuals.js ${key}: French and English differ in structure`);
+  for (const e of m.exam ?? []) if (e.length !== 2 || e.some((x) => !x)) err(`manuals.js ${key}: exam`);
+  for (const q of m.quiz ?? []) if (q.length !== 4 || q.some((x) => !x)) err(`manuals.js ${key}: quiz`);
+}
 console.log(`${topics} topics, ${errors} error(s)`);
 process.exit(errors ? 1 : 0);
