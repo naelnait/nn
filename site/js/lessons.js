@@ -8,6 +8,8 @@ import agk4 from "./fig/agk4.js";
 import perf2 from "./fig/perf2.js";
 import meteo2 from "./fig/meteo2.js";
 import navgen2 from "./fig/navgen2.js";
+import radionav2 from "./fig/radionav2.js";
+import ops2 from "./fig/ops2.js";
 import agk from "./fig/agk.js";
 import com from "./fig/com.js";
 import droit from "./fig/droit.js";
@@ -23,7 +25,7 @@ import radionav from "./fig/radionav.js";
 
 export { SUBJECTS };
 export const FIGS = Object.assign({}, aero, agk, com, droit, fh, instruments, masse, meteo, navgen, ops, perf, prep, radionav);
-for (const set of [aero2, agk4, perf2, meteo2, navgen2]) for (const [key, more] of Object.entries(set)) FIGS[key] = [...(FIGS[key] ?? []), ...more];
+for (const set of [aero2, agk4, perf2, meteo2, navgen2, radionav2, ops2]) for (const [key, more] of Object.entries(set)) FIGS[key] = [...(FIGS[key] ?? []), ...more];
 
 // subjects as they are known in a training organisation
 const SHORT = { droit: T("Droit", "Law"), agk: "AGK", instruments: T("Instr.", "Instr."), masse: T("Masse", "M & B"), perf: "Perf", prep: T("Prép.", "Plan"), fh: T("FH", "HPL"), meteo: T("Météo", "Met"), navgen: T("Nav G", "GNav"), radionav: T("Nav R", "RNav"), ops: "Ops", pof: "POF", com: "Com" };

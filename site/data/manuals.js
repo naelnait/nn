@@ -11,6 +11,8 @@ export const VOLUMES = {
   "031": ["ENAC 031, masse et performances", "ENAC 031, Mass, Balance and Performance"],
   "050": ["ENAC 050, météorologie", "ENAC 050, Meteorology"],
   "061": ["ENAC 061, navigation générale", "ENAC 061, General Navigation"],
+  "062": ["ENAC 062, radionavigation", "ENAC 062, Radio Navigation"],
+  "070": ["ENAC 070, procédures opérationnelles", "ENAC 070, Operational Procedures"],
   "f-agk": ["Fiche AGK manuscrite", "Handwritten AGK summary"],
   "f-nav": ["Fiche navigation générale manuscrite", "Handwritten General Navigation summary"],
 };
@@ -1392,5 +1394,490 @@ ${tw(["Constant", "CAS", "TAS", "Mach"], [["CAS", "=", "increases", "increases"]
 <ol><li>Note the time, hold a steady heading and level, fly the aircraft first.</li><li>Check the direction indicator against the standby compass.</li><li>Call ATC and use radio aids.</li><li>Estimate the distance from the last fix and compare <strong>from the ground to the chart</strong>.</li><li>Low fuel and no contact: “PAN PAN” on 121.5 MHz.</li></ol>
 <h2>Deciding to divert</h2>
 <p>Four questions: is the aerodrome open? does the weather allow it? is there enough fuel? is the aircraft fit? Only then: track, distance, ETA, safe altitude, ATC.</p>`],
+  },
+  "radionav/bases/propagation": {
+    ref: [["062", "7–30"]],
+    more: [`<h2>Distance de saut et zone de silence</h2>
+<ul><li><strong>Distance de saut</strong> : de l'émetteur au premier point où l'onde de ciel revient au sol.</li><li><strong>Zone de silence</strong> : de la fin de l'onde de sol à ce premier retour. Rien n'y est reçu. Elle s'élargit quand la réflexion se fait plus haut.</li></ul>
+<h2>Évanouissement (fading)</h2>
+<p>Le récepteur capte à la fois l'onde de sol et l'onde de ciel, ou deux ondes de ciel. Les trajets n'ont pas la même longueur : les ondes s'ajoutent ou s'annulent. Le phénomène est maximal à l'aube et au crépuscule, quand l'ionosphère change le plus vite.</p>
+<h2>Ce qui affaiblit l'onde de sol</h2>
+<p>La fréquence, d'abord : plus elle est haute, plus la perte est forte. Ensuite la nature du terrain : un sol sec ou gelé conduit mal, la mer conduit bien.</p>
+<h2>Antennes et polarisation</h2>
+${tw(["Moyen", "Polarisation", "Antenne à bord"], [["NDB/ADF", "Verticale", "Cadre + antenne de lever de doute"], ["VHF COM, VDF, DME, SSR", "Verticale", "Lame ou ailette"], ["VOR, ILS", "Horizontale", "Dipôle horizontal"], ["GNSS", "Circulaire", "Plaque sur le dessus du fuselage"]])}
+<p>Un dipôle mesure une demi-longueur d'onde. À 127 MHz, λ = 2,36 m : le dipôle fait 1,18 m, et un simple quart d'onde de 59 cm suffit quand le métal de l'avion sert de plan de masse. Une antenne masquée par une aile ou le train perd le signal en virage.</p>
+<h2>Doppler : seule compte la vitesse radiale</h2>
+<p>Un mobile qui passe perpendiculairement à la ligne de visée ne crée aucun décalage de fréquence, même s'il va vite.</p>`,
+    `<h2>Skip distance and dead space</h2>
+<ul><li><strong>Skip distance</strong>: from the transmitter to the first point where the sky wave comes back to the ground.</li><li><strong>Dead space</strong>: from the end of the ground wave to that first return. Nothing is received there. It widens when reflection takes place higher up.</li></ul>
+<h2>Fading</h2>
+<p>The receiver picks up the ground wave and the sky wave together, or two sky waves. The paths differ in length, so the waves add up or cancel. The effect is greatest at dawn and dusk, when the ionosphere changes fastest.</p>
+<h2>What weakens the ground wave</h2>
+<p>Frequency first: the higher it is, the greater the loss. Then the ground itself: dry or frozen soil conducts badly, the sea conducts well.</p>
+<h2>Antennas and polarisation</h2>
+${tw(["Aid", "Polarisation", "Airborne antenna"], [["NDB/ADF", "Vertical", "Loop + sense antenna"], ["VHF COM, VDF, DME, SSR", "Vertical", "Blade or fin"], ["VOR, ILS", "Horizontal", "Horizontal dipole"], ["GNSS", "Circular", "Patch on top of the fuselage"]])}
+<p>A dipole is half a wavelength long. At 127 MHz, λ = 2.36 m: the dipole is 1.18 m, and a quarter wave of 59 cm is enough when the metal of the aircraft acts as a ground plane. An antenna masked by a wing or the gear loses the signal in a turn.</p>
+<h2>Doppler: only the radial speed counts</h2>
+<p>A target passing at right angles to the line of sight creates no frequency shift, however fast it goes.</p>`],
+    quiz: [["Onde de sol jusqu'à 60 NM, premier retour de l'onde de ciel à 500 NM. Zone de silence ? Distance de saut ?", "Zone de silence : 440 NM. Distance de saut : 500 NM.", "Ground wave out to 60 NM, first sky wave return at 500 NM. Dead space? Skip distance?", "Dead space: 440 NM. Skip distance: 500 NM."]],
+  },
+  "radionav/moyens/ndb-adf": {
+    ref: [["062", "39–59"]],
+    more: [`<h2>Intercepter un QDM</h2>
+<ol><li>Se placer sur l'aiguille : lire le QDM actuel.</li><li>Partir du QDM voulu, passer par le QDM actuel, et <strong>continuer</strong> de 30° : c'est le cap d'interception. Prendre 20° à moins de 2 min de la station, 10° à moins de 1 min.</li><li>Tourner vers la station juste avant que le QDM lu soit celui que l'on veut.</li></ol>
+<p>Exemple : QDM voulu 090°, QDM lu 060°. On continue de 30° au-delà de 060° : cap <strong>030°</strong>. En éloignement, le même travail se fait avec la queue de l'aiguille.</p>
+<h2>Boîtier de commande</h2>
+<ul><li><strong>ADF</strong> : cadre et antenne de lever de doute ; l'aiguille indique.</li><li><strong>ANT</strong> : antenne de lever de doute seule ; meilleure écoute de l'indicatif, l'aiguille n'indique plus rien.</li><li><strong>TEST</strong> : l'aiguille tourne, puis revient. Si elle ne revient pas, le signal est absent.</li></ul>
+<h2>Ordres de grandeur des erreurs</h2>
+<p>La précision de ±5° n'est garantie que <strong>de jour</strong>, dans la couverture publiée. L'orage proche est la pire des erreurs : elle peut atteindre 90° et durer, si les décharges se suivent dans la même direction.</p>
+<h2>VDF : ce que le pilote doit savoir</h2>
+<ul><li>Le relèvement est mesuré pendant l'émission : garder l'alternat appuyé.</li><li>Deux avions qui émettent en même temps faussent la mesure.</li><li>Éviter de virer ou de cabrer pendant l'émission : la polarisation de l'antenne change.</li><li>Cône de silence au-dessus de la station.</li><li>Le contrôleur annonce la classe : « QDM 070, classe B » veut dire ±5°.</li></ul>`,
+    `<h2>Intercepting a QDM</h2>
+<ol><li>Read the present QDM on the needle.</li><li>Start from the wanted QDM, go through the present QDM and <strong>carry on</strong> 30° further: that is the intercept heading. Use 20° within 2 min of the station, 10° within 1 min.</li><li>Turn towards the station just before the QDM read is the one you want.</li></ol>
+<p>Example: wanted QDM 090°, QDM read 060°. Carry on 30° beyond 060°: heading <strong>030°</strong>. Outbound, the same work is done with the tail of the needle.</p>
+<h2>Control box</h2>
+<ul><li><strong>ADF</strong>: loop and sense antenna; the needle points.</li><li><strong>ANT</strong>: sense antenna only; the ident is clearer, the needle shows nothing useful.</li><li><strong>TEST</strong>: the needle swings away, then comes back. If it does not come back, there is no signal.</li></ul>
+<h2>Size of the errors</h2>
+<p>The ±5° accuracy is guaranteed only <strong>by day</strong>, inside the published coverage. A nearby thunderstorm is the worst error: it can reach 90° and last, if discharges follow each other in the same direction.</p>
+<h2>VDF: what the pilot must know</h2>
+<ul><li>The bearing is measured during the transmission: keep the button pressed.</li><li>Two aircraft transmitting together spoil the measurement.</li><li>Avoid turning or pitching while transmitting: the polarisation of the antenna changes.</li><li>Cone of silence overhead the station.</li><li>The controller gives the class: “QDM 070, class B” means ±5°.</li></ul>`],
+    quiz: [["QDM voulu 270°, QDM lu 285°, station à 5 min. Cap d'interception ?", "On va de 270 vers 285 et on continue de 30° : cap 315°.", "Wanted QDM 270°, QDM read 285°, station 5 min away. Intercept heading?", "Go from 270 to 285 and carry on 30°: heading 315°."]],
+  },
+  "radionav/moyens/vor-dme": {
+    ref: [["062", "60–86"]],
+    more: [`<h2>Portée : un piège de calcul</h2>
+<div class="formula">D (NM) = 1,23 × (√h avion + √h station), et non 1,23 × √(h avion + h station)</div>
+<p>Des cours britanniques utilisent 1,25. Une réponse d'examen peut donc varier de 1 à 2 %.</p>
+<h2>Couverture opérationnelle publiée (DOC)</h2>
+<p>Un VOR publié « 80/28 000 » est garanti sans interférence jusqu'à 80 NM et 28 000 ft. Au-delà, il peut être reçu, mais un autre VOR sur la même fréquence peut brouiller l'indication. Deux VOR de même fréquence sont séparés d'environ 500 NM.</p>
+<h2>Surveillance de la station</h2>
+<p>Un récepteur proche contrôle en permanence le niveau du signal et la justesse du relèvement. En cas d'écart, il retire l'indicatif ou coupe l'émission, puis bascule sur l'émetteur de secours. D'où la règle : <strong>pas d'indicatif, pas d'utilisation</strong>.</p>
+<h2>DME : quatre détails d'examen</h2>
+<ul><li>L'avion ne peut pas se verrouiller sur son propre écho : la station répond sur une fréquence différente de 63 MHz.</li><li>Un DME associé à un ILS peut avoir un retard interne réduit, pour afficher zéro au seuil et non à l'antenne.</li><li>Vitesse sol et temps affichés ne sont justes que droit vers la station ou droit depuis elle, et loin d'elle. Sur un arc, la vitesse affichée est nulle.</li><li>Une distance DME donne un cercle. Deux DME donnent un point, meilleur si les deux lignes se coupent à 90°.</li></ul>`,
+    `<h2>Range: a calculation trap</h2>
+<div class="formula">D (NM) = 1.23 × (√h aircraft + √h station), not 1.23 × √(h aircraft + h station)</div>
+<p>British courses use 1.25. An exam answer can therefore differ by 1 to 2 %.</p>
+<h2>Designated operational coverage (DOC)</h2>
+<p>A VOR published as “80/28 000” is guaranteed free of interference out to 80 NM and up to 28,000 ft. Beyond that it may be received, but another VOR on the same frequency can disturb the indication. Two VORs on the same frequency are about 500 NM apart.</p>
+<h2>Station monitoring</h2>
+<p>A nearby receiver continuously checks the signal level and the bearing accuracy. If they drift, it removes the ident or stops the transmission, then switches to the standby transmitter. Hence the rule: <strong>no ident, no use</strong>.</p>
+<h2>DME: four exam details</h2>
+<ul><li>The aircraft cannot lock on to its own echo: the station replies on a frequency 63 MHz away.</li><li>A DME paired with an ILS may have a shorter internal delay, so that it reads zero at the threshold and not at the antenna.</li><li>Ground speed and time shown are right only straight to or from the station, and far from it. On an arc the speed shown is zero.</li><li>One DME distance gives a circle. Two DMEs give a point, better if the two lines cross at 90°.</li></ul>`],
+    quiz: [["Avion au FL100, VOR au niveau de la mer. Portée théorique ?", "1,23 × √10 000 = 123 NM (125 NM avec le coefficient britannique).", "Aircraft at FL100, VOR at sea level. Theoretical range?", "1.23 × √10,000 = 123 NM (125 NM with the British coefficient)."]],
+  },
+  "radionav/moyens/ils": {
+    ref: [["062", "87–114"]],
+    more: [`<h2>Un signal lié au côté, pas au cap</h2>
+<p>Le récepteur compare 90 et 150 Hz. Il ne connaît ni le cap ni la route affichée : tourner l'OBS ne change <strong>rien</strong> à l'aiguille du localizer. Conséquences :</p>
+<ul><li>Sur un <strong>CDI</strong>, l'indication est juste vers la piste au cap publié, et inversée au cap opposé.</li><li>Sur un <strong>HSI</strong>, afficher la route d'approche publiée garde l'indication juste dans tous les cas, même au faisceau arrière.</li><li>Au décollage par mauvaise visibilité, on peut tenir l'axe avec le localizer de la piste en service.</li></ul>
+<h2>Quand est-on « établi » ?</h2>
+<p>À moins d'une <strong>demi-déviation</strong> pour un ILS ou un VOR, à ±5° pour un NDB. On ne descend pas sur le glide avant d'être établi sur le localizer. Plus d'une demi-déviation sous le glide : remise de gaz, la marge d'obstacle n'est plus assurée.</p>
+<h2>Surveillance au sol</h2>
+${tw(["Installation", "Écart d'axe toléré au point de référence", "Réaction"], [["CAT I", "10,5 m (35 ft)", "Arrêt ou déclassement"], ["CAT II", "7,5 m (25 ft)", "Arrêt ou déclassement"], ["CAT III", "6 m (20 ft)", "Arrêt ou déclassement"]])}
+<p>L'alarme se déclenche aussi pour une baisse de puissance de moitié, ou un glide abaissé de 0,075 θ, soit 0,2° pour une pente de 3°.</p>
+<h2>Zone critique et zone sensible</h2>
+<ul><li><strong>Critique</strong> : proche des antennes ; aucun véhicule ni avion pendant une approche ILS.</li><li><strong>Sensible</strong> : plus étendue ; la circulation y est contrôlée. En LVP, l'espacement entre avions augmente pour la garder libre.</li></ul>
+<h2>Pourquoi l'atterrissage automatique quitte le glide</h2>
+<p>L'antenne est à côté de la piste. Près du sol, la trajectoire équisignal devient une hyperbole qui ne touche pas la piste. Le faisceau passe le seuil à environ 50 ft ; ensuite, l'arrondi suit la radiosonde.</p>`,
+    `<h2>A signal tied to the side, not to the heading</h2>
+<p>The receiver compares 90 and 150 Hz. It knows neither the heading nor the course selected: turning the OBS changes <strong>nothing</strong> on the localizer needle. Consequences:</p>
+<ul><li>On a <strong>CDI</strong> the indication is right towards the runway on the published heading, and reversed on the opposite heading.</li><li>On an <strong>HSI</strong>, setting the published inbound course keeps the indication right in every case, even on the back beam.</li><li>On a low visibility take-off, the localizer of the runway in use can help hold the centreline.</li></ul>
+<h2>When are you “established”?</h2>
+<p>Within <strong>half scale</strong> for an ILS or a VOR, within ±5° for an NDB. Do not descend on the glide path before being established on the localizer. More than half scale below the glide path: go around, obstacle clearance is no longer assured.</p>
+<h2>Ground monitoring</h2>
+${tw(["Facility", "Course shift allowed at the reference datum", "Response"], [["CAT I", "10.5 m (35 ft)", "Shut down or downgrade"], ["CAT II", "7.5 m (25 ft)", "Shut down or downgrade"], ["CAT III", "6 m (20 ft)", "Shut down or downgrade"]])}
+<p>The alarm is also triggered by a loss of half the power, or a glide path lowered by 0.075 θ, that is 0.2° for a 3° path.</p>
+<h2>Critical and sensitive areas</h2>
+<ul><li><strong>Critical</strong>: close to the antennas; no vehicle or aircraft during an ILS approach.</li><li><strong>Sensitive</strong>: larger; traffic in it is controlled. In LVP, spacing between aircraft increases to keep it clear.</li></ul>
+<h2>Why autoland leaves the glide path</h2>
+<p>The antenna is beside the runway. Near the ground the equal-signal path becomes a hyperbola that never touches the runway. The beam crosses the threshold at about 50 ft; after that, the flare follows the radio altimeter.</p>`],
+    quiz: [["Éloignement au cap 090 sur le localizer de la piste 27, CDI : l'aiguille est à droite. Où est l'axe ?", "À gauche : au cap opposé, le CDI est inversé.", "Outbound heading 090 on the localizer of runway 27, CDI: the needle is right. Where is the centreline?", "To the left: on the opposite heading the CDI is reversed."]],
+  },
+  "radionav/radar/radar": {
+    ref: [["062", "121–123 et 139–155"]],
+    more: [`<h2>Deux limites de portée</h2>
+<ul><li><strong>Maximale</strong> : l'écho doit revenir avant l'impulsion suivante. Sinon, la cible est affichée trop près.</li><li><strong>Minimale</strong> : pendant l'émission, le récepteur est coupé. Chaque microseconde d'impulsion crée 150 m de zone aveugle.</li></ul>
+<h2>Ce que contient une réponse SSR</h2>
+${tw(["Mode", "Interrogation", "Réponse"], [["A", "2 impulsions espacées de 8 µs", "Code de 4 chiffres, de 0 à 7 : 4 096 codes"], ["C", "2 impulsions espacées de 21 µs", "Altitude-pression, à ±50 ft près"], ["S", "Adresse de 24 bits, message de 56 ou 112 bits", "Identification, altitude à 25 ft, paramètres de vol"]])}
+<ul><li>Le mode C est codé à partir de <strong>1 013,25 hPa</strong> : changer le calage altimétrique du pilote ne change pas l'altitude transmise.</li><li>Une impulsion de contrôle (P2) empêche le transpondeur de répondre à un lobe secondaire de l'antenne.</li><li>Mode S : l'appel général recense les adresses, puis chaque avion est interrogé seul.</li></ul>
+<h2>Surveillance élémentaire et enrichie</h2>
+<ul><li><strong>Élémentaire (ELS)</strong> : indicatif de vol, altitude, statut.</li><li><strong>Enrichie (EHS)</strong> : en plus, altitude sélectée, cap, vitesse indiquée ou Mach, vitesse sol, vitesse verticale, inclinaison et route. Le contrôleur voit une erreur d'affichage d'altitude avant que l'avion ne la vole.</li></ul>
+<h2>Multilatération</h2>
+<p>Plusieurs antennes au sol comparent l'heure d'arrivée de la même réponse du transpondeur et en déduisent la position. C'est pourquoi le transpondeur reste actif jusqu'au parking.</p>`,
+    `<h2>Two range limits</h2>
+<ul><li><strong>Maximum</strong>: the echo must return before the next pulse. Otherwise the target is shown too close.</li><li><strong>Minimum</strong>: while transmitting, the receiver is cut off. Each microsecond of pulse creates 150 m of blind range.</li></ul>
+<h2>What an SSR reply contains</h2>
+${tw(["Mode", "Interrogation", "Reply"], [["A", "2 pulses 8 µs apart", "4-digit code, digits 0 to 7: 4,096 codes"], ["C", "2 pulses 21 µs apart", "Pressure altitude, to within ±50 ft"], ["S", "24-bit address, 56- or 112-bit message", "Identification, altitude to 25 ft, flight parameters"]])}
+<ul><li>Mode C is coded from <strong>1,013.25 hPa</strong>: changing the pilot's altimeter setting does not change the altitude sent.</li><li>A control pulse (P2) stops the transponder replying to a side lobe of the antenna.</li><li>Mode S: an all-call collects the addresses, then each aircraft is interrogated alone.</li></ul>
+<h2>Elementary and enhanced surveillance</h2>
+<ul><li><strong>Elementary (ELS)</strong>: flight identification, altitude, status.</li><li><strong>Enhanced (EHS)</strong>: also selected altitude, heading, indicated airspeed or Mach, ground speed, vertical speed, bank angle and track. The controller sees a wrong altitude selection before the aircraft flies it.</li></ul>
+<h2>Multilateration</h2>
+<p>Several ground antennas compare the arrival time of the same transponder reply and work out the position. This is why the transponder stays on until the parking stand.</p>`],
+  },
+  "radionav/radar/radar-bord": {
+    ref: [["062", "124–138"]],
+    more: [`<h2>Hauteur d'une cellule</h2>
+<div class="formula">hauteur au-dessus de l'avion (ft) = distance (NM) × 100 × (tilt − ½ largeur du faisceau)</div>
+<p>Exemple : faisceau de 5°, l'écho disparaît à 40 NM avec un tilt de +4°. Le bas du faisceau est à +1,5° : le sommet dépasse l'avion de 40 × 100 × 1,5 = <strong>6 000 ft</strong>.</p>
+<h2>Épaisseur du faisceau</h2>
+<p>Un faisceau de 4° couvre 16 000 ft d'épaisseur à 40 NM, et quatre fois plus à 160 NM. Au loin, deux cellules voisines se confondent en une seule. De près, elles se séparent.</p>
+<h2>Régler le tilt en croisière</h2>
+<ul><li>Garder un léger tilt négatif, juste assez pour voir quelques échos de sol en haut de l'écran.</li><li>Baisser davantage quand on réduit l'échelle : la zone utile, sous l'isotherme 0 °C, passe sous l'avion à mesure qu'elle approche.</li><li>Un écho qui disparaît à courte distance n'est pas un orage dissipé : le faisceau passe au-dessus de la pluie, dans la grêle sèche.</li><li>Un pilote affiche une grande échelle (160 NM), l'autre une petite (80 NM) : la petite montre le détail, la grande évite de s'engager dans un cul-de-sac.</li></ul>
+<h2>Cisaillement prédictif</h2>
+<p>En dessous d'environ 2 300 ft, au décollage et en approche, la fonction s'active seule, même radar coupé. Elle mesure par effet Doppler la vitesse des gouttes devant l'avion. Sans particules, elle ne voit rien.</p>
+<h2>Au sol</h2>
+<p>Ne pas émettre vers des personnes, un hangar proche ou un avion en ravitaillement. En mode carte, une mer calme ne renvoie rien ; la côte ressort nettement.</p>`,
+    `<h2>Height of a cell</h2>
+<div class="formula">height above the aircraft (ft) = distance (NM) × 100 × (tilt − ½ beam width)</div>
+<p>Example: 5° beam, the echo disappears at 40 NM with +4° of tilt. The bottom of the beam is at +1.5°: the top is 40 × 100 × 1.5 = <strong>6,000 ft</strong> above the aircraft.</p>
+<h2>Thickness of the beam</h2>
+<p>A 4° beam covers 16,000 ft of height at 40 NM, and four times as much at 160 NM. Far away, two neighbouring cells merge into one. Close in, they separate.</p>
+<h2>Setting the tilt in cruise</h2>
+<ul><li>Keep a slight down tilt, just enough to see a few ground returns at the top of the screen.</li><li>Tilt further down as the range is reduced: the useful part, below the 0 °C level, passes under the aircraft as it gets closer.</li><li>An echo that vanishes at short range is not a dying storm: the beam is passing above the rain, in dry hail.</li><li>One pilot uses a long range (160 NM), the other a short one (80 NM): the short range shows detail, the long range avoids flying into a blind alley.</li></ul>
+<h2>Predictive windshear</h2>
+<p>Below about 2,300 ft, on take-off and approach, the function starts by itself, even with the radar off. It uses the Doppler effect to measure the speed of the drops ahead of the aircraft. With no particles, it sees nothing.</p>
+<h2>On the ground</h2>
+<p>Do not transmit towards people, a nearby hangar or an aircraft being refuelled. In map mode a calm sea returns nothing; the coast stands out clearly.</p>`],
+    quiz: [["Faisceau de 4°, l'écho disparaît à 60 NM avec un tilt de +3°. Hauteur du sommet par rapport à l'avion ?", "Bas du faisceau à +1° : 60 × 100 × 1 = 6 000 ft au-dessus.", "4° beam, the echo disappears at 60 NM with +3° of tilt. Height of the top relative to the aircraft?", "Bottom of the beam at +1°: 60 × 100 × 1 = 6,000 ft above."]],
+  },
+  "radionav/gnss-pbn/gnss": {
+    ref: [["062", "156–174"]],
+    more: [`<h2>Le message de navigation</h2>
+<ul><li><strong>Éphémérides</strong> : orbite précise du satellite qui émet, répétée toutes les 30 s.</li><li><strong>Almanach</strong> : position approchée de toute la constellation. Il faut 25 trames de 30 s, soit <strong>12,5 min</strong>, pour le recevoir en entier.</li><li>Corrections d'horloge, modèle ionosphérique, état de santé, écart entre temps GPS et UTC.</li></ul>
+<p>Le temps GPS n'a pas de seconde intercalaire : il est en avance sur l'UTC d'un nombre entier de secondes, transmis dans le message.</p>
+<h2>De l'erreur de mesure à l'erreur de position</h2>
+<div class="formula">erreur de position estimée ≈ erreur de distance équivalente (UERE) × DOP</div>
+<p>La meilleure géométrie avec quatre satellites : un au zénith, trois bas sur l'horizon, espacés de 120°. Le modèle ionosphérique du message ne corrige qu'environ la moitié du retard : c'est la plus grande erreur restante en simple fréquence.</p>
+<h2>Altitude GPS</h2>
+<p>Le récepteur calcule une hauteur au-dessus de l'ellipsoïde WGS 84. Il ajoute l'écart ellipsoïde-géoïde, lu dans une table, pour afficher une hauteur par rapport au niveau moyen de la mer. Ce n'est pas l'altitude-pression : on ne s'en sert pas pour l'espacement vertical.</p>
+<h2>Perte de RAIM</h2>
+<p>En route, continuer est possible si la position est recoupée avec VOR, DME ou inertie. En approche RNP, avant ou pendant la finale : remise de gaz si le guidage n'est plus garanti.</p>`,
+    `<h2>The navigation message</h2>
+<ul><li><strong>Ephemeris</strong>: precise orbit of the satellite transmitting, repeated every 30 s.</li><li><strong>Almanac</strong>: approximate position of the whole constellation. It takes 25 frames of 30 s, that is <strong>12.5 min</strong>, to receive all of it.</li><li>Clock corrections, ionospheric model, health status, difference between GPS time and UTC.</li></ul>
+<p>GPS time has no leap seconds: it is ahead of UTC by a whole number of seconds, sent in the message.</p>
+<h2>From measurement error to position error</h2>
+<div class="formula">estimated position error ≈ user equivalent range error (UERE) × DOP</div>
+<p>The best geometry with four satellites: one overhead, three low on the horizon, 120° apart. The ionospheric model in the message corrects only about half of the delay: it is the largest remaining error with a single frequency.</p>
+<h2>GPS altitude</h2>
+<p>The receiver computes a height above the WGS 84 ellipsoid. It adds the ellipsoid-to-geoid difference, read from a table, to show a height above mean sea level. It is not pressure altitude: it is not used for vertical separation.</p>
+<h2>Loss of RAIM</h2>
+<p>En route, you may continue if the position is cross-checked with VOR, DME or inertial data. On an RNP approach, before or during the final segment: go around if guidance is no longer assured.</p>`],
+  },
+  "radionav/gnss-pbn/augmentation": {
+    ref: [["062", "175–180"]],
+    more: [`<h2>Pourquoi augmenter ?</h2>
+<p>Un récepteur seul, avec quatre satellites, ne peut pas savoir que l'un d'eux ment. L'augmentation apporte deux choses distinctes : l'<strong>intégrité</strong> (être prévenu) et la <strong>précision</strong> (corrections différentielles). L'ABAS n'apporte que la première.</p>
+${tw(["", "SBAS", "GBAS"], [["Corrections calculées", "Par un réseau continental", "Par une station sur l'aérodrome"], ["Transmises par", "Satellite géostationnaire, sur L1", "VHF (VDB), 108 à 118 MHz"], ["Alerte", "En 6 s environ", "Plus rapide encore, compatible CAT I et plus"], ["Approche", "RNP APCH, minimums LPV", "GLS"], ["Équipement au sol de l'aérodrome", "Aucun", "Une station pour toutes les pistes"]])}
+<h2>Voler une approche GLS</h2>
+<p>L'équipage choisit un <strong>canal</strong> à cinq chiffres. La station envoie la géométrie de la finale (bloc FAS) et les limites d'alerte. L'affichage est celui d'un ILS, sans zone sensible, sans faux glide et sans faisceau arrière.</p>`,
+    `<h2>Why augment?</h2>
+<p>A receiver alone, with four satellites, cannot know that one of them is wrong. Augmentation brings two separate things: <strong>integrity</strong> (being warned) and <strong>accuracy</strong> (differential corrections). ABAS brings only the first.</p>
+${tw(["", "SBAS", "GBAS"], [["Corrections computed", "By a continental network", "By a station on the aerodrome"], ["Sent by", "Geostationary satellite, on L1", "VHF (VDB), 108 to 118 MHz"], ["Alert", "Within about 6 s", "Faster still, suitable for CAT I and beyond"], ["Approach", "RNP APCH, LPV minima", "GLS"], ["Ground equipment at the aerodrome", "None", "One station for all runways"]])}
+<h2>Flying a GLS approach</h2>
+<p>The crew selects a five-digit <strong>channel</strong>. The station sends the geometry of the final segment (FAS data block) and the alert limits. The display is that of an ILS, with no sensitive area, no false glide path and no back beam.</p>`],
+  },
+  "radionav/gnss-pbn/pbn": {
+    ref: [["062", "187–212"]],
+    more: [`<h2>Ce qui n'est pas du PBN</h2>
+<p>Le NDB est exclu des moyens utilisables. Les approches ILS, MLS et GLS ne sont pas des applications PBN : elles sont définies par leur équipement.</p>
+<h2>Surveillance et alerte : ce que cela garantit</h2>
+<ul><li>RNAV x et RNP x : erreur totale inférieure à x pendant 95 % du temps.</li><li>RNP x seulement : l'avion reste dans une limite de <strong>2 × x</strong> avec une probabilité de 99,999 %, ou l'équipage est averti.</li><li>Une alerte ne dit pas que la position est fausse. Elle dit que le système <strong>ne peut plus prouver</strong> qu'elle est bonne.</li></ul>
+${tw(["Océanique", "Capteurs", "Espacement possible"], [["RNAV 10", "Deux systèmes indépendants ; inertie seule limitée à 6,2 h après le dernier recalage", "50 NM"], ["RNP 4", "GNSS obligatoire", "23 NM"]])}
+<h2>Limites du Baro-VNAV</h2>
+<ul><li><strong>Température</strong> : la carte publie une température minimale. En dessous, les minimums LNAV/VNAV sont interdits, sauf système qui compense. Au-dessus du standard, la pente réelle est plus forte.</li><li><strong>Calage altimétrique</strong> : une erreur de QNH décale toute la trajectoire, et rien à bord ne le montre. Contrôler l'altitude à une distance connue ne détecte pas l'erreur, car l'altimètre a la même. Il faut recouper le QNH, la radiosonde ou le PAPI.</li></ul>
+<h2>Base de données périmée</h2>
+<p>Elle n'est utilisable que si l'exploitant a vérifié que les parties nécessaires au vol n'ont pas changé, que les NOTAM sont pris en compte et que les cartes sont à jour.</p>`,
+    `<h2>What is not PBN</h2>
+<p>The NDB is excluded from the usable infrastructure. ILS, MLS and GLS approaches are not PBN applications: they are defined by their equipment.</p>
+<h2>Monitoring and alerting: what it guarantees</h2>
+<ul><li>RNAV x and RNP x: total error less than x for 95 % of the time.</li><li>RNP x only: the aircraft stays within a limit of <strong>2 × x</strong> with a probability of 99.999 %, or the crew is warned.</li><li>An alert does not say that the position is wrong. It says that the system <strong>can no longer prove</strong> it is right.</li></ul>
+${tw(["Oceanic", "Sensors", "Possible spacing"], [["RNAV 10", "Two independent systems; inertial only limited to 6.2 h after the last update", "50 NM"], ["RNP 4", "GNSS required", "23 NM"]])}
+<h2>Limits of Baro-VNAV</h2>
+<ul><li><strong>Temperature</strong>: the chart publishes a minimum temperature. Below it, LNAV/VNAV minima are not allowed unless the system compensates. Above standard, the true path is steeper.</li><li><strong>Altimeter setting</strong>: a QNH error shifts the whole path, and nothing on board shows it. Checking the altitude at a known distance does not detect the error, because the altimeter has the same one. Cross-check the QNH, the radio altimeter or the PAPI.</li></ul>
+<h2>Out-of-date database</h2>
+<p>It may be used only if the operator has checked that the parts needed for the flight have not changed, that NOTAMs are taken into account and that the charts are up to date.</p>`],
+    quiz: [["RNP 1 : dans quelle limite l'avion reste-t-il avec une probabilité de 99,999 %, sans alerte ?", "2 NM de part et d'autre, soit deux fois la valeur RNP.", "RNP 1: within what limit does the aircraft stay with a probability of 99.999 %, without an alert?", "2 NM either side, twice the RNP value."]],
+  },
+  "ops/exigences/cadre": {
+    ref: [["070", "7–24, 80–86 et 139–143"]],
+    more: [`<h2>Journal de bord et documents : combien de temps ?</h2>
+${tw(["Document", "Conservation"], [["Dossier de vol : plan de vol exploitation, masse et centrage, NOTOC, marchandises dangereuses", "3 mois"], ["Compte rendu matériel (CRM)", "36 mois"], ["Rapport de dépassement du temps de service ou de repos réduit", "Selon le manuel d'exploitation"], ["Expérience récente", "15 mois"], ["Formation, contrôles, compétence de ligne", "3 ans"], ["Licence", "Tant que le navigant exerce chez l'exploitant"]])}
+<p>Le navigant peut demander ses dossiers. S'il change d'employeur, ils sont transmis au nouvel exploitant.</p>
+<h2>MEL : jusqu'à quel moment ?</h2>
+<ul><li>La MMEL est établie par le constructeur et approuvée par l'autorité. La MEL est établie par l'exploitant et approuvée par son autorité.</li><li>Elle s'applique jusqu'au <strong>début du vol</strong>, quand l'avion se déplace par ses propres moyens pour décoller. Après, ce sont les procédures anormales et d'urgence.</li><li>Une panne admise par la MEL n'oblige pas à partir : le commandant de bord garde le droit de refuser l'avion.</li><li>La <strong>CDL</strong> traite des éléments de structure manquants (capots, joints), avec leurs pénalités de performances.</li></ul>`,
+    `<h2>Journey log and documents: kept for how long?</h2>
+${tw(["Document", "Kept for"], [["Flight file: operational flight plan, mass and balance, NOTOC, dangerous goods", "3 months"], ["Aircraft technical log", "36 months"], ["Report of exceeded duty or reduced rest", "As stated in the operations manual"], ["Recent experience", "15 months"], ["Training, checks, route competence", "3 years"], ["Licence", "As long as the crew member works for the operator"]])}
+<p>Crew members may ask for their records. If they change employer, the records are passed to the new operator.</p>
+<h2>MEL: until when?</h2>
+<ul><li>The MMEL is drawn up by the manufacturer and approved by the authority. The MEL is drawn up by the operator and approved by its authority.</li><li>It applies until the <strong>commencement of the flight</strong>, when the aircraft moves under its own power to take off. After that, the abnormal and emergency procedures apply.</li><li>A defect allowed by the MEL does not oblige you to go: the commander keeps the right to refuse the aircraft.</li><li>The <strong>CDL</strong> covers missing airframe parts (fairings, seals), with their performance penalties.</li></ul>`],
+  },
+  "ops/exigences/equipage": {
+    ref: [["070", "26–29, 72–80 et 86–92"]],
+    more: [`<h2>Calculer un temps de service de vol (FDP)</h2>
+<ol><li>Partir de <strong>13 h</strong>.</li><li>Retrancher 30 min par étape à partir de la troisième, 2 h au plus.</li><li>Début dans la phase basse (02 h 00–05 h 59) : retrancher 100 % de la partie touchée, 2 h au plus.</li><li>Fin dans la phase basse, ou phase basse entièrement couverte : retrancher 50 % de la partie touchée.</li></ol>
+<p>Exemple : présentation à 04 h 00, quatre étapes. 13 h − 1 h (étapes 3 et 4) − 2 h (de 04 h à 06 h) = <strong>10 h</strong>. Ces règles sont celles du manuel ; la réglementation européenne actuelle les présente sous forme de tableau par heure de présentation, avec des résultats proches.</p>
+<h2>Prolonger en vol : la décision du commandant de bord</h2>
+<p>Un imprévu après la présentation permet d'aller jusqu'à 2 h de plus, 3 h avec un équipage renforcé. Si l'imprévu survient après le dernier décollage, le vol peut continuer jusqu'à destination ou au dégagement. Un compte rendu est transmis à l'exploitant ; au-delà d'une heure, à l'autorité aussi.</p>
+<h2>Expérience récente</h2>
+<p>Trois décollages et trois atterrissages en 90 jours. Le délai peut aller à 120 jours si le pilote vole en ligne avec un instructeur ou un examinateur. Au-delà : avion ou simulateur avec instruction.</p>
+<h2>Passagers à besoins particuliers</h2>
+<ul><li>Le commandant de bord en est informé avant le vol.</li><li>Aucun n'est assis là où il gêne une évacuation.</li><li>Leur nombre ne dépasse pas celui des passagers capables de les aider.</li><li>Enfants non accompagnés en groupe : un adulte par groupe de 12.</li></ul>`,
+    `<h2>Working out a flight duty period (FDP)</h2>
+<ol><li>Start from <strong>13 h</strong>.</li><li>Take off 30 min per sector from the third one, 2 h at most.</li><li>Starting in the circadian low (02:00–05:59): take off 100 % of the part encroached, 2 h at most.</li><li>Ending in the circadian low, or covering all of it: take off 50 % of the part encroached.</li></ol>
+<p>Example: report at 04:00, four sectors. 13 h − 1 h (sectors 3 and 4) − 2 h (04:00 to 06:00) = <strong>10 h</strong>. These are the manual's rules; current European regulation gives them as a table by reporting time, with similar results.</p>
+<h2>Extending in flight: the commander's decision</h2>
+<p>An unforeseen event after reporting allows up to 2 h more, 3 h with an augmented crew. If it happens after the last take-off, the flight may continue to the destination or the alternate. A report goes to the operator; beyond one hour, to the authority too.</p>
+<h2>Recent experience</h2>
+<p>Three take-offs and three landings in 90 days. The period may go up to 120 days if the pilot flies the line with an instructor or examiner. Beyond that: aircraft or simulator with instruction.</p>
+<h2>Special category passengers</h2>
+<ul><li>The commander is told before the flight.</li><li>None is seated where they could hinder an evacuation.</li><li>There are no more of them than passengers able to help them.</li><li>Unaccompanied children in a group: one adult for every 12.</li></ul>`],
+    quiz: [["Présentation à 10 h, six étapes, phase basse non touchée. FDP maximal selon la règle de base ?", "13 h − 4 × 30 min = 11 h.", "Report at 10:00, six sectors, circadian low not affected. Maximum FDP by the basic rule?", "13 h − 4 × 30 min = 11 h."]],
+  },
+  "ops/exigences/equipements": {
+    ref: [["070", "52–70 et 158–159"]],
+    more: [`<h2>Combien en faut-il ?</h2>
+${tw(["Équipement", "Nombre selon les sièges"], [["Extincteurs de cabine", "7–30 : 1 · 31–60 : 2 · 61–200 : 3 · 201–300 : 4 · puis 1 de plus par centaine, 8 au-delà de 600"], ["dont au halon", "1 au moins entre 31 et 60, 2 au moins au-delà"], ["Trousses de premiers secours", "0–100 : 1 · 101–200 : 2 · 201–300 : 3 · 301–400 : 4 · 401–500 : 5 · au-delà : 6"], ["Mégaphones", "61–99 : 1 · 100 et plus : 2"], ["Hache ou pied-de-biche", "1 au poste (plus de 5,7 t ou plus de 9 sièges) ; 1 de plus en cabine au-delà de 200 sièges, hors de la vue des passagers"]])}
+<p>Avec 325 sièges : 5 extincteurs, 4 trousses, 2 mégaphones, 2 haches.</p>
+<h2>À retenir sur l'oxygène de premiers secours</h2>
+<p>Obligatoire au-dessus de 25 000 ft avec PNC. Il couvre 2 % des passagers, et au moins une personne, pour le reste du vol après une dépressurisation, à 3 litres par minute en moyenne.</p>
+<h2>Survol maritime</h2>
+<ul><li>Gilets : au-delà de 50 NM de la côte, ou si le décollage ou l'approche passe au-dessus de l'eau.</li><li>Canots : au-delà de 120 min ou 400 NM (la plus faible) si l'avion peut continuer avec un moteur en panne, de 30 min ou 100 NM sinon.</li></ul>`,
+    `<h2>How many are needed?</h2>
+${tw(["Equipment", "Number by seats"], [["Cabin fire extinguishers", "7–30: 1 · 31–60: 2 · 61–200: 3 · 201–300: 4 · then 1 more per hundred, 8 above 600"], ["of which halon", "at least 1 from 31 to 60, at least 2 above"], ["First-aid kits", "0–100: 1 · 101–200: 2 · 201–300: 3 · 301–400: 4 · 401–500: 5 · above: 6"], ["Megaphones", "61–99: 1 · 100 and more: 2"], ["Crash axe or crowbar", "1 on the flight deck (over 5.7 t or more than 9 seats); 1 more in the cabin above 200 seats, out of passengers' sight"]])}
+<p>With 325 seats: 5 extinguishers, 4 first-aid kits, 2 megaphones, 2 axes.</p>
+<h2>First-aid oxygen</h2>
+<p>Required above 25,000 ft when cabin crew are carried. It covers 2 % of the passengers, and at least one person, for the rest of the flight after a depressurisation, at 3 litres per minute on average.</p>
+<h2>Flight over water</h2>
+<ul><li>Life jackets: beyond 50 NM from shore, or if the take-off or approach path is over water.</li><li>Life rafts: beyond 120 min or 400 NM (whichever is less) if the aircraft can continue with an engine out, 30 min or 100 NM otherwise.</li></ul>`],
+  },
+  "ops/minima/minimums": {
+    ref: [["070", "36, 39–52"]],
+    more: [`<h2>Continuer sous la DA ou la MDA : que faut-il voir ?</h2>
+<p>En CAT I et en approche classique, <strong>un seul</strong> de ces éléments suffit, s'il est nettement identifié : une partie de la rampe d'approche, le seuil (marques ou feux), les feux d'identification du seuil, l'indicateur visuel de pente, la zone de toucher (marques ou feux), les feux de bord de piste.</p>
+<h2>Convertir une visibilité en RVR</h2>
+${tw(["Balisage en service", "Jour", "Nuit"], [["Rampe et piste à haute intensité", "× 1,5", "× 2,0"], ["Autre balisage", "× 1,0", "× 1,5"], ["Aucun", "× 1,0", "Interdit"]])}
+<p>La conversion est interdite pour le décollage, pour la CAT II ou III, et dès qu'une RVR mesurée est disponible.</p>
+<h2>Quelle DH choisir en CAT I ?</h2>
+<p>La plus <strong>haute</strong> de : la DH minimale du manuel de vol, la hauteur minimale d'utilisation de l'aide, l'OCH de la catégorie de l'avion, 200 ft.</p>`,
+    `<h2>Going below DA or MDA: what must you see?</h2>
+<p>For CAT I and non-precision approaches, <strong>one</strong> of these is enough, if clearly identified: part of the approach lights, the threshold (markings or lights), the threshold identification lights, the visual glide slope indicator, the touchdown zone (markings or lights), the runway edge lights.</p>
+<h2>Converting visibility into RVR</h2>
+${tw(["Lights in operation", "Day", "Night"], [["High intensity approach and runway lights", "× 1.5", "× 2.0"], ["Any other lighting", "× 1.0", "× 1.5"], ["None", "× 1.0", "Not allowed"]])}
+<p>Conversion is not allowed for take-off, for CAT II or III, or when a measured RVR is available.</p>
+<h2>Which DH for CAT I?</h2>
+<p>The <strong>highest</strong> of: the minimum DH in the flight manual, the minimum use height of the aid, the OCH for the aircraft category, 200 ft.</p>`],
+    quiz: [["Visibilité transmise 1 000 m, de nuit, rampe et piste à haute intensité. RVR équivalente ?", "1 000 × 2 = 2 000 m.", "Reported visibility 1,000 m, at night, high intensity approach and runway lights. Equivalent RVR?", "1,000 × 2 = 2,000 m."]],
+  },
+  "ops/minima/lvo": {
+    ref: [["070", "40–52"]],
+    more: [`<h2>Références visuelles à la DH</h2>
+${tw(["Catégorie", "Ce qu'il faut acquérir et garder"], [["CAT II", "Au moins 3 feux consécutifs, et un élément <strong>latéral</strong> : barre d'approche, seuil ou barre de zone de toucher"], ["CAT IIIA", "Au moins 3 feux consécutifs"], ["CAT IIIB avec DH", "Au moins un feu d'axe"], ["CAT III sans DH", "Aucune"]])}
+<p>L'élément latéral sert à voir l'inclinaison : des feux d'axe seuls ne la montrent pas.</p>
+<h2>Décollage : la RVR dépend du balisage</h2>
+${tw(["Balisage", "RVR (cat. A, B, C / D)"], [["Aucun, de jour seulement", "500 m"], ["Bords de piste ou marques d'axe", "250 / 300 m"], ["Bords et axe", "200 / 250 m"], ["Bords et axe, plusieurs RVR mesurées", "150 / 200 m"]])}
+<h2>Obtenir et garder l'autorisation</h2>
+<ul><li>Démonstration opérationnelle : 30 approches si la DH est d'au moins 50 ft, 100 en dessous.</li><li>Suivi permanent ensuite : approches réussies et ratées sont comptées et analysées.</li><li>Un commandant de bord nouveau sur le type ajoute 100 m à la RVR minimale tant qu'il n'a pas assez d'heures ou d'étapes.</li></ul>
+<p>Les valeurs exactes changent avec les révisions du règlement : en ligne, c'est le manuel d'exploitation qui fait foi.</p>`,
+    `<h2>Visual references at DH</h2>
+${tw(["Category", "What must be acquired and kept"], [["CAT II", "At least 3 consecutive lights, and a <strong>lateral</strong> element: approach crossbar, threshold or touchdown zone barrette"], ["CAT IIIA", "At least 3 consecutive lights"], ["CAT IIIB with DH", "At least one centreline light"], ["CAT III with no DH", "None"]])}
+<p>The lateral element is there to show bank: centreline lights alone do not.</p>
+<h2>Take-off: RVR depends on the lighting</h2>
+${tw(["Lighting", "RVR (cat. A, B, C / D)"], [["None, by day only", "500 m"], ["Runway edge lights or centreline markings", "250 / 300 m"], ["Edge and centreline lights", "200 / 250 m"], ["Edge and centreline lights, several measured RVRs", "150 / 200 m"]])}
+<h2>Getting and keeping the approval</h2>
+<ul><li>Operational demonstration: 30 approaches if the DH is 50 ft or more, 100 below that.</li><li>Continuous monitoring afterwards: successful and failed approaches are counted and analysed.</li><li>A commander new to the type adds 100 m to the minimum RVR until they have enough hours or sectors.</li></ul>
+<p>Exact values change with revisions of the regulation: on the line, the operations manual is the reference.</p>`],
+  },
+  "ops/minima/planification": {
+    ref: [["070", "29–35 et 104–106"]],
+    more: [`<h2>Carburant en vol : les deux seuils à annoncer</h2>
+<ul><li>L'estimée à l'arrivée passe sous dégagement + réserve finale : décider de poursuivre ou de se dérouter, pour se poser avec au moins la réserve finale.</li><li>Tout retard supplémentaire ferait entamer la réserve finale : annoncer <strong>« MINIMUM FUEL »</strong>. C'est une information, pas une urgence.</li><li>L'atterrissage se fera avec moins que la réserve finale : <strong>« MAYDAY MAYDAY MAYDAY FUEL »</strong>.</li></ul>
+<h2>Aérodrome isolé</h2>
+<p>On calcule le dernier point de déroutement possible. Avant ce point, l'équipage vérifie la quantité prévue à l'arrivée, la météo et le trafic, puis décide.</p>
+<h2>Avitaillement avec passagers à bord</h2>
+<ul><li>Interdit avec de l'essence avion ou un carburant à large coupe (Jet B), et pendant un mélange avec eux.</li><li>Une personne qualifiée reste à son poste, reliée au personnel au sol.</li><li>Passagers informés, ceintures <strong>détachées</strong>, consigne « défense de fumer » allumée.</li><li>Issues et zones de déploiement des toboggans dégagées. Vapeurs dans la cabine : arrêt immédiat.</li></ul>`,
+    `<h2>Fuel in flight: two thresholds to announce</h2>
+<ul><li>The estimate at arrival falls below alternate + final reserve: decide whether to continue or divert, so as to land with at least final reserve.</li><li>Any further delay would use part of the final reserve: declare <strong>“MINIMUM FUEL”</strong>. This is information, not an emergency.</li><li>The landing will be made with less than final reserve: <strong>“MAYDAY MAYDAY MAYDAY FUEL”</strong>.</li></ul>
+<h2>Isolated aerodrome</h2>
+<p>The last possible diversion point is calculated. Before that point, the crew checks the fuel expected at arrival, the weather and the traffic, then decides.</p>
+<h2>Refuelling with passengers on board</h2>
+<ul><li>Not allowed with aviation gasoline or wide-cut fuel (Jet B), or while mixing with them.</li><li>A qualified person stays at a set position, in contact with ground staff.</li><li>Passengers informed, seat belts <strong>unfastened</strong>, “no smoking” sign on.</li><li>Exits and slide deployment areas clear. Vapour in the cabin: stop at once.</li></ul>`],
+  },
+  "ops/longs-courriers/etops": {
+    ref: [["070", "24–25, 104 et 131–137"]],
+    more: [`<h2>Trois mots à ne pas confondre</h2>
+<ul><li><strong>Aérodrome adéquat</strong> : performances d'atterrissage respectées, ouvert, avec contrôle, balisage, communications, météo, secours et au moins une approche aux instruments.</li><li><strong>Dégagement ETOPS en route</strong> : adéquat, et météo prévue au-dessus des minimums majorés pendant toute la fenêtre d'utilisation.</li><li><strong>Temps de déroutement</strong> : le plus petit de celui qui est approuvé et de celui que permet l'état de l'avion selon la MEL.</li></ul>
+<h2>Vitesse de croisière un moteur en panne</h2>
+<p>Elle est choisie par l'exploitant, puis approuvée. Elle sert à trois calculs : la distance du seuil de 60 min, la zone ETOPS et le carburant critique. Une vitesse plus élevée agrandit les cercles, mais baisse le plafond de croisière et augmente la consommation.</p>
+<h2>Décoller avec un dégagement plus lointain</h2>
+<p>Un biréacteur approuvé ETOPS peut choisir un dégagement au décollage jusqu'à son temps approuvé, <strong>2 h au plus</strong>, au lieu d'une heure.</p>`,
+    `<h2>Three terms not to confuse</h2>
+<ul><li><strong>Adequate aerodrome</strong>: landing performance met, open, with ATC, lighting, communications, weather, rescue services and at least one instrument approach.</li><li><strong>ETOPS en-route alternate</strong>: adequate, and forecast above the increased minima for the whole period of possible use.</li><li><strong>Diversion time</strong>: the smaller of the approved time and the time allowed by the aircraft status under the MEL.</li></ul>
+<h2>One-engine-inoperative cruise speed</h2>
+<p>It is chosen by the operator, then approved. It is used in three calculations: the distance for the 60 min threshold, the ETOPS area and the critical fuel. A higher speed enlarges the circles, but lowers the cruise ceiling and increases fuel consumption.</p>
+<h2>Departing with a more distant alternate</h2>
+<p>An ETOPS-approved twin may choose a take-off alternate as far as its approved time, <strong>2 h at most</strong>, instead of one hour.</p>`],
+  },
+  "ops/longs-courriers/nat": {
+    ref: [["070", "99–131"]],
+    more: [`<h2>Pourquoi les routes changent chaque jour</h2>
+<p>La route de temps minimal n'est pas la plus courte au sol. Elle est la plus courte <strong>dans l'air</strong>. Exemple du manuel, de Chicago à Toulouse : orthodromie 3 726 NM, route choisie 4 135 NM, mais seulement 3 593 NM air grâce au vent.</p>
+<h2>Erreurs humaines : la vraie cause des grands écarts</h2>
+<ul><li>Suivre le plan de vol déposé au lieu de la <strong>clairance reçue</strong>. Comparer trois éléments : route, niveau, Mach.</li><li>Une personne entre les coordonnées, l'autre les relit depuis le système, sans se fier à l'écran de saisie.</li><li>Un seul document de référence à bord. Chaque point est numéroté, entouré après contrôle des coordonnées, coché après contrôle de la route et de la distance, barré une fois survolé.</li><li>Au passage d'un point : contrôler avant (cap et distance du segment suivant), puis environ 10 min après.</li><li>Heure de bord recalée sur l'UTC avant l'entrée : une erreur d'une minute vaut 8 NM d'espacement.</li></ul>
+<h2>Panne d'un système de navigation à longue portée</h2>
+${tw(["Moment", "Action"], [["Avant l'entrée, un système perdu", "Se poser, retarder, ou demander une autre route : la NAT HLA en exige deux"], ["Dans la zone, un sur deux perdu", "Continuer selon la clairance et informer le contrôle"], ["Les deux perdus", "Informer aussitôt, établir le contact visuel et radio avec les avions proches, allumer les feux ; sans réponse, monter ou descendre de 500 ft"]])}
+<p>Deux systèmes en désaccord, sans savoir lequel croire : naviguer sur la moyenne. Au-delà de 25 NM d'écart, considérer une panne.</p>
+<h2>Attention aux anciennes valeurs</h2>
+${tw(["Procédure d'urgence", "Ancienne règle (manuels)", "Règle actuelle (Doc 4444)"], [["Virage initial", "au moins 45°", "au moins 30°"], ["Écart à prendre", "15 NM", "5 NM"], ["Changement de niveau pour la météo", "au-delà de 10 NM d'écart", "au-delà de 5 NM d'écart"]])}
+<h2>Boussole près du pôle</h2>
+<p>Quand la composante horizontale du champ passe sous 6 µT, le compas magnétique n'est plus fiable : on navigue en nord vrai ou en nord grille.</p>`,
+    `<h2>Why the tracks change every day</h2>
+<p>The minimum time route is not the shortest over the ground. It is the shortest <strong>through the air</strong>. The manual's example, Chicago to Toulouse: great circle 3,726 NM, route chosen 4,135 NM, but only 3,593 air miles thanks to the wind.</p>
+<h2>Human error: the real cause of gross deviations</h2>
+<ul><li>Following the filed flight plan instead of the <strong>clearance received</strong>. Compare three items: route, level, Mach.</li><li>One person enters the coordinates, the other reads them back from the system, without relying on the entry screen.</li><li>One master document on board. Each waypoint is numbered, circled after checking the coordinates, ticked after checking track and distance, crossed out once overflown.</li><li>At a waypoint: check before (track and distance of the next leg), then about 10 min after.</li><li>Aircraft clock set to UTC before entry: one minute of error is 8 NM of spacing.</li></ul>
+<h2>Failure of a long-range navigation system</h2>
+${tw(["When", "Action"], [["Before entry, one system lost", "Land, delay, or ask for another route: NAT HLA requires two"], ["Inside, one of two lost", "Continue as cleared and inform ATC"], ["Both lost", "Inform ATC at once, make visual and radio contact with nearby aircraft, turn the lights on; with no reply, climb or descend 500 ft"]])}
+<p>Two systems disagree and you cannot tell which is right: navigate on the average. Beyond 25 NM of difference, consider one failed.</p>
+<h2>Beware of older values</h2>
+${tw(["Contingency procedure", "Former rule (manuals)", "Current rule (Doc 4444)"], [["Initial turn", "at least 45°", "at least 30°"], ["Offset", "15 NM", "5 NM"], ["Level change for weather", "beyond 10 NM of deviation", "beyond 5 NM of deviation"]])}
+<h2>Compass near the pole</h2>
+<p>When the horizontal component of the field falls below 6 µT, the magnetic compass is no longer reliable: navigate with true north or grid north.</p>`],
+  },
+  "ops/urgences/evacuation": {
+    ref: [["070", "173–178"]],
+    more: [`<h2>Trois mots précis</h2>
+<ul><li><strong>Atterrissage de précaution</strong> : le vol pourrait continuer, mais il est plus sûr de se poser.</li><li><strong>Atterrissage d'urgence</strong> : immédiat et inévitable, sur un aérodrome ou non.</li><li><strong>Atterrissage forcé</strong> : hors aérodrome, sans autre choix.</li></ul>
+<h2>Amerrir : houle ou vent ?</h2>
+<ol><li>Près d'une côte ou d'un navire.</li><li>Parallèlement à la houle, sur une crête.</li><li>Face au vent seulement s'il dépasse 35 kt, ou si les creux font plus de 10 ft.</li><li>Train rentré, volets sortis, vitesse faible, assiette à cabrer.</li></ol>
+<h2>Qui donne l'ordre d'évacuer ?</h2>
+<p>Le commandant de bord. Si la situation est clairement catastrophique (feu, structure rompue, eau), un PNC peut lancer l'évacuation sans attendre. L'équipage sort en dernier avec le matériel de survie, soigne les blessés et cherche un contact radio.</p>
+<h2>Vidange de carburant</h2>
+<p>Ligne droite, de préférence au-dessus de l'eau, loin des villes et des orages, pas sous 6 000 ft. Le contrôle est informé de la route, du niveau et de la durée. Vérifier la position permise des volets et des becs.</p>`,
+    `<h2>Three precise terms</h2>
+<ul><li><strong>Precautionary landing</strong>: the flight could continue, but landing is safer.</li><li><strong>Emergency landing</strong>: immediate and unavoidable, on an aerodrome or not.</li><li><strong>Forced landing</strong>: off an aerodrome, with no other choice.</li></ul>
+<h2>Ditching: swell or wind?</h2>
+<ol><li>Near a coast or a ship.</li><li>Parallel to the swell, on a crest.</li><li>Into wind only if it exceeds 35 kt, or if the troughs are deeper than 10 ft.</li><li>Gear up, flaps down, low speed, nose up.</li></ol>
+<h2>Who orders the evacuation?</h2>
+<p>The commander. If the situation is clearly catastrophic (fire, broken structure, water), a cabin crew member may start the evacuation without waiting. The crew leaves last with the survival equipment, cares for the injured and tries to make radio contact.</p>
+<h2>Fuel dumping</h2>
+<p>In a straight line, preferably over water, away from towns and thunderstorms, not below 6,000 ft. ATC is told the route, the level and the duration. Check the flap and slat positions allowed.</p>`],
+  },
+  "ops/urgences/depressurisation": {
+    ref: [["070", "161–163"]],
+    more: [`<h2>Reconnaître une fuite lente</h2>
+<p>L'altitude cabine monte et la pression différentielle baisse, alors que l'avion est en palier. Rien ne se sent d'abord, sinon une gêne dans les oreilles. L'équipage peut perdre ses capacités avant l'alarme : la surveillance du système de pressurisation fait partie du balayage normal.</p>
+${tw(["", "Lente", "Rapide ou explosive"], [["Cause", "Joint, vanne, régulation", "Rupture de hublot, de porte, de structure"], ["Signes", "Altitude cabine qui monte", "Bruit, brouillard, froid, poussières"], ["Première action", "Masques, puis reprise manuelle", "Masques <strong>immédiatement</strong>, puis check-list"], ["Danger principal", "Hypoxie non perçue", "Hypoxie en quelques secondes, barotraumatisme"]])}
+<h2>Régulateur d'oxygène</h2>
+<p>En position normale, il mélange l'oxygène à l'air de la cabine et enrichit avec l'altitude. À partir d'environ 32 000 ft de cabine, il délivre 100 %. Avec de la fumée, il faut choisir 100 % soi-même, en surpression.</p>`,
+    `<h2>Recognising a slow leak</h2>
+<p>Cabin altitude rises and differential pressure falls while the aircraft is in level flight. At first nothing is felt, except perhaps the ears. The crew can become incapacitated before the warning: monitoring the pressurisation system is part of the normal scan.</p>
+${tw(["", "Slow", "Rapid or explosive"], [["Cause", "Seal, valve, controller", "Failure of a window, a door or the structure"], ["Signs", "Cabin altitude rising", "Noise, fog, cold, dust"], ["First action", "Masks, then manual control", "Masks <strong>immediately</strong>, then checklist"], ["Main danger", "Unnoticed hypoxia", "Hypoxia within seconds, barotrauma"]])}
+<h2>Oxygen regulator</h2>
+<p>In the normal position it mixes oxygen with cabin air and enriches the mixture with altitude. From about 32,000 ft of cabin altitude it delivers 100 %. With smoke, you must select 100 % yourself, with overpressure.</p>`],
+  },
+  "ops/urgences/feu-moteur": {
+    ref: [["070", "156–161"]],
+    more: [`<h2>Feu de carburateur au démarrage (moteur à pistons)</h2>
+<ol><li>Couper l'arrivée de carburant : robinet, pompe électrique, mélange étouffoir.</li><li>Continuer à faire tourner le démarreur : le feu est aspiré dans le moteur.</li><li>Pleins gaz, pour consommer vite ce qui reste.</li><li>Si le feu continue : contact et batterie coupés, évacuation, extincteur sur l'entrée d'air.</li></ol>
+<h2>Fumée en cabine : ne pas sortir les masques passagers</h2>
+<p>Ils mélangent l'oxygène à l'air de la cabine : le passager respirerait la fumée, et l'oxygène libéré alimenterait le feu. Consigne : se baisser et respirer à travers un tissu humide.</p>
+<h2>Toilettes</h2>
+<p>Lieu à risque : papier, serviettes, espace fermé. Elles ont un détecteur de fumée et un extincteur automatique au halon sur chaque poubelle.</p>
+<h2>Feu de frein</h2>
+<p>Poudre sèche en premier choix, mousse en dernier recours selon le manuel. Eau en jet et CO₂ refroidissent trop vite : choc thermique, éclatement.</p>`,
+    `<h2>Carburettor fire on starting (piston engine)</h2>
+<ol><li>Cut the fuel supply: selector, booster pump, mixture to cut-off.</li><li>Keep the starter turning: the fire is drawn into the engine.</li><li>Full throttle, to burn off quickly what is left.</li><li>If the fire goes on: ignition and battery off, evacuate, extinguisher on the air intake.</li></ol>
+<h2>Smoke in the cabin: do not drop the passenger masks</h2>
+<p>They mix oxygen with cabin air: the passenger would breathe the smoke, and the oxygen released would feed the fire. Instruction: stay low and breathe through a damp cloth.</p>
+<h2>Toilets</h2>
+<p>A risky place: paper, towels, enclosed space. They have a smoke detector and an automatic halon extinguisher on each waste bin.</p>
+<h2>Brake fire</h2>
+<p>Dry powder first, foam as a last resort according to the manual. A jet of water or CO₂ cools too fast: thermal shock, burst.</p>`],
+  },
+  "ops/urgences/cisaillement-sillage": {
+    ref: [["070", "163–169"]],
+    more: [`<h2>Raisonner en énergie</h2>
+<p>Au premier instant, la vitesse <strong>sol</strong> ne change pas : l'avion est lourd. C'est la vitesse <strong>indiquée</strong> qui bouge.</p>
+${tw(["Le vent change ainsi", "Vitesse indiquée", "Trajectoire", "Piège"], [["Plus de face, ou moins d'arrière", "augmente", "au-dessus du plan", "Réduire les gaz, puis traverser la zone inverse sans poussée"], ["Moins de face, ou plus d'arrière", "chute", "sous le plan", "Peu d'énergie, près du sol"]])}
+<h2>Rafale descendante : les chiffres</h2>
+<ul><li>Colonne de moins de 2 km de diamètre, étalée sur 4 km au sol.</li><li>Jusqu'à 6 000 ft/min vers le bas et 120 kt de différence de vent.</li><li>Ordre à la traversée : vent de face, puis courant descendant, puis vent arrière. L'embellie du début est l'avertissement.</li><li>La pression au sol augmente sous la colonne : l'altimètre peut indiquer moins que la hauteur réelle.</li></ul>
+<h2>Tourbillons de sillage : où ne pas être</h2>
+<ul><li>Ils naissent à la rotation et cessent au toucher de la roue avant.</li><li>Sans vent, ils s'écartent de l'axe à environ 5 kt chacun. Un vent traversier de <strong>5 kt</strong> en garde un sur la piste : c'est le cas le plus défavorable, avec un léger vent arrière.</li></ul>`,
+    `<h2>Think in terms of energy</h2>
+<p>At first the <strong>ground</strong> speed does not change: the aircraft is heavy. It is the <strong>indicated</strong> airspeed that moves.</p>
+${tw(["The wind changes like this", "Indicated airspeed", "Path", "Trap"], [["More headwind, or less tailwind", "increases", "above the glide path", "Reducing thrust, then crossing the opposite zone without power"], ["Less headwind, or more tailwind", "falls", "below the glide path", "Little energy, close to the ground"]])}
+<h2>Microburst: the figures</h2>
+<ul><li>Column less than 2 km across, spreading over 4 km at the ground.</li><li>Up to 6,000 ft/min downwards and 120 kt of wind change.</li><li>Order when crossing: headwind, then downdraught, then tailwind. The improvement at the start is the warning.</li><li>Pressure at the surface rises under the column: the altimeter may read less than the true height.</li></ul>
+<h2>Wake vortices: where not to be</h2>
+<ul><li>They start at rotation and end when the nose wheel touches down.</li><li>With no wind they move away from the centreline at about 5 kt each. A <strong>5 kt</strong> crosswind keeps one on the runway: this is the worst case, with a light tailwind.</li></ul>`],
+  },
+  "ops/hiver/degivrage": {
+    ref: [["070", "143–150"]],
+    more: [`<h2>Ce que le commandant de bord doit recevoir</h2>
+<ol><li>Le type de fluide.</li><li>La proportion fluide/eau (types II, III et IV).</li><li>L'heure de <strong>début</strong> de la dernière couche.</li><li>La confirmation que l'avion est propre.</li></ol>
+<h2>Trois contrôles</h2>
+<ul><li><strong>Avant</strong> le traitement : surfaces critiques, fuselage, train.</li><li><strong>Juste après</strong> : par une personne qualifiée.</li><li><strong>Avant le décollage</strong> : visuel, normalement depuis l'intérieur.</li></ul>
+<h2>Givre transparent et carburant froid</h2>
+<p>Après un vol en altitude, le carburant de l'aile est très froid. Pluie ou air humide peuvent former une glace claire sur l'extrados, même par température positive. Invisible, elle se cherche <strong>au toucher</strong>. Arrachée au décollage, elle peut entrer dans un moteur arrière.</p>
+<h2>Pourquoi un fluide épais s'en va-t-il au décollage ?</h2>
+<p>Sa viscosité chute sous l'effet du frottement de l'air. À l'arrêt, il forme un film épais ; à la course au décollage, il s'écoule. Appliqué sur un avion lent, il partirait trop tard : d'où le type III.</p>
+<p>Le temps de protection des tables est une estimation. Pluie verglaçante forte, vent fort, souffle d'un autre avion ou peau d'aile plus froide que l'air le raccourcissent.</p>`,
+    `<h2>What the commander must be told</h2>
+<ol><li>The type of fluid.</li><li>The fluid/water ratio (types II, III and IV).</li><li>The time the last coat was <strong>started</strong>.</li><li>Confirmation that the aircraft is clean.</li></ol>
+<h2>Three checks</h2>
+<ul><li><strong>Before</strong> treatment: critical surfaces, fuselage, gear.</li><li><strong>Right after</strong>: by a qualified person.</li><li><strong>Before take-off</strong>: visual, normally from inside.</li></ul>
+<h2>Clear ice and cold fuel</h2>
+<p>After a flight at altitude, the fuel in the wing is very cold. Rain or moist air can form clear ice on the upper surface, even above 0 °C. It cannot be seen and is found <strong>by touch</strong>. If it breaks off on take-off, it can enter a rear engine.</p>
+<h2>Why does a thick fluid leave on take-off?</h2>
+<p>Its viscosity drops under the shear of the air. At rest it forms a thick film; during the take-off run it flows off. On a slow aircraft it would leave too late: hence type III.</p>
+<p>The holdover time in the tables is an estimate. Heavy freezing rain, strong wind, jet blast or a wing skin colder than the air all shorten it.</p>`],
+  },
+  "ops/hiver/pistes": {
+    ref: [["070", "188–192"]],
+    more: [`<h2>Quatre aquaplanages</h2>
+${tw(["Type", "Condition", "Vitesse"], [["Dynamique partiel", "La bande de roulement repose en partie sur l'eau", "Bien sous la vitesse calculée"], ["Dynamique total", "Eau plus profonde que les sillons du pneu", "9 √P ou 7,7 √P"], ["Visqueux", "Film fin mêlé de poussière, de gomme ou sur peinture", "Faible"], ["Dévulcanisation", "Roue bloquée, vapeur, gomme fondue", "Jusqu'à presque l'arrêt"]])}
+<p>Avec P en <strong>bar</strong>, roue en rotation : V ≈ 34 √P. Pour 14 bar (203 psi) : 127 kt par cette formule, 128 kt avec 9 √203.</p>
+<h2>Se poser sur piste mouillée</h2>
+<ol><li>Toucher ferme, dans la zone de toucher.</li><li>Aérofreins sortis aussitôt : ils remettent le poids sur les roues.</li><li>Roue avant au sol sans attendre.</li><li>Inverseurs au maximum, tôt : ils sont le plus efficaces à grande vitesse.</li><li>Freinage régulier, antipatinage en service.</li></ol>
+<h2>Lire un ancien SNOWTAM</h2>
+<p>Les cours et questions anciens emploient des coefficients de frottement (0,40 et plus : bon ; 0,25 et moins : médiocre) et une validité de 24 h. Le format mondial en vigueur depuis novembre 2021 donne un code de 0 à 6 par tiers, valable 8 h.</p>`,
+    `<h2>Four kinds of aquaplaning</h2>
+${tw(["Type", "Condition", "Speed"], [["Partial dynamic", "Part of the tread rides on water", "Well below the calculated speed"], ["Total dynamic", "Water deeper than the tyre grooves", "9 √P or 7.7 √P"], ["Viscous", "Thin film mixed with dust or rubber, or on paint", "Low"], ["Reverted rubber", "Locked wheel, steam, melted rubber", "Down to almost a stop"]])}
+<p>With P in <strong>bar</strong>, rotating wheel: V ≈ 34 √P. For 14 bar (203 psi): 127 kt with this formula, 128 kt with 9 √203.</p>
+<h2>Landing on a wet runway</h2>
+<ol><li>Firm touchdown, in the touchdown zone.</li><li>Spoilers out at once: they put the weight back on the wheels.</li><li>Nose wheel down without delay.</li><li>Maximum reverse, early: it works best at high speed.</li><li>Steady braking, anti-skid on.</li></ol>
+<h2>Reading an old SNOWTAM</h2>
+<p>Older courses and questions use friction coefficients (0.40 and above: good; 0.25 and below: poor) and a validity of 24 h. The global format in force since November 2021 gives a code from 0 to 6 per third, valid for 8 h.</p>`],
+  },
+  "ops/speciales/bruit-oiseaux": {
+    ref: [["070", "150–156"]],
+    more: [`<h2>Limites à la réduction de bruit</h2>
+<ul><li>Pas de réduction de poussée sous <strong>800 ft</strong> au-dessus de l'aérodrome.</li><li>La poussée réduite garde une pente d'au moins <strong>4 %</strong>, tous moteurs en marche.</li><li>Les obstacles restent franchis avec marge, en tenant compte d'une panne moteur et du temps pour remettre la pleine poussée.</li><li>Les procédures d'un même type d'avion sont les mêmes sur tous les aérodromes : moins d'erreurs.</li></ul>
+<h2>À l'approche</h2>
+<p>L'avion est en configuration d'atterrissage au plus tard à 5 NM du seuil ou à l'Outer Marker. Pas de taux de descente excessif, pas de virage final trop court pour stabiliser l'approche.</p>
+<h2>Oiseaux : le rôle de l'équipage</h2>
+<p>Signaler toute observation au contrôle, même sans impact. La force du choc varie comme le carré de la vitesse : ralentir sous 10 000 ft dans une zone d'oiseaux est la meilleure protection. Un groupe d'oiseaux plonge quand il est surpris : passer au-dessus.</p>`,
+    `<h2>Limits to noise abatement</h2>
+<ul><li>No thrust reduction below <strong>800 ft</strong> above the aerodrome.</li><li>Reduced thrust keeps a gradient of at least <strong>4 %</strong> with all engines running.</li><li>Obstacles are still cleared with a margin, allowing for an engine failure and the time to restore full thrust.</li><li>The procedures for one aircraft type are the same at every aerodrome: fewer errors.</li></ul>
+<h2>On approach</h2>
+<p>The aircraft is in landing configuration no later than 5 NM from the threshold or the outer marker. No excessive rate of descent, no final turn too close to stabilise the approach.</p>
+<h2>Birds: the crew's part</h2>
+<p>Report every sighting to ATC, even with no strike. Impact force varies with the square of speed: slowing down below 10,000 ft in a bird area is the best protection. A startled flock dives: pass above it.</p>`],
+  },
+  "ops/speciales/surete-mp": {
+    ref: [["070", "92–98 et 170–188"]],
+    more: [`<h2>Détournement : ce que fait l'équipage</h2>
+<ul><li>Garder la route et le niveau attribués tant que le contrôle n'est pas informé ou que l'avion n'est pas en couverture radar.</li><li>Afficher 7500. Si le contrôle demande de confirmer le code et que l'équipage ne répond pas, la réponse est prise comme un oui.</li><li>Obligé de quitter la route sans pouvoir le dire : tenter un message sur 121,5 et prendre un niveau décalé des niveaux IFR usuels.</li></ul>
+<h2>Matières radioactives : lire l'étiquette</h2>
+${tw(["Étiquette", "Indice de transport (TI)"], [["I blanche", "0"], ["II jaune", "de plus de 0 à 1"], ["III jaune", "de plus de 1 à 10"], ["III jaune, utilisation exclusive", "plus de 10"]])}
+<p>Les TI de tous les colis s'additionnent ; le total par avion est limité par les Instructions techniques.</p>
+<h2>Accepter un colis</h2>
+<ul><li>Document de transport en deux exemplaires, en anglais au moins.</li><li>Liste d'acceptation remplie ; emballage sans fuite ni dommage.</li><li>Étiquette « avion cargo uniquement » : jamais sur un vol passagers.</li><li>Rien en cabine ni au poste, sauf exceptions prévues.</li><li>En vol, en cas d'urgence : donner au contrôle le numéro ONU, la classe, la quantité et l'emplacement.</li></ul>`,
+    `<h2>Hijack: what the crew does</h2>
+<ul><li>Keep the assigned route and level until ATC is informed or the aircraft is in radar coverage.</li><li>Set 7500. If ATC asks for confirmation of the code and the crew does not answer, this is taken as a yes.</li><li>Forced off route with no means of saying so: try a message on 121.5 and take a level offset from the usual IFR levels.</li></ul>
+<h2>Radioactive material: reading the label</h2>
+${tw(["Label", "Transport index (TI)"], [["I white", "0"], ["II yellow", "more than 0, up to 1"], ["III yellow", "more than 1, up to 10"], ["III yellow, exclusive use", "more than 10"]])}
+<p>The TIs of all packages are added up; the total per aircraft is limited by the Technical Instructions.</p>
+<h2>Accepting a package</h2>
+<ul><li>Transport document in two copies, in English at least.</li><li>Acceptance checklist completed; packaging with no leak or damage.</li><li>“Cargo aircraft only” label: never on a passenger flight.</li><li>Nothing in the cabin or on the flight deck, apart from listed exceptions.</li><li>In flight, in an emergency: give ATC the UN number, class, quantity and location.</li></ul>`],
   },
 };

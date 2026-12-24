@@ -22,7 +22,7 @@ export default {
     s: {
       d: { l: ["Vent au sol, par rapport à l'axe", "Surface wind, relative to the runway"], min: -120, max: 120, step: 5, v: 90, f: (v) => (v === 0 ? tr(["de face", "head-on"]) : `${abs(v)}° ${tr(v > 0 ? ["droite", "right"] : ["gauche", "left"])}`) },
       v: { l: ["Force au sol", "Surface speed"], min: 5, max: 30, step: 1, v: 15, u: "kt" },
-      m: { l: ["Surface", "Surface"], o: { land: ["Terre", "Land"], sea: ["Mer", "Sea"] }, v: "land" },
+      m: { l: ["Surface", "Surface"], o: [["land", ["Terre", "Land"]], ["sea", ["Mer", "Sea"]]], v: "land" },
       n: { l: ["Hémisphère Nord", "Northern hemisphere"], b: true, v: true },
       h: { l: ["Hauteur de l'avion", "Aircraft height"], min: 0, max: 3000, step: 50, v: 1500, u: "ft" },
     },
