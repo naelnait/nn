@@ -1,5 +1,5 @@
 // 021 Airframe and systems, set from the training manuals: compressor blade, turbine stage, load sharing, batteries, gas fire loop
-import { X, L, P, PL, PG, R, C, A, G, W, plot, SP, nf, rad, sin, cos, tan, sqrt, abs, min, max, PI, range, clamp, lerp, tab, fs, foil, bx, exp, atan2 } from "./kit.js";
+import { X, L, P, PL, PG, R, C, A, G, W, plot, nf, rad, sin, cos, tan, sqrt, abs, min, max, PI, range, clamp, lerp, tab, fs, foil, bx, exp, atan2 } from "./kit.js";
 
 // compressor rotor blade: axial speed and rim speed give the relative wind (m/s)
 const blade = (S) => {
@@ -31,7 +31,7 @@ const BAT = {
   i: { n: ["Lithium-ion", "Lithium-ion"], c: 7, v: [[0, 4.15], [0.1, 3.95], [0.5, 3.7], [0.85, 3.5], [0.94, 3.25], [1, 2.7]], r: 0.5, t: [[-20, 0.5], [0, 0.85], [20, 1], [50, 1]] },
 };
 const cap = (S, k) => 40 * tab(BAT[k].t, S.t) * (S.i / 40) ** -0.12;
-const volt = (S, k, x) => BAT[k].c * tab(BAT[k].v, x) - BAT[k].r * 0.012 * S.i;
+const volt = (S, k, x) => BAT[k].c * range(5, (i) => tab(BAT[k].v, clamp(x + (i - 2) * 0.025, 0, 1))).reduce((a, b) => a + b) / 5 - BAT[k].r * 0.012 * S.i;
 
 // gas loop: helium pressure grows with the mean temperature, the core gives off hydrogen above its threshold
 const loop = (S) => {
@@ -56,11 +56,11 @@ export default {
       const c = st[2] === "good" ? 4 : st[2] === "warn" ? 3 : 1;
       const wx = b.V * k, ox = x - wx, oy = y - (b.U - b.sw) * k, ty = y - b.U * k;
       let o = "";
-      for (const j of [-1, 0, 1]) o += `<g opacity="${j ? 0.3 : 1}">${G(foil(0, 0, 190, 0, { t: 0.1, m: 0.06 }), `translate(${x} ${y + j * 120}) rotate(51) scale(1 -1)`)}</g>`;
+      for (const j of [0, 1]) o += `<g opacity="${j ? 0.3 : 1}">${G(foil(0, 0, 190, 0, { t: 0.1, m: 0.06 }), `translate(${x} ${y + j * 120}) rotate(51) scale(1 -1)`)}</g>`;
       // separated flow: suction side (below) at high incidence, pressure side at negative incidence
       if (st[2] !== "good") {
         const u1 = b.i > 0 ? 1 : -1;
-        o += range(st[2] === "warn" ? 2 : 4, (q) => { const u = (st[2] === "warn" ? 100 : 34) + q * 36, h = 22 + q * 2; return C(x + u * cos(51 * rad) - u1 * h * sin(51 * rad), y + u * sin(51 * rad) + u1 * h * cos(51 * rad), 9 + q * 2, `s${c}`, 1.8); }).join("");
+        o += range(st[2] === "warn" ? 2 : 4, (q) => { const u = (st[2] === "warn" ? 100 : 34) + q * 36, h = (b.i > 0 ? 34 : 22) + q * 2; return C(x + u * cos(51 * rad) - u1 * h * sin(51 * rad), y + u * sin(51 * rad) + u1 * h * cos(51 * rad), 9 + q * 2, `s${c}`, 1.8); }).join("");
       }
       o += A(ox, oy, x, ty, 2, 3) + A(x, ty, x, y - 3, 0, 2.6) + A(ox, oy, x - 1, y - 1, c, 4);
       o += X(ox + wx / 2, min(oy, ty) - 10, ["air entrant", "incoming air"], "m c2 b h");
@@ -79,18 +79,17 @@ export default {
     s: { d: { l: ["Degré de réaction", "Degree of reaction"], min: 0, max: 50, step: 1, v: 0, u: "%" } },
     d: (S) => {
       const k = S.d / 100, xs = [70, 230, 270, 430];
-      // blade rows, seen from above
-      const row = (x0, x1, up, conv, cls) => range(4, (i) => {
-        const y = 40 + i * 48, h = 34, t = 13 - 7 * conv;
-        const m = (x0 + x1) / 2, w = x1 - x0, s = up ? -1 : 1;
-        const a = up ? 1 : 0.95 - conv * 0.35;
-        return P(`M${x0} ${y}Q${m} ${y + s * h * a * 0.2} ${x1} ${y + s * h * a}Q${m + w * 0.04} ${y + s * h * a * 0.2 + s * t} ${x0} ${y + 6}Z`, cls, 1.8);
-      }).join("");
-      const bucket = (x0, x1, conv) => range(4, (i) => {
-        const y = 38 + i * 48, m = (x0 + x1) / 2, b = 30 - conv * 8, e = -4 - conv * 26;
-        return P(`M${x0} ${y}Q${m} ${y + b} ${x1} ${y + e}Q${m} ${y + b + 24 - conv * 14} ${x0} ${y}Z`, "t1 s1", 1.8);
-      }).join("");
-      let o = `<g>${row(xs[0] + 10, xs[1] - 6, false, 0.6, "t2 s2")}${bucket(xs[2] + 8, xs[3] - 8, k * 2)}</g>`;
+      // blade rows seen from above: camber line turning from a1 to a2, thickness added on both sides
+      const vane = (x0, y0, w, a1, a2, t, cls) => {
+        const N = 24, an = (i) => lerp(a1, a2, i / N) * rad, c = [[0, 0]];
+        for (let i = 0; i < N; i++) c.push([c[i][0] + cos(an(i + 0.5)), c[i][1] + sin(an(i + 0.5))]);
+        const f = w / c[N][0], th = (i) => { const u = i / N; return t * w * (1.5 * sqrt(u) - 1.2 * u - 0.3 * u ** 3 + 0.06 * u); };
+        const side = (q) => c.map(([a, b], i) => [x0 + a * f - q * th(i) * sin(an(i)), y0 + b * f + q * th(i) * cos(an(i))]);
+        return PG([...side(-1), ...side(1).reverse()], cls, 1.8);
+      };
+      const m = k * 2;
+      let o = range(4, (i) => vane(xs[0] + 14, 42 + i * 42, xs[1] - xs[0] - 26, 0, 64, 0.1, "t2 s2")).join("");
+      o += range(5, (i) => vane(xs[2] + 10, lerp(48, 82, m) + i * 38, xs[3] - xs[2] - 26, lerp(46, 12, m), lerp(-46, -58, m), lerp(0.22, 0.13, m), "t1 s1")).join("");
       o += X((xs[0] + xs[1]) / 2, 22, ["stator", "stator"], "m b c2") + X((xs[2] + xs[3]) / 2, 22, ["rotor", "rotor"], "m b c1");
       o += A(470, 60, 470, 150, 1, 3) + X(482, 108, ["rotation", "rotation"], "v c1 b");
       // pressure and velocity curves
@@ -131,7 +130,7 @@ export default {
         if (h > 6) o += A(x + w, y, x + w, y - h, 3, 4) + X(x + w + 8, y - h / 2, `${nf(m.q)} kVAR`, "v b c3 h");
         if (m.s > 6) o += L(x, y, x + w, y - h, bad ? "s1" : "s0", 3) + X(x + w / 2 - 6, y - h / 2 - 10, `${nf(m.s)} kVA`, `e b h ${bad ? "c1" : ""}`);
         o += P(`M${x + 90 * k} ${y}A${90 * k} ${90 * k} 0 0 0 ${x + 90 * k * cos(65 * rad)} ${y - 90 * k * sin(65 * rad)}`, "sm d", 1.6);
-        o += X(x + 90 * k * cos(62 * rad), y - 90 * k * sin(62 * rad) - 8, ["limite 90 kVA", "90 kVA limit"], "m u h", 0.92);
+        o += L(x, 34 + fs(1.5), x + 26, 34 + fs(1.5), "sm d", 1.6) + X(x + 34, 34 + fs(1.85), ["limite 90 kVA", "90 kVA limit"], "u");
       });
       o += X(320, 400, ["kW : le couple mécanique  ·  kVAR : l'excitation", "kW: mechanical torque  ·  kVAR: excitation"], "m u");
       return o;
@@ -149,18 +148,18 @@ export default {
     },
     d: (S) => {
       const p = plot({ x: [0, 100], y: [14, 30], xt: 20, yt: 2, xl: ["capacité consommée (% de 40 Ah)", "capacity used (% of 40 Ah)"], yl: ["tension (V)", "voltage (V)"] });
-      let o = p.o;
+      let o = p.ax;
       for (const k of ["l", "n", "i"]) {
         const e = min(1, cap(S, k) / 40), on = k === S.b;
         const c = range(61, (i) => [p.X((i / 60) * e * 100), p.Y(clamp(volt(S, k, i / 60), 14, 30))]);
         o += PL(c, on ? "s1" : "sm", on ? 3.2 : 1.6);
+        o += X(p.X(50 * e), p.Y(volt(S, k, 0.5)) + (k === "l" ? fs(1.5) : -9), BAT[k].n, `m h ${on ? "b c1" : "u"}`);
         if (on) o += C(...c[60], 5, "f1") + L(c[60][0], c[60][1], c[60][0], p.Y(14), "s1 d", 1.6);
       }
-      o += X(p.X(50), p.Y(volt(S, S.b, 0.5)) - 10, BAT[S.b].n, "m b c1 h");
       return o;
     },
     r: (S) => { const c = cap(S, S.b), v = volt(S, S.b, 0.15), w = volt(S, S.b, 0.75); return [[["Autonomie", "Endurance"], `${nf((c / S.i) * 60)} min`, (c / S.i) * 60 < 30 ? "bad" : "good"], [["Capacité utile", "Usable capacity"], `${nf(c)} Ah`], [["Tension à 15 %", "Voltage at 15 %"], `${nf(v, 1)} V`], [["Tension à 75 %", "Voltage at 75 %"], `${nf(w, 1)} V`]]; },
-    n: (S) => (S.b === "l" ? ["La tension baisse régulièrement : elle renseigne sur l'état de charge. Modèle simplifié d'une batterie de 40 Ah.", "Voltage falls steadily: it tells you the state of charge. Simplified model of a 40 Ah battery."] : ["Palier presque plat, puis chute rapide : le voltmètre prévient trop tard. Modèle simplifié d'une batterie de 40 Ah.", "Almost flat, then a rapid drop: the voltmeter warns too late. Simplified model of a 40 Ah battery."]),
+    n: (S) => (S.b === "i" ? ["Tension plus élevée et masse plus faible, mais chaque élément doit être surveillé : un emballement thermique est possible. Modèle simplifié d'une batterie de 40 Ah.", "Higher voltage and lower mass, but every cell has to be monitored: thermal runaway is possible. Simplified model of a 40 Ah battery."] : S.b === "l" ? ["La tension baisse régulièrement : elle renseigne sur l'état de charge. Modèle simplifié d'une batterie de 40 Ah.", "Voltage falls steadily: it tells you the state of charge. Simplified model of a 40 Ah battery."] : ["Palier presque plat, puis chute rapide : le voltmètre prévient trop tard. Modèle simplifié d'une batterie de 40 Ah.", "Almost flat, then a rapid drop: the voltmeter warns too late. Simplified model of a 40 Ah battery."]),
   }],
 
   "agk/incendie/detection": [{
@@ -179,7 +178,7 @@ export default {
       o += R(x0 + 14, y + h / 2 - 5, x1 - x0 - 28, 10, "t3 s3", 5, 1.4);
       const n = S.k2 ? 3 : 16;
       o += range(n, (i) => C(x0 + 24 + ((i * 97) % 400), y + (i % 2 ? 10 : h - 10), 3, "f2")).join("");
-      if (q.hy > 0 && !S.k2) o += range(Math.round(4 + q.hy * 9), (i) => C(xh + 6 + ((i * 53) % max(8, w - 12)), y + (i % 2 ? 14 : h - 14), 3, "f1")).join("");
+      if (q.hy > 0 && !S.k2) o += range(min(Math.round(4 + q.hy * 9), Math.round(w / 6)), (i) => C(xh + 5 + ((i * 53) % max(12, w - 10)), y + (i % 2 ? 14 : h - 14), 3, "f1")).join("");
       if (S.k2) o += P(`M200 ${y - 3}l8 14l8 -14`, "s1", 2.6) + A(208, y - 6, 208, y - 40, 1, 2.4) + X(220, y - 30, ["fuite", "leak"], "c1 b");
       // pressure capsule and two contacts
       o += R(x1, y - 10, 70, h + 20, "fs s0", 6, 2.2) + X(x1 + 35, y + h / 2, `${nf(q.p, 2)}`, "m v b") + X(x1 + 35, y + h + 10 + fs(1.4), ["pression", "pressure"], "m u");

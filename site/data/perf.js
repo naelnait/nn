@@ -155,7 +155,7 @@ ${quiz(
 <li>Herbe sèche : × <strong>1,2</strong> ; herbe mouillée : × <strong>1,3</strong> ; piste en dur mouillée : × 1,0.</li>
 <li>Pente montante : + <strong>5 % par 1 %</strong> de pente ; aucun crédit pour une pente descendante.</li>
 <li>Vent : 50 % de face, 150 % arrière.</li>
-<li>Inclinaison après le décollage : 0° sous 50 ft (ou la demi-envergure), 25° au plus au-dessus.</li></ul>
+<li>Inclinaison après le décollage : 0° sous 50 ft, <strong>15°</strong> au maximum ensuite. Marge verticale sur les obstacles : 50 ft.</li></ul>
 <h2>Montée</h2>
 <ul><li>Pente minimale de montée au décollage tous moteurs : 4 %. En route, un moteur en panne : pente nette = pente brute − 0,5 %.</li>
 <li>Pour un multimoteur, montée un moteur en panne : la vitesse de meilleure montée sur un moteur (VYSE) est inférieure à VY, la consommation spécifique augmente et l'excédent de poussée diminue de plus de 50 %.</li>

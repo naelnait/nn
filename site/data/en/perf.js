@@ -155,7 +155,7 @@ ${quiz(
 <li>Dry grass: × <strong>1.2</strong>; wet grass: × <strong>1.3</strong>; wet paved runway: × 1.0.</li>
 <li>Upslope: + <strong>5 % per 1 %</strong> of slope; no credit for downslope.</li>
 <li>Wind: 50 % headwind, 150 % tailwind.</li>
-<li>Bank after take-off: 0° below 50 ft (or half the wingspan), 25° at most above.</li></ul>
+<li>Bank after take-off: 0° below 50 ft, <strong>15°</strong> at most afterwards. Vertical margin over obstacles: 50 ft.</li></ul>
 <h2>Climb</h2>
 <ul><li>Minimum all-engine take-off climb gradient: 4 %. En route, one engine inoperative: net gradient = gross gradient − 0.5 %.</li>
 <li>For a twin, one-engine climb: the best single-engine rate-of-climb speed (VYSE) is below VY, specific fuel consumption rises and excess thrust falls by more than 50 %.</li>

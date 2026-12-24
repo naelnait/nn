@@ -8,6 +8,7 @@ export const VOLUMES = {
   "081": ["ENAC 081, principes du vol", "ENAC 081, Principles of Flight"],
   "021v2": ["ENAC 021, moteurs", "ENAC 021, Powerplant"],
   "021v3": ["ENAC 021, électricité, feu, oxygène", "ENAC 021, Electrics, Fire, Oxygen"],
+  "031": ["ENAC 031, masse et performances", "ENAC 031, Mass, Balance and Performance"],
   "f-agk": ["Fiche AGK manuscrite", "Handwritten AGK summary"],
   "f-nav": ["Fiche navigation générale manuscrite", "Handwritten General Navigation summary"],
 };
@@ -754,4 +755,224 @@ ${tw(["Wave", "Direction", "Downstream Mach", "Total pressure"], [["Normal shock
     quiz: [["Quelle onde ne change pas la direction de l'écoulement ?", "Le choc droit. Le choc oblique et la détente la modifient.", "Which wave does not change the flow direction?", "The normal shock. The oblique shock and the expansion wave both change it."]],
   },
   "pof/grande-vitesse/fleche": { ref: [["081", "122–150"]] },
+  // ------------------------------------------------------------ 031 Mass and balance, 032 Performance
+  "masse/masses/definitions": {
+    ref: [["031", "25–38"]],
+    more: [`<h2>La méthode à quatre colonnes</h2>
+<p>Pour trouver la masse maximale au décollage, on ramène chaque limite au lâcher des freins et on garde la plus petite.</p>
+${tw(["Limite", "Pour la ramener au décollage"], [["Masse max. sans carburant (MZFM)", "+ carburant au décollage"], ["Masse réglementée au décollage", "inchangée : la plus petite entre MTOM et limites de performance"], ["Masse réglementée à l'atterrissage", "+ délestage"], ["Masse max. au roulage (MTM)", "− carburant de roulage"]])}
+<div class="formula">Charge offerte = masse max. au décollage − (DOM + carburant au décollage)<br>Marge disponible (<em>underload</em>) = charge offerte − charge réelle</div>
+<h3>Exemple complet</h3>
+<p>MTM 64 000 kg, MTOM 63 500, MLM 55 000, MZFM 51 500. Performance : 61 000 au décollage. DOM 34 500. Carburant au décollage 11 500, délestage 7 800, roulage 300. Charge réelle : 13 200 kg.</p>
+<ul><li>MZFM : 51 500 + 11 500 = 63 000 kg.</li><li>Décollage : <strong>61 000 kg</strong>.</li><li>Atterrissage : 55 000 + 7 800 = 62 800 kg.</li><li>Roulage : 64 000 − 300 = 63 700 kg.</li></ul>
+<p>Masse maximale au décollage : 61 000 kg. Charge offerte : 61 000 − 34 500 − 11 500 = 15 000 kg. Marge : <strong>1 800 kg</strong>.</p>`,
+    `<h2>The four-column method</h2>
+<p>To find the maximum take-off mass, bring every limit back to brake release and keep the smallest.</p>
+${tw(["Limit", "To bring it back to take-off"], [["Maximum zero fuel mass (MZFM)", "+ take-off fuel"], ["Regulated take-off mass", "unchanged: the smaller of MTOM and the performance limits"], ["Regulated landing mass", "+ trip fuel"], ["Maximum taxi mass (MTM)", "− taxi fuel"]])}
+<div class="formula">Allowed traffic load = maximum take-off mass − (DOM + take-off fuel)<br>Underload = allowed traffic load − actual traffic load</div>
+<h3>Full example</h3>
+<p>MTM 64,000 kg, MTOM 63,500, MLM 55,000, MZFM 51,500. Performance: 61,000 at take-off. DOM 34,500. Take-off fuel 11,500, trip 7,800, taxi 300. Actual load: 13,200 kg.</p>
+<ul><li>MZFM: 51,500 + 11,500 = 63,000 kg.</li><li>Take-off: <strong>61,000 kg</strong>.</li><li>Landing: 55,000 + 7,800 = 62,800 kg.</li><li>Taxi: 64,000 − 300 = 63,700 kg.</li></ul>
+<p>Maximum take-off mass: 61,000 kg. Allowed load: 61,000 − 34,500 − 11,500 = 15,000 kg. Underload: <strong>1,800 kg</strong>.</p>`],
+    quiz: [["Le délestage baisse de 1 000 kg et la limite était l'atterrissage. Que devient la masse maximale au décollage ?", "Elle baisse de 1 000 kg : on brûlera moins avant l'atterrissage.", "Trip fuel falls by 1,000 kg and landing was the limit. What happens to the maximum take-off mass?", "It falls by 1,000 kg: less fuel will be burnt before landing."]],
+  },
+  "masse/masses/standards": {
+    ref: [["031", "38–40, 58–62"]],
+    more: [`<h2>Masses forfaitaires selon la capacité</h2>
+${tw(["Sièges", "Homme", "Femme", "Adulte moyen"], [["20 et plus", "88 kg", "70 kg", "–"], ["30 et plus", "–", "–", "84 kg"], ["30 et plus, vol de vacances affrété", "83 kg", "69 kg", "76 kg"]])}
+<ul><li>Moins de 10 sièges : masse déclarée par le passager, plus un forfait pour les vêtements et le bagage à main.</li>
+<li>Bébé de moins de 2 ans : 0 kg sur les genoux d'un adulte, 35 kg s'il occupe un siège.</li>
+<li>Groupe manifestement plus lourd ou plus léger que la moyenne : pesée réelle ou correction adaptée.</li></ul>
+<h2>Exploiter une pesée</h2>
+<p>Avion sur trois balances, référence à la jambe principale. Roulette avant : 1 800 kg à −13,0 m. Jambes principales : 16 000 + 16 200 kg à 0 m.</p>
+<div class="formula">Masse à vide = 34 000 kg &nbsp;·&nbsp; CG = 1 800 × (−13,0) / 34 000 = −0,69 m</div>
+<p>Le signe moins place le centrage devant la référence.</p>`,
+    `<h2>Standard masses by capacity</h2>
+${tw(["Seats", "Male", "Female", "Average adult"], [["20 and more", "88 kg", "70 kg", "–"], ["30 and more", "–", "–", "84 kg"], ["30 and more, holiday charter", "83 kg", "69 kg", "76 kg"]])}
+<ul><li>Fewer than 10 seats: mass stated by the passenger, plus an allowance for clothing and hand baggage.</li>
+<li>Infant under 2: 0 kg on an adult's lap, 35 kg if occupying a seat.</li>
+<li>Group clearly heavier or lighter than average: actual weighing or a suitable correction.</li></ul>
+<h2>Using a weighing</h2>
+<p>Aircraft on three scales, datum at the main gear. Nose wheel: 1,800 kg at −13.0 m. Main legs: 16,000 + 16,200 kg at 0 m.</p>
+<div class="formula">Empty mass = 34,000 kg &nbsp;·&nbsp; CG = 1,800 × (−13.0) / 34,000 = −0.69 m</div>
+<p>The minus sign puts the CG ahead of the datum.</p>`],
+  },
+  "masse/centrage/cg": {
+    ref: [["031", "15–22, 44–54, 95–103"]],
+    more: [`<h2>La règle des distances</h2>
+<p>Même raisonnement pour un déplacement, un ajout ou un retrait :</p>
+<div class="formula">Déplacement : m / M<sub>avion</sub> = variation du CG / distance déplacée<br>Ajout ou retrait : m / M<sub>initiale</sub> = variation du CG / distance entre la charge et le <em>nouveau</em> CG</div>
+<p><strong>Exemple.</strong> Avion de 24 000 kg, CG à 0,10 m derrière la limite. Soute avant à 6,0 m devant la limite. Charge à ajouter : 24 000 × 0,10 / 6,0 = <strong>400 kg</strong>. La distance part de la limite, puisque c'est là que le CG doit arriver.</p>
+<h2>D'où viennent les limites</h2>
+${tw(["Phase", "Limite avant", "Limite arrière"], [["Au sol", "Résistance du train avant", "Résistance du train principal, risque de basculer sur la queue"], ["Décollage", "Capacité à lever le nez", "Adhérence de la roue avant pour se diriger"], ["Croisière", "Effort et traînée de compensation", "Stabilité"], ["Approche, remise des gaz", "Capacité à arrondir", "Couple à cabrer à la remise des gaz"]])}
+<p>La compagnie réduit encore cette enveloppe : erreurs de pesée, passagers mal répartis, mouvements en cabine, carburant. Ce sont les limites <strong>opérationnelles</strong>.</p>`,
+    `<h2>The distance rule</h2>
+<p>The same reasoning works for moving, adding or removing a load:</p>
+<div class="formula">Move: m / M<sub>aircraft</sub> = CG change / distance moved<br>Add or remove: m / M<sub>initial</sub> = CG change / distance between the load and the <em>new</em> CG</div>
+<p><strong>Example.</strong> 24,000 kg aircraft, CG 0.10 m aft of the limit. Forward hold 6.0 m ahead of the limit. Load to add: 24,000 × 0.10 / 6.0 = <strong>400 kg</strong>. The distance starts at the limit, because that is where the CG has to end up.</p>
+<h2>Where the limits come from</h2>
+${tw(["Phase", "Forward limit", "Aft limit"], [["On the ground", "Nose gear strength", "Main gear strength, risk of tipping on the tail"], ["Take-off", "Ability to raise the nose", "Nose wheel grip for steering"], ["Cruise", "Trim force and drag", "Stability"], ["Approach, go-around", "Ability to flare", "Nose-up moment when power is applied"]])}
+<p>The operator reduces this envelope further: weighing errors, uneven seating, movement in the cabin, fuel. These are the <strong>operational</strong> limits.</p>`],
+    quiz: [["On retire une charge placée devant le CG. Où va le CG ?", "Vers l'arrière. La distance à utiliser est celle entre la charge et le nouveau CG.", "A load ahead of the CG is removed. Which way does the CG move?", "Aft. The distance to use is the one between the load and the new CG."]],
+  },
+  "masse/centrage/carburant": {
+    ref: [["031", "55–57, 107–116"]],
+    more: [`<h2>Deux limites de plancher à vérifier</h2>
+<ul><li><strong>Linéaire</strong> (kg/m) : masse / longueur dans l'axe de l'avion. Tourner une caisse longue dans l'axe la rend acceptable.</li>
+<li><strong>Surfacique</strong> (kg/m²) : masse / surface au sol. Changer l'orientation n'y change rien ; un plancher de répartition, oui.</li></ul>
+<p><strong>Exemple.</strong> Caisse de 700 kg, limites 350 kg/m et 300 kg/m². Il faut au moins 2,0 m dans l'axe <em>et</em> 2,33 m² au sol. Une caisse de 1,8 × 1,4 m échoue : 1,8 × 350 = 630 kg.</p>
+<h2>Le trajet du carburant</h2>
+<ul><li>Aile en flèche : les réservoirs d'extrémité sont en arrière. Pleins et consommation décrivent une courbe, pas une droite.</li>
+<li>L'ordre habituel vide d'abord le réservoir central : le carburant d'aile reste pour soulager l'emplanture.</li>
+<li>Réservoir d'empennage : plus de carburant et un centrage arrière en croisière, donc moins de traînée. En contrepartie, une panne de transfert vers l'avant bloque le centrage en arrière.</li></ul>`,
+    `<h2>Two floor limits to check</h2>
+<ul><li><strong>Linear</strong> (kg/m): mass / length along the aircraft axis. Turning a long box to lie along the axis makes it acceptable.</li>
+<li><strong>Area</strong> (kg/m²): mass / floor contact area. Turning the box changes nothing; a spreader floor does.</li></ul>
+<p><strong>Example.</strong> 700 kg box, limits 350 kg/m and 300 kg/m². It needs at least 2.0 m along the axis <em>and</em> 2.33 m² on the floor. A 1.8 × 1.4 m box fails: 1.8 × 350 = 630 kg.</p>
+<h2>The fuel path</h2>
+<ul><li>Swept wing: the outer tanks are further aft. Refuelling and fuel burn draw a curve, not a straight line.</li>
+<li>The usual order empties the centre tank first: wing fuel stays to relieve the wing root.</li>
+<li>Tail tank: more fuel and an aft CG in cruise, hence less drag. In return, a failure of the forward transfer leaves the CG stuck aft.</li></ul>`],
+  },
+  "masse/centrage/devis": {
+    ref: [["031", "67–94"]],
+    more: [`<h2>Lire une feuille de charge reçue par ACARS</h2>
+${tw(["Mention", "Sens"], [["LD", "Charge marchande"], ["DOW, ZFW, TOW, LAW", "Masses : en opérations, sans carburant, au décollage, à l'atterrissage"], ["TOF, TF", "Carburant au décollage, délestage"], ["UNDLD", "Marge avant la limite la plus contraignante"], ["DOI, LIZFW, LITOW", "Indices : en opérations, sans carburant, au décollage"], ["MACZFW, MACTOW", "Centrages en % de la corde moyenne"], ["LIMIT FWD / AFT", "Limites de centrage pour cette masse"]])}
+<h3>Le contrôle croisé</h3>
+<ol><li>DOW + LD = ZFW ; ZFW + TOF = TOW ; TOW − TF = LAW.</li>
+<li>Chaque masse sous sa limite ; UNDLD égale à la plus petite marge.</li>
+<li>Centrages dans leurs limites, réglage du stabilisateur cohérent avec le centrage au décollage.</li></ol>
+<p>Changement de dernière minute : on corrige les masses, l'indice <strong>et</strong> la marge, puis on revérifie le centrage. Deux passagers à l'arrière peuvent respecter la masse et sortir de l'enveloppe.</p>`,
+    `<h2>Reading a load sheet received by ACARS</h2>
+${tw(["Entry", "Meaning"], [["LD", "Traffic load"], ["DOW, ZFW, TOW, LAW", "Masses: dry operating, zero fuel, take-off, landing"], ["TOF, TF", "Take-off fuel, trip fuel"], ["UNDLD", "Margin to the most limiting mass"], ["DOI, LIZFW, LITOW", "Indices: dry operating, zero fuel, take-off"], ["MACZFW, MACTOW", "CG as % of the mean chord"], ["LIMIT FWD / AFT", "CG limits for this mass"]])}
+<h3>The cross-check</h3>
+<ol><li>DOW + LD = ZFW; ZFW + TOF = TOW; TOW − TF = LAW.</li>
+<li>Every mass below its limit; UNDLD equal to the smallest margin.</li>
+<li>CG values within limits, stabiliser setting consistent with the take-off CG.</li></ol>
+<p>Last-minute change: correct the masses, the index <strong>and</strong> the underload, then check the CG again. Two passengers at the back can be within the mass limits and still leave the envelope.</p>`],
+  },
+  "masse/centrage/exemple": { ref: [["031", "66–67, 78–90"]] },
+  "perf/bases/generalites": { ref: [["031", "125–147"]] },
+  "perf/bases/theorie": { ref: [["031", "148–182"]] },
+  "perf/decollage/distances-declarees": {
+    ref: [["031", "134–138, 249–266"]],
+    more: [`<h2>Le diagramme masse – V1</h2>
+<p>Pour une piste donnée, deux droites se croisent :</p>
+<ul><li><strong>Limite d'arrêt (ASDA)</strong> : plus l'avion est lourd, plus V1 doit être <em>basse</em> pour s'arrêter à temps.</li>
+<li><strong>Limite de poursuite (TODA)</strong> : plus il est lourd, plus V1 doit être <em>haute</em> pour franchir 35 ft avec un moteur en panne.</li>
+<li>Au croisement : masse maximale, et une seule V1 possible.</li></ul>
+${tw(["On ajoute", "Droite déplacée", "Masse", "V1"], [["Un prolongement d'arrêt", "ASDA", "↑", "↑"], ["Un prolongement dégagé", "TODA", "↑", "↓"]])}
+<p>À une masse plus faible, toute V1 entre les deux droites convient. V1 basse : plus de marge pour s'arrêter et moins d'énergie dans les freins. V1 haute : plus de marge aux obstacles si l'on poursuit.</p>`,
+    `<h2>The mass – V1 diagram</h2>
+<p>For a given runway, two lines cross:</p>
+<ul><li><strong>Stopping limit (ASDA)</strong>: the heavier the aircraft, the <em>lower</em> V1 has to be to stop in time.</li>
+<li><strong>Continuing limit (TODA)</strong>: the heavier it is, the <em>higher</em> V1 has to be to clear 35 ft with an engine failed.</li>
+<li>Where they cross: maximum mass, and only one possible V1.</li></ul>
+${tw(["Added", "Line moved", "Mass", "V1"], [["A stopway", "ASDA", "↑", "↑"], ["A clearway", "TODA", "↑", "↓"]])}
+<p>At a lower mass, any V1 between the two lines is acceptable. Low V1: more stopping margin and less energy in the brakes. High V1: more obstacle margin if you continue.</p>`],
+  },
+  "perf/decollage/vitesses": {
+    ref: [["031", "242–261"]],
+    more: [`<h2>Ce qui allonge l'accélération-arrêt</h2>
+<ul><li>Antipatinage, destructeurs de portance ou freins dégradés : le décollage reste possible selon la liste minimale d'équipements, avec une masse et une V1 réduites.</li>
+<li>Piste montante : accélération plus longue, freinage plus court ; bilan légèrement défavorable.</li>
+<li>Deux secondes de trop avant de réagir à V1 coûtent environ 150 m à 145 kt : la décision est prise <em>avant</em> V1, l'action commence <em>à</em> V1.</li></ul>`,
+    `<h2>What lengthens accelerate-stop</h2>
+<ul><li>Degraded anti-skid, ground spoilers or brakes: take-off remains possible under the minimum equipment list, with a lower mass and V1.</li>
+<li>Uphill runway: longer acceleration, shorter braking; slightly unfavourable overall.</li>
+<li>Reacting two seconds late at V1 costs about 150 m at 145 kt: the decision is made <em>before</em> V1, the action starts <em>at</em> V1.</li></ul>`],
+  },
+  "perf/decollage/configuration": {
+    ref: [["031", "277–297"]],
+    more: [`<h2>La température de tarage</h2>
+<ul><li>En dessous (souvent ISA + 15 °C) : la poussée est limitée par la <strong>pression</strong> interne ; elle reste constante quand la température varie.</li>
+<li>Au-dessus : elle est limitée par la <strong>température</strong> turbine et baisse avec la chaleur.</li>
+<li>La température fictive (FLEX) se choisit toujours au-dessus de la température réelle <em>et</em> de la température de tarage : en dessous, elle ne réduirait rien.</li></ul>
+<h2>Échanger de la piste contre de la montée</h2>
+<p>V2 minimale est plus lente que la vitesse de meilleure pente. Si la piste est longue et la montée limitante, on retarde la rotation : V2 plus élevée, meilleure pente, masse plus forte.</p>
+<ul><li>Condition : la limite de montée est inférieure aux limites de piste, de pneus et de freins.</li>
+<li>Prix à payer : distances plus longues, V1, VR et V2 plus élevées, donc plus d'énergie en cas d'arrêt.</li></ul>
+<h2>Conditionnement d'air coupé</h2>
+<p>Sans prélèvement, les moteurs donnent plus de poussée : toutes les limites de performance remontent. C'est l'inverse avec l'antigivrage.</p>`,
+    `<h2>Flat-rating temperature</h2>
+<ul><li>Below it (often ISA + 15 °C): thrust is limited by internal <strong>pressure</strong>; it stays constant as temperature changes.</li>
+<li>Above it: thrust is limited by turbine <strong>temperature</strong> and falls as it gets hotter.</li>
+<li>The assumed temperature (FLEX) is always above both the actual temperature <em>and</em> the flat-rating temperature: below that it would reduce nothing.</li></ul>
+<h2>Trading runway for climb</h2>
+<p>Minimum V2 is slower than the best gradient speed. If the runway is long and climb is limiting, rotation is delayed: higher V2, better gradient, higher mass.</p>
+<ul><li>Condition: the climb limit is below the runway, tyre and brake limits.</li>
+<li>Price to pay: longer distances, higher V1, VR and V2, hence more energy if you stop.</li></ul>
+<h2>Air conditioning off</h2>
+<p>With no bleed, the engines give more thrust: every performance limit goes up. Anti-ice does the opposite.</p>`],
+    quiz: [["Température réelle 10 °C, température de tarage 30 °C. Une température fictive de 25 °C réduit-elle la poussée ?", "Non : sous 30 °C, la poussée est constante. Il faut plus de 30 °C.", "Actual temperature 10 °C, flat-rating temperature 30 °C. Does an assumed temperature of 25 °C reduce thrust?", "No: below 30 °C thrust is constant. It has to be above 30 °C."]],
+  },
+  "perf/decollage/obstacles": { ref: [["031", "279–283"]] },
+  "perf/decollage/classe-b": {
+    ref: [["031", "185–203"]],
+    more: [`<h2>Pentes minimales démontrées</h2>
+${tw(["Avion", "Situation", "Pente"], [["Monomoteur", "Décollage, pleine puissance", "8,3 %"], ["Bimoteur, tous moteurs", "Après le décollage", "4 %"], ["Bimoteur, un moteur en panne", "À 400 ft, volets décollage", "positive"], ["Bimoteur, un moteur en panne", "À 1 500 ft, lisse, 1,2 VS1", "0,75 %"], ["Bimoteur, atterrissage interrompu", "Tous moteurs, configuration atterrissage", "2,5 %"]])}
+<h2>Franchir un obstacle en bimoteur</h2>
+<ol><li>De 50 ft jusqu'à la perte des repères visuels : pente tous moteurs × <strong>0,77</strong>.</li>
+<li>Ensuite, la panne est supposée : pente avec un moteur.</li></ol>
+<p><strong>Exemple.</strong> Pente tous moteurs 10 %, un moteur 1,5 %, plafond à 435 ft, obstacle de 420 ft à 1 800 m de la fin de la distance de décollage.</p>
+<ul><li>Segment 1 : (435 − 50) / 0,077 = 5 000 ft, soit 1 524 m.</li>
+<li>Segment 2 : 276 m × 1,5 % = 4,1 m, soit 14 ft. Hauteur : 449 ft.</li>
+<li>Marge : 29 ft, moins que les 50 ft exigés. <strong>Refusé</strong> : réduire la masse ou contourner.</li></ul>
+<h2>Monomoteur en route</h2>
+<p>Toujours à portée d'un terrain utilisable : calcul depuis une altitude où l'avion monte encore à 300 ft/min, avec une pente de plané augmentée de 0,5 %.</p>`,
+    `<h2>Demonstrated minimum gradients</h2>
+${tw(["Aeroplane", "Situation", "Gradient"], [["Single-engine", "Take-off, full power", "8.3 %"], ["Twin, all engines", "After take-off", "4 %"], ["Twin, one engine inoperative", "At 400 ft, take-off flaps", "positive"], ["Twin, one engine inoperative", "At 1,500 ft, clean, 1.2 VS1", "0.75 %"], ["Twin, balked landing", "All engines, landing configuration", "2.5 %"]])}
+<h2>Clearing an obstacle in a twin</h2>
+<ol><li>From 50 ft until visual reference is lost: all-engine gradient × <strong>0.77</strong>.</li>
+<li>From there the failure is assumed: one-engine gradient.</li></ol>
+<p><strong>Example.</strong> All-engine gradient 10 %, one engine 1.5 %, cloud base at 435 ft, a 420 ft obstacle 1,800 m from the end of the take-off distance.</p>
+<ul><li>Segment 1: (435 − 50) / 0.077 = 5,000 ft, or 1,524 m.</li>
+<li>Segment 2: 276 m × 1.5 % = 4.1 m, or 14 ft. Height: 449 ft.</li>
+<li>Margin: 29 ft, less than the 50 ft required. <strong>Not accepted</strong>: reduce mass or fly around it.</li></ul>
+<h2>Single-engine en route</h2>
+<p>Always within reach of a usable field: calculated from an altitude where the aircraft still climbs at 300 ft/min, with the glide gradient increased by 0.5 %.</p>`],
+  },
+  "perf/montee/segments": { ref: [["031", "274–279"]] },
+  "perf/montee/croisiere": {
+    ref: [["031", "152–161, 300–312"]],
+    more: [`<h2>L'indice de coût change tout le profil</h2>
+${tw(["Indice de coût", "Montée", "Croisière", "Descente"], [["Élevé", "Rapide, pente faible, sommet plus loin", "Mach élevé", "Rapide, commencée plus tard"], ["Faible", "Lente, pente forte, sommet plus tôt", "Proche du rayon d'action maximal", "Lente, commencée plus tôt"]])}
+<h2>Les deux tremblements</h2>
+<ul><li><strong>Basse vitesse</strong> : incidence trop forte, décollement depuis le bord d'attaque. <strong>Haute vitesse</strong> : décollement derrière l'onde de choc.</li>
+<li>La plage entre les deux se resserre si la masse, l'altitude ou le facteur de charge augmentent, ou si le centrage avance.</li>
+<li>Marge de 1,3 g : l'avion supporte environ 40° d'inclinaison avant le tremblement (cos φ = 1 / 1,3).</li></ul>
+<p>Rester sous l'altitude optimale se justifie sur un vol court, en turbulence, ou si le vent y est nettement meilleur.</p>`,
+    `<h2>The cost index changes the whole profile</h2>
+${tw(["Cost index", "Climb", "Cruise", "Descent"], [["High", "Fast, shallow, top of climb further away", "High Mach", "Fast, started later"], ["Low", "Slow, steep, top of climb sooner", "Close to maximum range", "Slow, started earlier"]])}
+<h2>The two buffets</h2>
+<ul><li><strong>Low speed</strong>: angle of attack too high, separation from the leading edge. <strong>High speed</strong>: separation behind the shock wave.</li>
+<li>The range between them narrows if mass, altitude or load factor increase, or if the CG moves forward.</li>
+<li>1.3 g margin: the aircraft can take about 40° of bank before buffet (cos φ = 1 / 1.3).</li></ul>
+<p>Staying below optimum altitude makes sense on a short flight, in turbulence, or when the wind is clearly better there.</p>`],
+  },
+  "perf/montee/panne-route": { ref: [["031", "312–316, 350–354"]] },
+  "perf/atterrissage/distances": {
+    ref: [["031", "319–328, 355–359"]],
+    more: [`<h2>Repartir vite après l'atterrissage</h2>
+<ul><li>L'énergie du freinage reste dans les freins : leur température continue de monter plusieurs minutes <em>après</em> l’arrêt.</li>
+<li>Au-delà d'une masse d'atterrissage donnée (selon volets, température, altitude et vent), une escale minimale est imposée. Elle vérifie que les fusibles thermiques des roues n'ont pas fondu.</li>
+<li>Repartir avec des freins chauds réduit l'énergie encore disponible pour un arrêt à V1.</li></ul>`,
+    `<h2>Turning around quickly after landing</h2>
+<ul><li>Braking energy stays in the brakes: their temperature keeps rising for several minutes <em>after</em> stopping.</li>
+<li>Above a given landing mass (depending on flaps, temperature, altitude and wind), a minimum turnaround time applies. It confirms that the wheel fuse plugs have not melted.</li>
+<li>Leaving with hot brakes reduces the energy still available for a stop at V1.</li></ul>`],
+  },
+  "perf/atterrissage/contaminee": {
+    ref: [["031", "266–273, 326"]],
+    more: [`<h2>Épaisseur d'eau équivalente</h2>
+<div class="formula">Épaisseur équivalente = épaisseur du contaminant × densité</div>
+<p>10 mm de neige mouillée de densité 0,6 équivalent à 6 mm d'eau.</p>
+${tw(["Contaminant", "Accélération", "Freinage"], [["Neige compactée, glace", "Presque inchangée", "Très dégradé"], ["Eau, neige fondante, neige", "Freinée par le déplacement et la projection", "Dégradé, risque d'aquaplanage"]])}
+<p>Conséquence peu intuitive : à l'atterrissage, 13 mm de neige fondante peuvent donner une distance plus <em>courte</em> que 6 mm, car le contaminant freine l'avion.</p>`,
+    `<h2>Water equivalent depth</h2>
+<div class="formula">Equivalent depth = contaminant depth × specific gravity</div>
+<p>10 mm of wet snow with a specific gravity of 0.6 is equivalent to 6 mm of water.</p>
+${tw(["Contaminant", "Acceleration", "Braking"], [["Compacted snow, ice", "Almost unchanged", "Very poor"], ["Water, slush, snow", "Slowed by displacement and spray", "Poor, risk of hydroplaning"]])}
+<p>A less obvious result: on landing, 13 mm of slush can give a <em>shorter</em> distance than 6 mm, because the contaminant slows the aircraft.</p>`],
+  },
 };
