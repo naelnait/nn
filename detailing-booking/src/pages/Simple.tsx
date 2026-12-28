@@ -11,12 +11,11 @@ import { carImage, categoryImage } from '../lib/carImages';
 import { USE_DEMO_PLACES, type AddressSuggestion } from '../lib/geocode';
 import { buildIcs, downloadIcs } from '../lib/ics';
 import { bufferAfter, checkSlot, daySlots, rulesFrom } from '../lib/slots';
-import { addDays, dayKeyOf, dayKeyString, formatDuration, formatPrice, sameDay, zonedParts, type DayKey } from '../lib/time';
+import { addDays, dayKeyOf, dayKeyString, formatPrice, sameDay, zonedParts, type DayKey } from '../lib/time';
 import { BookingError, type BookingResult, type Interval, type LocationType, type PublicConfig, type TravelQuote } from '../lib/types';
 import { CATEGORY_EXAMPLES, displayBrand, displayModel, gridPrice, resolveCategory, resolveVehicle, vehicleKey } from '../lib/vehicles';
 import '../simple.css';
 
-const FIRST_NAME: string = import.meta.env.VITE_PRO_FIRST_NAME ?? '';
 const IS_TEST_LINK = import.meta.env.VITE_TEST_LINK === '1';
 const SHORT_CATEGORY: Record<string, string> = { moto: 'Moto', citadine: 'Citadine', suv: 'SUV', utilitaire: 'Utilitaire' };
 
@@ -24,7 +23,7 @@ interface Vehicle { mode: 'search' | 'manual' | 'moto'; text: string; brand: str
 const NO_VEHICLE: Vehicle = { mode: 'search', text: '', brand: '', model: '', chosen: '', genre: '' };
 
 interface Done extends BookingResult {
-  firstName: string; service: string; car: string; img: string | null; start: Date; end: Date; place: string; home: boolean;
+  service: string; car: string; img: string | null; start: Date; end: Date; place: string; home: boolean;
 }
 
 export function SimplePage({ hidden }: { hidden: boolean }) {
@@ -141,15 +140,15 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
     if (checkSlot(slot, service.duration_min, buffer, rules) === null) return;
     setSlot(null);
     if (step === 2) go(1);
-    if (step > 0) setNotice("Ce créneau vient d'être pris. En voici d'autres.");
+    if (step > 0) setNotice("Ce créneau n'est plus disponible. Choisissez-en un autre.");
   }, [rules, slot, service, buffer, step, done, go]);
 
   if (loadError && !config) {
-    return <Shell hidden={hidden}><div className="s-wrap s-state"><h1>Le calendrier ne répond pas</h1><p>Vérifiez votre connexion, puis réessayez.</p>
+    return <Shell hidden={hidden}><div className="s-wrap s-state"><h1>Calendrier indisponible</h1><p>Vérifiez votre connexion, puis réessayez.</p>
       <button type="button" className="s-btn" onClick={() => void refresh()}>Réessayer</button></div></Shell>;
   }
   if (!config || !settings || !rules) {
-    return <Shell hidden={hidden}><div className="s-wrap s-state" role="status"><p>Un instant, j'ouvre mon agenda…</p></div></Shell>;
+    return <Shell hidden={hidden}><div className="s-wrap s-state" role="status"><p>Chargement…</p></div></Shell>;
   }
 
   const tz = settings.timezone;
@@ -170,8 +169,8 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
     return (
       <Shell hidden={hidden} name={settings.business_name} tel={tel} phone={settings.phone}>
         <div className="s-wrap s-narrow">
-          <h1 ref={headRef} tabIndex={-1}>C'est noté, {done.firstName}.</h1>
-          <p className="s-lead">{done.home ? 'Je passe chez vous' : 'Je vous attends'} {longDay(done.start)} à {hour(done.start)}.</p>
+          <h1 ref={headRef} tabIndex={-1}>Réservation confirmée</h1>
+          <p className="s-lead">{cap(longDay(done.start))} à {hour(done.start)}, {done.home ? 'à votre adresse' : "à l'atelier"}.</p>
           <div className="s-card">
             <CarStage src={done.img} label={done.car} size="sm" />
             <dl className="s-recap">
@@ -181,14 +180,14 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
               <div className="sum"><dt>À régler sur place</dt><dd>{formatPrice(done.total_cents)}</dd></div>
             </dl>
           </div>
-          <h2>Avant ma venue</h2>
+          <h2>À prévoir</h2>
           <ul className="s-list">
-            <li>Gardez les clés à portée de main.</li>
-            <li>Videz l'habitacle et le coffre de vos affaires.</li>
-            {done.home && <li>Si possible, prévoyez un point d'eau et une prise à proximité.</li>}
+            <li>Clés du véhicule.</li>
+            <li>Habitacle et coffre vidés.</li>
+            {done.home && <li>Point d'eau et prise électrique à proximité, si possible.</li>}
           </ul>
-          <h2>Un empêchement ?</h2>
-          <p>{settings.phone ? <>Appelez-moi au <a href={tel}>{settings.phone}</a>, on trouvera une autre date.</> : 'Contactez-moi, on trouvera une autre date.'}</p>
+          <h2>Modifier ou annuler</h2>
+          <p>{settings.phone ? <>Par téléphone : <a href={tel}>{settings.phone}</a>.</> : 'Par téléphone.'}</p>
           <div className="s-actions">
             {!IS_TEST_LINK && <button type="button" className="s-btn" onClick={() => downloadIcs('rendez-vous.ics', buildIcs({
               id: done.id, start: done.start, end: done.end, title: `${settings.business_name} : ${done.service}`, location: done.place,
@@ -218,14 +217,14 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
         notes: form.notes, accept_terms: form.acceptTerms, waiver: form.waiver,
       });
       setDone({
-        ...r, firstName: form.name.trim().split(/\s+/)[0], service: service.name, car: carName, img: img?.src ?? null, start: slot, end: endOf(slot),
+        ...r, service: service.name, car: carName, img: img?.src ?? null, start: slot, end: endOf(slot),
         place: location === 'home' ? address?.label ?? '' : settings.atelier_address || "À l'atelier", home: location === 'home',
       });
     } catch (err) {
       if (err instanceof BookingError && err.code === 'SLOT_TAKEN') {
-        setSlot(null); void refresh(); go(1); setNotice("Ce créneau vient d'être pris. En voici d'autres.");
+        setSlot(null); void refresh(); go(1); setNotice("Ce créneau n'est plus disponible. Choisissez-en un autre.");
       } else if (err instanceof BookingError && err.code.startsWith('VEHICLE')) { go(0); setNotice(err.message); }
-      else setError(err instanceof BookingError ? err.message : "L'envoi n'a pas abouti. Réessayez, ou appelez-moi.");
+      else setError(err instanceof BookingError ? err.message : "Échec de l'envoi. Réessayez.");
     } finally { setSending(false); }
   };
 
@@ -233,7 +232,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
   const missing = step === 0
     ? !named ? 'Indiquez votre véhicule' : !category ? (res.needsGenre ? 'Précisez voiture ou utilitaire' : 'Précisez le type de véhicule') : !service ? 'Choisissez une formule' : ''
     : step === 1 ? (!inZone ? 'Indiquez votre adresse' : !slot ? 'Choisissez un horaire' : '') : '';
-  const cta = missing || (step === 0 ? 'Choisir la date' : step === 1 ? 'Continuer' : sending ? 'Un instant…' : `Réserver, ${formatPrice(total)} à payer sur place`);
+  const cta = missing || (step === 0 ? 'Choisir la date' : step === 1 ? 'Continuer' : sending ? 'Envoi…' : `Réserver, ${formatPrice(total)} à payer sur place`);
   const edit = (patch: Partial<Vehicle>) => { setNotice(''); setVeh({ ...veh, ...patch }); };
   const pickSlot = (s: Date) => { setSlot(s); setNotice(''); };
 
@@ -263,13 +262,13 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
       {step === 0 && (
         <>
           <div className="s-home">
-            <figure className="s-cover"><img src={cover} width={850} height={1400} alt="Porsche 911 GT3 RS blanche sous les néons de l'atelier, reflets nets sur la carrosserie" /></figure>
-            <h1 ref={headRef} tabIndex={-1}>Je viens nettoyer votre {kind === 'moto' ? 'moto' : 'voiture'} chez vous</h1>
+            <figure className="s-cover"><img src={cover} width={850} height={1400} alt="Porsche 911 GT3 RS blanche sous les néons de l'atelier, trois quarts avant" /></figure>
+            <h1 ref={headRef} tabIndex={-1}>Nettoyage auto et moto à domicile</h1>
             <section className="s-hero">
               <div className="s-hero-text">
                 {veh.mode === 'search' ? (
                   <>
-                    <label htmlFor="car">Votre véhicule</label>
+                    <label htmlFor="car">Véhicule</label>
                     <VehicleSearch id="car" text={veh.text} picked={named} onText={(t) => edit({ ...NO_VEHICLE, text: t })}
                                    onPick={(v) => { edit({ ...NO_VEHICLE, text: v.label, brand: v.brand, model: v.model }); showPrices(); }} />
                     <p className="s-alt"><button type="button" className="s-link" onClick={() => edit({ ...NO_VEHICLE, mode: 'moto' })}>C'est une moto</button>
@@ -284,8 +283,8 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                     <p className="s-alt"><button type="button" className="s-link" onClick={() => edit(NO_VEHICLE)}>{veh.mode === 'moto' ? "C'est une voiture ou un utilitaire" : 'Revenir à la recherche'}</button></p>
                   </>
                 )}
-                {soonest && <p className="s-soon">Prochaine place : <strong>{longDay(soonest)} à {hour(soonest)}</strong></p>}
-                <p>{FIRST_NAME && `Moi, c'est ${FIRST_NAME}. `}Je pars de Gas, à côté d'Épernon, et je me déplace de {settings.zone_a_label} à {settings.zone_b_label}. Vous me payez sur place, quand c'est fini et que vous avez fait le tour.</p>
+                {soonest && <p className="s-soon">Prochaine disponibilité : <strong>{longDay(soonest)} à {hour(soonest)}</strong></p>}
+                <p>Déplacement entre {settings.zone_a_label} et {settings.zone_b_label}, au départ de Gas (28). Paiement sur place après la prestation.</p>
               </div>
             </section>
             <div className="s-prices">
@@ -293,14 +292,14 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
             {named && res.needsGenre && (
               <fieldset className="s-ask">
                 <legend>Voiture ou utilitaire ?</legend>
-                <p>Votre modèle existe dans les deux versions. C'est écrit sur la carte grise, case J.1.</p>
+                <p>Ce modèle existe dans les deux versions. Voir la carte grise, case J.1.</p>
                 <div className="s-choices">{([['VP', 'Voiture'], ['CTTE', 'Utilitaire']] as const).map(([g, l]) => (
                   <Choice key={g} name="genre" on={veh.genre === g} onPick={() => edit({ genre: g })}><strong>{l}</strong><span>{g}</span></Choice>))}</div>
               </fieldset>
             )}
             {named && kind === 'car' && !res.needsGenre && (!res.known || (res.allowed?.length ?? 0) > 1) && (
               <fieldset className="s-ask">
-                <legend>{res.known ? 'Quelle version avez-vous ?' : 'De quel type de véhicule s\'agit-il ?'}</legend>
+                <legend>{res.known ? 'Version du véhicule' : 'Type de véhicule'}</legend>
                 <div className="s-choices">{config.vehicle_categories.filter((c) => (res.allowed ? res.allowed.includes(c.code) : c.code !== 'moto')).map((c) => (
                   <Choice key={c.code} name="cat" on={category === c.code} onPick={() => edit({ chosen: c.code })}>
                     {categoryImage(c.code) && <img src={categoryImage(c.code)!} alt="" />}<strong>{c.label}</strong><span>{CATEGORY_EXAMPLES[c.code]}</span></Choice>))}</div>
@@ -316,7 +315,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                   <Choice key={s.id} name="service" on={s.id === serviceId} onPick={() => { setNotice(''); setServiceId(s.id); }}>
                     <strong>{s.name}</strong>
                     <b className="price">{formatPrice(priceOf(s))}</b>
-                    <span>{s.description} {formatDuration(s.duration_min).replace(/ /g, '\u00a0')}.</span>
+                    <span>{s.description}</span>
                   </Choice>
                 ))}
               </div>
@@ -324,20 +323,20 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
             </fieldset>
             ) : config.services.length > 0 && (
               <section className="s-tarifs">
-                <h2 id="tarifs">Mes tarifs</h2>
+                <h2 id="tarifs">Tarifs</h2>
                 <table aria-labelledby="tarifs">
                   <thead><tr><td />{config.vehicle_categories.map((c) => <th key={c.code} scope="col">{SHORT_CATEGORY[c.code] ?? c.label}</th>)}</tr></thead>
                   <tbody>{config.services.map((s) => (
                     <tr key={s.id}><th scope="row">{s.name}</th>{config.vehicle_categories.map((c) => <td key={c.code} className="price">{formatPrice(gridPrice(config.prices, s.id, c.code, s.price_cents))}</td>)}</tr>))}</tbody>
                 </table>
-                <p className="s-help">Berlines et breaks au prix citadine, monospaces au prix SUV. J'ajoute seulement le carburant du trajet, affiché avant que vous réserviez.</p>
+                <p className="s-help">Berline et break : tarif citadine. Monospace : tarif SUV. Frais de carburant en supplément, selon la distance.</p>
               </section>
             )}
-              {config.services.length === 0 && <p>Je ne prends pas de réservation en ligne en ce moment. Appelez-moi.</p>}
+              {config.services.length === 0 && <p>Réservation en ligne fermée pour le moment.</p>}
             </div>
           </div>
           <WorkGallery>
-            {settings.phone && <p className="s-call">Une question sur l'état de votre {kind === 'moto' ? 'moto' : 'voiture'}, une tache qui résiste ? Le plus simple est de m'appeler{'\u00a0'}: <a href={tel}>{settings.phone}</a>.</p>}
+            {settings.phone && <p className="s-call">Renseignements{'\u00a0'}: <a href={tel}>{settings.phone}</a>.</p>}
           </WorkGallery>
         </>
       )}
@@ -345,29 +344,29 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
       {step === 1 && service && (
         <div className="s-wrap s-cols">
           <div>
-            <h1 ref={headRef} tabIndex={-1}>Où et quand ?</h1>
+            <h1 ref={headRef} tabIndex={-1}>Adresse et date</h1>
             {settings.home_enabled && settings.atelier_enabled && (
               <div className="s-choices">
-                <Choice name="loc" on={location === 'home'} onPick={() => { setLocation('home'); setSlot(null); }}><strong>Chez moi</strong></Choice>
+                <Choice name="loc" on={location === 'home'} onPick={() => { setLocation('home'); setSlot(null); }}><strong>À domicile</strong></Choice>
                 <Choice name="loc" on={location === 'atelier'} onPick={() => { setLocation('atelier'); setSlot(null); }}><strong>À l'atelier</strong></Choice>
               </div>
             )}
             {location === 'home' ? (
               <>
-                <label htmlFor="address">Votre adresse</label>
+                <label htmlFor="address">Adresse</label>
                 <AddressInput id="address" value={address} onChange={setAddress} placeholder="Numéro, rue, ville" />
                 {USE_DEMO_PLACES && !address && <p className="s-help">Version de test : tapez Versailles, Rambouillet ou Chartres (Lyon est volontairement trop loin).</p>}
-                {address && !quote && !quoteError && <p className="s-help" role="status">Je regarde si c'est sur ma route…</p>}
-                {quoteError && <p className="s-notice" role="alert">Je n'ai pas pu vérifier cette adresse. Choisissez-la de nouveau dans la liste.</p>}
-                {quote?.in_zone && <p className="s-yes" role="status">Je viens jusque chez vous. {fee ? `Le trajet coûte ${formatPrice(fee)}, c'est le carburant aller-retour.` : 'Le trajet est offert.'}</p>}
-                {quote && !quote.in_zone && <p className="s-notice" role="status">C'est un peu loin pour moi. {settings.phone ? <>Appelez-moi au <a href={tel}>{settings.phone}</a>, on verra si je peux m'arranger.</> : 'Contactez-moi, on verra si je peux m\'arranger.'}</p>}
+                {address && !quote && !quoteError && <p className="s-help" role="status">Vérification de l'adresse…</p>}
+                {quoteError && <p className="s-notice" role="alert">Adresse non vérifiée. Sélectionnez-la de nouveau dans la liste.</p>}
+                {quote?.in_zone && <p className="s-yes" role="status">Adresse desservie. {fee ? `Carburant aller-retour : ${formatPrice(fee)}.` : 'Pas de frais de déplacement.'}</p>}
+                {quote && !quote.in_zone && <p className="s-notice" role="status">Adresse hors zone. {settings.phone && <>Renseignements : <a href={tel}>{settings.phone}</a>.</>}</p>}
               </>
-            ) : <p className="s-yes">{settings.atelier_address || "Je vous donne l'adresse à la confirmation."}</p>}
+            ) : <p className="s-yes">{settings.atelier_address || "Adresse communiquée à la confirmation."}</p>}
 
             {notice && <p className="s-notice" role="status">{notice}</p>}
-            {inZone && (nextThree.length === 0 ? <p className="s-notice">Mon agenda est plein pour les {settings.max_days_ahead} prochains jours. Appelez-moi, une place peut se libérer.</p> : (
+            {inZone && (nextThree.length === 0 ? <p className="s-notice">Aucune disponibilité dans les {settings.max_days_ahead} prochains jours.</p> : (
               <fieldset className="s-when">
-                <legend>{allDates ? 'Choisissez un jour' : 'Mes prochaines disponibilités'}</legend>
+                <legend>{allDates ? 'Date' : 'Prochaines disponibilités'}</legend>
                 {!allDates ? (
                   <>
                     <div className="s-next">{nextThree.map((s) => (
@@ -380,11 +379,11 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                     <MonthCalendar days={days} selected={day} tz={tz} openOn={(freeDays[3] ?? freeDays[0])?.day} onSelect={(d) => { setDay(d); setSlot(null); }} />
                     {day && (daySlotsList.length ? (
                       <div className="s-hours" key={dayKeyString(day)}>
-                        <p id="h-label">À quelle heure, {longDay(daySlotsList[0])} ?</p>
+                        <p id="h-label">Heure de début, {longDay(daySlotsList[0])}</p>
                         <div role="group" aria-labelledby="h-label">{daySlotsList.map((s) => (
                           <Choice key={s.getTime()} name="hour" on={slot?.getTime() === s.getTime()} onPick={() => pickSlot(s)}><strong>{hour(s)}</strong></Choice>))}</div>
-                        {slot && <p className="s-help" role="status">J'aurai fini vers {hour(endOf(slot))}.</p>}
-                      </div>) : <p className="s-notice">Ce jour vient de se remplir. Choisissez-en un autre.</p>)}
+                        {slot && <p className="s-help" role="status">Fin prévue : {hour(endOf(slot))}.</p>}
+                      </div>) : <p className="s-notice">Cette date est complète. Choisissez-en une autre.</p>)}
                     <button type="button" className="s-link" onClick={() => setAllDates(false)}>Revenir aux prochaines disponibilités</button>
                   </>
                 )}
@@ -398,21 +397,20 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
       {step === 2 && service && slot && (
         <div className="s-wrap s-cols">
           <form ref={formRef} onSubmit={submit}>
-            <h1 ref={headRef} tabIndex={-1}>Vos coordonnées</h1>
-            <label htmlFor="name">Votre nom</label>
+            <h1 ref={headRef} tabIndex={-1}>Coordonnées</h1>
+            <label htmlFor="name">Nom</label>
             <input id="name" type="text" required minLength={2} maxLength={120} autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            <label htmlFor="phone">Votre téléphone</label>
-            <input id="phone" type="tel" required minLength={6} maxLength={30} autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} aria-describedby="phone-h" />
-            <p id="phone-h" className="s-help">Pour vous prévenir si je suis en avance ou en retard.</p>
-            <label htmlFor="email">Votre e-mail</label>
+            <label htmlFor="phone">Téléphone</label>
+            <input id="phone" type="tel" required minLength={6} maxLength={30} autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            <label htmlFor="email">E-mail</label>
             <input id="email" type="email" required maxLength={200} autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <label htmlFor="notes">Quelque chose à me signaler ? <small>Facultatif</small></label>
+            <label htmlFor="notes">Remarques <small>Facultatif</small></label>
             <textarea id="notes" rows={3} maxLength={2000} placeholder="Taches, poils d'animaux, code d'entrée…" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
             <label className="s-check"><input type="checkbox" required checked={form.acceptTerms} onChange={(e) => setForm({ ...form, acceptTerms: e.target.checked })} />
               <span>J'accepte les <a href="#cgv">conditions générales de vente</a>.</span></label>
             {needsWaiver && <label className="s-check"><input type="checkbox" required checked={form.waiver} onChange={(e) => setForm({ ...form, waiver: e.target.checked })} />
               <span>Je demande que la prestation soit réalisée avant la fin du délai de rétractation de 14 jours. Si j'annule après le début de la prestation, je reste redevable de la part déjà réalisée.</span></label>}
-            <p className="s-help">Vos coordonnées servent uniquement à ce rendez-vous. Je les efface {settings.retention_years} ans après. <a href="#confidentialite">En savoir plus</a></p>
+            <p className="s-help">Données utilisées uniquement pour ce rendez-vous, supprimées après {settings.retention_years} ans. <a href="#confidentialite">En savoir plus</a></p>
             {error && <p className="s-notice" role="alert">{error}</p>}
             <button type="submit" hidden />
           </form>

@@ -40,7 +40,7 @@ export function VehicleSearch({ id, text, picked, onText, onPick }: {
         </ul>
       )}
       <p id={`${id}-help`} className="vs-help" role="status">
-        {nothing ? 'Je ne trouve pas ce modèle. Vous pouvez le décrire vous-même.' : ''}
+        {nothing ? 'Modèle introuvable. Utilisez « Modèle absent de la liste ».' : ''}
       </p>
     </div>
   );

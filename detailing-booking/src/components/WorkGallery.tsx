@@ -27,7 +27,7 @@ function WashVideo() {
                aria-label="Lavage du capot d'une Ferrari au gant, sans son" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
         <button type="button" className="s-btn" onClick={toggle}>{playing ? 'Pause' : 'Lire'}</button>
       </div>
-      <figcaption>Le capot d'une Ferrari, lavé au gant.</figcaption>
+      <figcaption>Ferrari, lavage au gant</figcaption>
     </figure>
   );
 }
@@ -35,25 +35,25 @@ function WashVideo() {
 export function WorkGallery({ children }: { children?: React.ReactNode }) {
   return (
     <section className="s-work" aria-labelledby="work-title"><div className="s-wrap">
-      <h2 id="work-title">Quelques voitures, et une moto</h2>
+      <h2 id="work-title">Réalisations</h2>
       <div className="s-row first">
         <figure className="s-ba" style={ratio(1200 / 748)}>
           <div><span><img src={avant} width={600} height={748} loading="lazy" alt="Avant : jante de moto chromée, piquée et encrassée" /><i>Avant</i></span><span><img src={apres} width={600} height={748} loading="lazy" alt="Après : la même jante, propre et brillante" /><i>Après</i></span></div>
-          <figcaption>La même jante de moto, avant et après.</figcaption>
+          <figcaption>Jante de moto chromée</figcaption>
         </figure>
-        <Photo src={mousse} w={820} h={810} alt="Porsche 911 verte couverte de mousse, rincée au jet" text="Une 911 sous la mousse, au prélavage." />
+        <Photo src={mousse} w={820} h={810} alt="Porsche 911 verte couverte de mousse, rincée au jet" text="Porsche 911, prélavage" />
       </div>
       <div className="s-row">
         <div className="s-pair">
-          <Photo src={polissage} w={440} h={550} alt="Polissage de l'aile avant d'une Porsche bleue à la machine" text="Polissage d'une aile. Ça ne se fait pas en vitesse." />
-          <Photo src={brun} w={700} h={875} alt="Aile arrière brune d'un cabriolet Porsche, reflets nets" text="Le même soin sur un cabriolet brun, terminé." />
+          <Photo src={polissage} w={440} h={550} alt="Polissage de l'aile avant d'une Porsche bleue à la machine" text="Porsche 911, polissage" />
+          <Photo src={brun} w={700} h={875} alt="Aile arrière brune d'un cabriolet Porsche" text="Cabriolet Porsche" />
         </div>
         <div className="s-pair">
-          <Photo src={montant} w={520} h={840} alt="Deux panneaux noirs voisins : celui de gauche est net, celui de droite est couvert de micro-rayures" text="Regardez les deux panneaux noirs : le gauche est poli, le droit pas encore." />
+          <Photo src={montant} w={520} h={840} alt="Deux panneaux noirs voisins : celui de gauche est net, celui de droite est couvert de micro-rayures" text="Montant de porte : poli à gauche, non poli à droite" />
           <WashVideo />
         </div>
       </div>
-      <p className="s-help">Photos prises en atelier. Le polissage et les chromes ne sont pas compris dans les formules ci-dessus.</p>
+      <p className="s-help">Photos prises en atelier. Polissage et chromes non compris dans les formules.</p>
       {children}
     </div></section>
   );

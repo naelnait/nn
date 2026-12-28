@@ -147,5 +147,5 @@ Le moteur (créneaux, prix, zone, espace pro) est commun. Page de test autonome 
 `node scripts/build-test-link.mjs simple` ou `detaillee`, résultat dans `versions/`.
 Une fois la version choisie, supprimer l'autre écran et la variable.
 
-Coordonnées réelles sur la page de test : créer `.env.perso` (ignoré par Git) avec `VITE_PRO_NAME`,
-`VITE_PRO_FIRST_NAME` et `VITE_PRO_PHONE`, puis ajouter `--perso`. En production, elles se règlent dans l'espace pro.
+Coordonnées réelles sur la page de test : créer `.env.perso` (ignoré par Git) avec `VITE_PRO_NAME`
+et `VITE_PRO_PHONE`, puis ajouter `--perso`. En production, elles se règlent dans l'espace pro.
