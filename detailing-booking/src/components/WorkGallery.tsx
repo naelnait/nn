@@ -9,19 +9,19 @@ import mousse from '../assets/work/mousse.webp';
 import lavage from '../assets/work/lavage.mp4';
 import lavageImg from '../assets/work/lavage.webp';
 
-const PHOTOS = [
-  { src: mousse, w: 820, h: 810, alt: 'Porsche 911 verte couverte de mousse, rincée au jet', text: 'Une 911 sous la mousse, au prélavage.' },
-  { src: polissage, w: 440, h: 550, alt: "Polissage de l'aile avant d'une Porsche bleue à la machine", text: 'Polissage d\'une aile. Ça ne se fait pas en vitesse.' },
-  { src: montant, w: 520, h: 840, alt: 'Deux panneaux noirs voisins : celui de gauche est net, celui de droite est couvert de micro-rayures', text: 'Regardez les deux panneaux noirs : le gauche est poli, le droit pas encore.' },
-  { src: brun, w: 700, h: 875, alt: "Aile arrière brune d'un cabriolet Porsche, reflets nets", text: 'Le même soin sur un cabriolet brun, terminé.' },
-];
+/** Chaque image reçoit une largeur proportionnelle à son format : toutes celles d'une rangée ont la même hauteur. */
+const ratio = (a: number) => ({ '--a': a }) as React.CSSProperties;
+
+function Photo({ src, w, h, alt, text }: { src: string; w: number; h: number; alt: string; text: string }) {
+  return <figure style={ratio(w / h)}><img src={src} width={w} height={h} loading="lazy" alt={alt} /><figcaption>{text}</figcaption></figure>;
+}
 
 function WashVideo() {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const toggle = () => { const v = ref.current; if (!v) return; if (v.paused) v.play().catch(() => setPlaying(false)); else v.pause(); };
   return (
-    <figure>
+    <figure style={ratio(404 / 720)}>
       <div className="s-video">
         <video ref={ref} src={lavage} poster={lavageImg} width={404} height={720} muted loop playsInline preload="none"
                aria-label="Lavage du capot d'une Ferrari au gant, sans son" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
@@ -36,16 +36,23 @@ export function WorkGallery() {
   return (
     <section className="s-work" aria-labelledby="work-title">
       <h2 id="work-title">Quelques voitures, et une moto</h2>
-      <figure className="s-ba">
-        <div><img src={avant} width={600} height={748} loading="lazy" alt="Avant : jante de moto chromée, piquée et encrassée" /><img src={apres} width={600} height={748} loading="lazy" alt="Après : la même jante, propre et brillante" /></div>
-        <figcaption>La même jante de moto, avant et après.</figcaption>
-      </figure>
-      <ul className="s-gallery">
-        {PHOTOS.map((p) => (
-          <li key={p.src}><figure><img src={p.src} width={p.w} height={p.h} loading="lazy" alt={p.alt} /><figcaption>{p.text}</figcaption></figure></li>
-        ))}
-        <li><WashVideo /></li>
-      </ul>
+      <div className="s-row first">
+        <figure className="s-ba" style={ratio(1200 / 748)}>
+          <div><img src={avant} width={600} height={748} loading="lazy" alt="Avant : jante de moto chromée, piquée et encrassée" /><img src={apres} width={600} height={748} loading="lazy" alt="Après : la même jante, propre et brillante" /></div>
+          <figcaption>La même jante de moto, avant et après.</figcaption>
+        </figure>
+        <Photo src={mousse} w={820} h={810} alt="Porsche 911 verte couverte de mousse, rincée au jet" text="Une 911 sous la mousse, au prélavage." />
+      </div>
+      <div className="s-row">
+        <div className="s-pair">
+          <Photo src={polissage} w={440} h={550} alt="Polissage de l'aile avant d'une Porsche bleue à la machine" text="Polissage d'une aile. Ça ne se fait pas en vitesse." />
+          <Photo src={brun} w={700} h={875} alt="Aile arrière brune d'un cabriolet Porsche, reflets nets" text="Le même soin sur un cabriolet brun, terminé." />
+        </div>
+        <div className="s-pair">
+          <Photo src={montant} w={520} h={840} alt="Deux panneaux noirs voisins : celui de gauche est net, celui de droite est couvert de micro-rayures" text="Regardez les deux panneaux noirs : le gauche est poli, le droit pas encore." />
+          <WashVideo />
+        </div>
+      </div>
       <p className="s-help">Photos prises en atelier. Le polissage et les chromes ne sont pas compris dans les formules ci-dessus.</p>
     </section>
   );

@@ -16,6 +16,7 @@ import { BookingError, type BookingResult, type Interval, type LocationType, typ
 import { CATEGORY_EXAMPLES, displayBrand, displayModel, gridPrice, resolveCategory, resolveVehicle, vehicleKey } from '../lib/vehicles';
 import '../simple.css';
 
+const FIRST_NAME: string = import.meta.env.VITE_PRO_FIRST_NAME ?? '';
 const IS_TEST_LINK = import.meta.env.VITE_TEST_LINK === '1';
 const SHORT_CATEGORY: Record<string, string> = { moto: 'Moto', citadine: 'Citadine', suv: 'SUV', utilitaire: 'Utilitaire' };
 
@@ -153,7 +154,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
 
   const tz = settings.timezone;
   const tel = settings.phone ? `tel:${settings.phone.replace(/\s/g, '')}` : '';
-  const hour = (d: Date) => { const p = zonedParts(d, tz); return `${p.hour} h${p.minute ? ` ${String(p.minute).padStart(2, '0')}` : ''}`; };
+  const hour = (d: Date) => { const p = zonedParts(d, tz); return `${p.hour}\u00a0h${p.minute ? `\u00a0${String(p.minute).padStart(2, '0')}` : ''}`; };
   const longDay = (d: Date) => {
     const k = dayKeyOf(d, tz), today = dayKeyOf(now, tz);
     const s = d.toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' });
@@ -249,7 +250,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
   return (
     <Shell hidden={hidden} name={settings.business_name} tel={tel} phone={settings.phone}
       bar={
-        <div className="s-bar">
+        step === 0 && !named ? null : <div className="s-bar">
           <div className="s-wrap">
             {service && category && <p className="s-bar-sum"><strong>{formatPrice(total)}</strong><span>{service.name}{slot && step > 0 ? `, ${longDay(slot)} à ${hour(slot)}` : `, ${carName}`}</span></p>}
             <button type="button" className="s-btn" disabled={!!missing || sending} aria-busy={sending}
@@ -262,10 +263,10 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
       {step === 0 && (
         <>
           <section className="s-hero s-wrap">
-              <figure className="s-cover"><img src={cover} width={878} height={770} alt="Porsche 911 GT3 RS blanche dans l'atelier, reflets nets sur la carrosserie" /></figure>
+              <figure className="s-cover"><img src={cover} width={850} height={770} alt="Porsche 911 GT3 RS blanche dans l'atelier, reflets nets sur la carrosserie" /></figure>
               <div className="s-hero-text">
                 <h1 ref={headRef} tabIndex={-1}>Je viens nettoyer votre {kind === 'moto' ? 'moto' : 'voiture'} chez vous</h1>
-                <p>Je pars de Gas, à côté d'Épernon, et je me déplace de {settings.zone_a_label} à {settings.zone_b_label}. Vous me payez sur place, quand c'est fini et que vous avez fait le tour.</p>
+                <p>{FIRST_NAME && `Moi, c'est ${FIRST_NAME}. `}Je pars de Gas, à côté d'Épernon, et je me déplace de {settings.zone_a_label} à {settings.zone_b_label}. Vous me payez sur place, quand c'est fini et que vous avez fait le tour.</p>
                 {soonest && <p className="s-soon">Prochaine place : <strong>{longDay(soonest)} à {hour(soonest)}</strong></p>}
                 {veh.mode === 'search' ? (
                   <>
@@ -273,7 +274,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                     <VehicleSearch id="car" text={veh.text} picked={named} onText={(t) => edit({ ...NO_VEHICLE, text: t })}
                                    onPick={(v) => { edit({ ...NO_VEHICLE, text: v.label, brand: v.brand, model: v.model }); showPrices(); }} />
                     <p className="s-alt"><button type="button" className="s-link" onClick={() => edit({ ...NO_VEHICLE, mode: 'moto' })}>C'est une moto</button>
-                      <button type="button" className="s-link" onClick={() => edit({ ...NO_VEHICLE, mode: 'manual' })}>Mon modèle n'est pas dans la liste</button></p>
+                      <button type="button" className="s-link" onClick={() => edit({ ...NO_VEHICLE, mode: 'manual' })}>Modèle absent de la liste</button></p>
                   </>
                 ) : (
                   <>
@@ -307,15 +308,17 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
             {category ? (
             <fieldset className="s-offer">
               <legend>{carName}</legend>
+              <div className="s-offer-in">
               <CarStage src={img?.src ?? null} sub={img && !img.exact ? 'Photo d\'un véhicule du même type' : undefined} />
               <div className="s-offers">
                 {config.services.map((s) => (
                   <Choice key={s.id} name="service" on={s.id === serviceId} onPick={() => { setNotice(''); setServiceId(s.id); }}>
                     <strong>{s.name}</strong>
                     <b className="price">{formatPrice(priceOf(s))}</b>
-                    <span>{s.description} {formatDuration(s.duration_min)}.</span>
+                    <span>{s.description} {formatDuration(s.duration_min).replace(/ /g, '\u00a0')}.</span>
                   </Choice>
                 ))}
+              </div>
               </div>
             </fieldset>
             ) : config.services.length > 0 && (
@@ -331,7 +334,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
             )}
               {config.services.length === 0 && <p>Je ne prends pas de réservation en ligne en ce moment. Appelez-moi.</p>}
             <WorkGallery />
-            {settings.phone && <p className="s-call">Une question sur l'état de votre {kind === 'moto' ? 'moto' : 'voiture'}, une tache qui résiste ? Le plus simple est de m'appeler : <a href={tel}>{settings.phone}</a>.</p>}
+            {settings.phone && <p className="s-call">Une question sur l'état de votre {kind === 'moto' ? 'moto' : 'voiture'}, une tache qui résiste ? Le plus simple est de m'appeler{'\u00a0'}: <a href={tel}>{settings.phone}</a>.</p>}
           </div>
         </>
       )}
@@ -385,7 +388,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
               </fieldset>
             ))}
           </div>
-          <aside className="s-card" aria-label="Votre choix"><CarStage src={img?.src ?? null} label={carName} size="sm" />{recap}</aside>
+          <aside className="s-card" aria-label="Votre choix"><CarStage src={img?.src ?? null} size="sm" />{recap}</aside>
         </div>
       )}
 
@@ -410,7 +413,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
             {error && <p className="s-notice" role="alert">{error}</p>}
             <button type="submit" hidden />
           </form>
-          <aside className="s-card show" aria-label="Récapitulatif"><CarStage src={img?.src ?? null} label={carName} size="sm" />{recap}<p className="s-help">Prix TTC.</p></aside>
+          <aside className="s-card show" aria-label="Récapitulatif"><CarStage src={img?.src ?? null} size="sm" />{recap}<p className="s-help">Prix TTC.</p></aside>
         </div>
       )}
     </Shell>

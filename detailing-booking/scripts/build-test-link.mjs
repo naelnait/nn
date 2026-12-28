@@ -3,12 +3,14 @@ import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Usage : node scripts/build-test-link.mjs [detaillee|simple]
+// Usage : node scripts/build-test-link.mjs [detaillee|simple] [--perso]
+// --perso : coordonnées réelles lues dans .env.perso (non versionné), rien n'est écrit dans versions/.
+const perso = process.argv.includes('--perso');
 const variant = process.argv[2] === 'simple' ? 'simple' : 'detaillee';
 const TITLE = variant === 'simple' ? 'Réservation Detailing simple' : 'Réservation Detailing détaillée';
 const PATH = variant === 'simple' ? 'On cherche son véhicule, on choisit une formule, puis une adresse et un horaire, en trois écrans.' : 'On choisit une formule, son véhicule, une adresse et un créneau dans un calendrier.';
 const out = 'dist-test-link/index.html';
-execSync('npx vite build --outDir dist-test-link --emptyOutDir', { stdio: 'inherit', env: { ...process.env, VITE_TEST_LINK: '1', VITE_VARIANT: variant } });
+execSync(`npx vite build --outDir dist-test-link --emptyOutDir${perso ? ' --mode perso' : ''}`, { stdio: 'inherit', env: { ...process.env, VITE_TEST_LINK: '1', VITE_VARIANT: variant } });
 const dir = 'dist-test-link/assets';
 const files = readdirSync(dir);
 const js = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(dir, f), 'utf8'));
@@ -33,5 +35,5 @@ const html = `<!DOCTYPE html>
 </html>
 `;
 writeFileSync(out, html);
-writeFileSync(`versions/${variant}.html`, html);
+if (!perso) writeFileSync(`versions/${variant}.html`, html);
 console.log(`Page de test : ${out} (${(html.length / 1024).toFixed(0)} Ko)`);

@@ -17,13 +17,13 @@ interface DemoDb {
 }
 
 // v3 : grille de prix par catégorie (4 catégories), départ à Gas (les données démo antérieures sont abandonnées)
-const KEY = 'detailing-demo-db-v6';
+const KEY = 'detailing-demo-db-v7';
 const SESSION_KEY = 'detailing-demo-admin';
 export const DEMO_ADMIN = { email: 'admin@demo.fr', password: 'demo' };
 
 export const DEFAULT_SETTINGS: Settings = {
-  business_name: 'Detailing Auto & Moto',
-  phone: '06 00 00 00 00',
+  business_name: import.meta.env.VITE_PRO_NAME || 'Detailing Auto & Moto',
+  phone: import.meta.env.VITE_PRO_PHONE || '06 00 00 00 00',
   email: 'contact@exemple.fr',
   timezone: 'Europe/Paris',
   slot_step_min: 30,

@@ -4,3 +4,6 @@ dist
 .env.local
 .wrangler
 dist-test-link
+
+# Coordonnées réelles, jamais versionnées
+.env.perso
