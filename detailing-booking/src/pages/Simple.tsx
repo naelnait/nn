@@ -17,7 +17,7 @@ import { CATEGORY_EXAMPLES, displayBrand, displayModel, gridPrice, resolveCatego
 import '../simple.css';
 
 const IS_TEST_LINK = import.meta.env.VITE_TEST_LINK === '1';
-const STEPS = ['Voiture', 'Rendez-vous', 'Coordonnées'] as const;
+const SHORT_CATEGORY: Record<string, string> = { moto: 'Moto', citadine: 'Citadine', suv: 'SUV', utilitaire: 'Utilitaire' };
 
 interface Vehicle { mode: 'search' | 'manual' | 'moto'; text: string; brand: string; model: string; chosen: string; genre: '' | 'VP' | 'CTTE' }
 const NO_VEHICLE: Vehicle = { mode: 'search', text: '', brand: '', model: '', chosen: '', genre: '' };
@@ -83,7 +83,6 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
   const carName = found ? `${displayBrand(found.brand)} ${displayModel(found.model)}` : named ? `${veh.brand.trim()} ${veh.model.trim()}` : '';
   const img = carImage(found?.brand ?? null, found?.model ?? null, category ?? (kind === 'moto' ? 'moto' : null));
   const priceOf = (s: { id: string; price_cents: number }) => gridPrice(config?.prices ?? [], s.id, category, s.price_cents);
-  const lowest = (id: string, fallback: number) => Math.min(fallback, ...(config?.prices ?? []).filter((p) => p.service_id === id).map((p) => p.price_cents));
   const service = config?.services.find((s) => s.id === serviceId) ?? null;
 
   // Créneaux
@@ -102,6 +101,17 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
   }, [rules, service, settings, buffer, now]);
   const freeDays = days.filter((d) => d.free);
   const nextThree = freeDays.slice(0, 3).map((d) => d.slots[0]);
+  // Première place libre pour la formule la plus longue : elle convient donc aux autres
+  const soonest = useMemo(() => {
+    if (!rules || !config || !settings) return null;
+    const longest = Math.max(0, ...config.services.map((s) => s.duration_min));
+    let d = dayKeyOf(now, settings.timezone);
+    for (let i = 0; longest && i <= settings.max_days_ahead; i++, d = addDays(d, 1)) {
+      const first = daySlots(d, longest, buffer, rules)[0];
+      if (first) return first;
+    }
+    return null;
+  }, [rules, config, settings, buffer, now]);
   const daySlotsList = day ? days.find((d) => sameDay(d.day, day))?.slots ?? [] : [];
 
   const go = useCallback((n: number) => {
@@ -118,10 +128,10 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
   }, [screen]);
   // Sur téléphone, amène la photo et les prix à l'écran dès que le véhicule est reconnu
   const showPrices = () => requestAnimationFrame(() => {
-    const stage = document.querySelector<HTMLElement>('.s-hero .car-stage');
-    if (!stage || window.innerWidth >= 900) return;
+    const offer = document.querySelector<HTMLElement>('.s-offer');
+    if (!offer || window.innerWidth >= 900) return;
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    stage.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    offer.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
   });
 
   // Temps réel : le créneau choisi vient d'être pris ailleurs
@@ -247,24 +257,19 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
           </div>
         </div>
       }>
-      <nav className="s-steps s-wrap" aria-label="Étapes de la réservation">
-        <ol>{STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? 'step' : undefined} className={i < step ? 'past' : ''}>
-            {i < step ? <button type="button" onClick={() => go(i)}>{s}</button> : <span>{s}</span>}
-          </li>
-        ))}</ol>
-      </nav>
+      {step > 0 && <p className="s-back s-wrap"><button type="button" className="s-link" onClick={() => go(step - 1)}>← {step === 1 ? 'Véhicule et formule' : 'Date et adresse'}</button><span>Étape {step + 1} sur 3</span></p>}
 
       {step === 0 && (
         <>
-          <section className="s-hero">
-            <div className="s-wrap">
+          <section className="s-hero s-wrap">
+              <figure className="s-cover"><img src={cover} width={878} height={770} alt="Porsche 911 GT3 RS blanche dans l'atelier, reflets nets sur la carrosserie" /></figure>
               <div className="s-hero-text">
                 <h1 ref={headRef} tabIndex={-1}>Je viens nettoyer votre {kind === 'moto' ? 'moto' : 'voiture'} chez vous</h1>
-                <p>{settings.zone_a_label}, {settings.zone_b_label} et les communes entre les deux. Vous réglez sur place, une fois le travail fini.</p>
+                <p>Je pars de Gas, à côté d'Épernon, et je me déplace de {settings.zone_a_label} à {settings.zone_b_label}. Vous me payez sur place, quand c'est fini et que vous avez fait le tour.</p>
+                {soonest && <p className="s-soon">Prochaine place : <strong>{longDay(soonest)} à {hour(soonest)}</strong></p>}
                 {veh.mode === 'search' ? (
                   <>
-                    <label htmlFor="car">Quel est votre véhicule ?</label>
+                    <label htmlFor="car">Votre véhicule</label>
                     <VehicleSearch id="car" text={veh.text} picked={named} onText={(t) => edit({ ...NO_VEHICLE, text: t })}
                                    onPick={(v) => { edit({ ...NO_VEHICLE, text: v.label, brand: v.brand, model: v.model }); showPrices(); }} />
                     <p className="s-alt"><button type="button" className="s-link" onClick={() => edit({ ...NO_VEHICLE, mode: 'moto' })}>C'est une moto</button>
@@ -280,9 +285,6 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                   </>
                 )}
               </div>
-              {named || kind === 'moto' ? <CarStage src={img?.src ?? null} label={carName || undefined} sub={carName && img && !img.exact ? 'Photo d\'un véhicule du même type' : undefined} dark />
-                : <figure className="s-cover"><img src={cover} width={878} height={770} alt="Porsche 911 GT3 RS blanche dans l'atelier, reflets nets sur la carrosserie" /></figure>}
-            </div>
           </section>
           <div className="s-wrap">
             {notice && <p className="s-notice" role="status">{notice}</p>}
@@ -302,21 +304,34 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                     {categoryImage(c.code) && <img src={categoryImage(c.code)!} alt="" />}<strong>{c.label}</strong><span>{CATEGORY_EXAMPLES[c.code]}</span></Choice>))}</div>
               </fieldset>
             )}
-            <fieldset className="s-services">
-              <legend>{category ? `Vos prix pour ${carName}` : 'Que faut-il nettoyer ?'}</legend>
+            {category ? (
+            <fieldset className="s-offer">
+              <legend>{carName}</legend>
+              <CarStage src={img?.src ?? null} sub={img && !img.exact ? 'Photo d\'un véhicule du même type' : undefined} />
               <div className="s-offers">
                 {config.services.map((s) => (
                   <Choice key={s.id} name="service" on={s.id === serviceId} onPick={() => { setNotice(''); setServiceId(s.id); }}>
                     <strong>{s.name}</strong>
-                    <b className="price">{!category && <small>dès </small>}{formatPrice(category ? priceOf(s) : lowest(s.id, s.price_cents))}</b>
-                    <span>{s.description}</span>
-                    <span>Comptez {formatDuration(s.duration_min)}.</span>
+                    <b className="price">{formatPrice(priceOf(s))}</b>
+                    <span>{s.description} {formatDuration(s.duration_min)}.</span>
                   </Choice>
                 ))}
               </div>
-              {config.services.length === 0 && <p>Je ne prends pas de réservation en ligne en ce moment. Appelez-moi.</p>}
             </fieldset>
+            ) : config.services.length > 0 && (
+              <section className="s-tarifs">
+                <h2 id="tarifs">Mes tarifs</h2>
+                <table aria-labelledby="tarifs">
+                  <thead><tr><td />{config.vehicle_categories.map((c) => <th key={c.code} scope="col">{SHORT_CATEGORY[c.code] ?? c.label}</th>)}</tr></thead>
+                  <tbody>{config.services.map((s) => (
+                    <tr key={s.id}><th scope="row">{s.name}</th>{config.vehicle_categories.map((c) => <td key={c.code} className="price">{formatPrice(gridPrice(config.prices, s.id, c.code, s.price_cents))}</td>)}</tr>))}</tbody>
+                </table>
+                <p className="s-help">Berlines et breaks au prix citadine, monospaces au prix SUV. J'ajoute seulement le carburant du trajet, affiché avant que vous réserviez.</p>
+              </section>
+            )}
+              {config.services.length === 0 && <p>Je ne prends pas de réservation en ligne en ce moment. Appelez-moi.</p>}
             <WorkGallery />
+            {settings.phone && <p className="s-call">Une question sur l'état de votre {kind === 'moto' ? 'moto' : 'voiture'}, une tache qui résiste ? Le plus simple est de m'appeler : <a href={tel}>{settings.phone}</a>.</p>}
           </div>
         </>
       )}
@@ -377,7 +392,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
       {step === 2 && service && slot && (
         <div className="s-wrap s-cols">
           <form ref={formRef} onSubmit={submit}>
-            <h1 ref={headRef} tabIndex={-1}>À qui ai-je affaire ?</h1>
+            <h1 ref={headRef} tabIndex={-1}>Vos coordonnées</h1>
             <label htmlFor="name">Votre nom</label>
             <input id="name" type="text" required minLength={2} maxLength={120} autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             <label htmlFor="phone">Votre téléphone</label>
@@ -410,7 +425,7 @@ function Choice({ name, on, onPick, children }: { name: string; on: boolean; onP
 function Shell({ hidden, name, tel, phone, bar, children }: { hidden: boolean; name?: string; tel?: string; phone?: string; bar?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="simple" hidden={hidden}>
-      <header className="s-top"><div className="s-wrap"><strong>{name}</strong>{tel && <a href={tel} aria-label={`Appeler le ${phone}`}><span className="verb">Appeler</span><span className="num">{phone}</span></a>}</div></header>
+      <header className="s-top"><div className="s-wrap"><strong>{name}</strong>{tel && <a href={tel} aria-label={`Appeler le ${phone}`}>{phone}</a>}</div></header>
       <main id={hidden ? undefined : 'contenu'} tabIndex={-1}>{children}</main>
       <footer className="s-foot s-wrap"><a href="#mentions-legales">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="#cgv">CGV</a><a href="#credits">Crédits photos</a><a href="#admin">Espace pro</a></footer>
       {bar}

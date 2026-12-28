@@ -17,7 +17,7 @@ interface DemoDb {
 }
 
 // v3 : grille de prix par catégorie (4 catégories), départ à Gas (les données démo antérieures sont abandonnées)
-const KEY = 'detailing-demo-db-v5';
+const KEY = 'detailing-demo-db-v6';
 const SESSION_KEY = 'detailing-demo-admin';
 export const DEMO_ADMIN = { email: 'admin@demo.fr', password: 'demo' };
 

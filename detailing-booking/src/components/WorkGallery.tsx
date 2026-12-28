@@ -10,10 +10,10 @@ import lavage from '../assets/work/lavage.mp4';
 import lavageImg from '../assets/work/lavage.webp';
 
 const PHOTOS = [
-  { src: mousse, w: 820, h: 810, alt: 'Porsche 911 verte couverte de mousse, rincée au jet', text: 'Prélavage à la mousse' },
-  { src: polissage, w: 440, h: 550, alt: "Polissage de l'aile avant d'une Porsche bleue à la machine", text: 'Polissage à la machine' },
-  { src: montant, w: 520, h: 840, alt: 'Deux panneaux noirs voisins : celui de gauche est net, celui de droite est couvert de micro-rayures', text: 'À gauche poli, à droite avec ses micro-rayures' },
-  { src: brun, w: 700, h: 875, alt: "Aile arrière brune d'un cabriolet Porsche, reflets nets", text: 'Carrosserie terminée' },
+  { src: mousse, w: 820, h: 810, alt: 'Porsche 911 verte couverte de mousse, rincée au jet', text: 'Une 911 sous la mousse, au prélavage.' },
+  { src: polissage, w: 440, h: 550, alt: "Polissage de l'aile avant d'une Porsche bleue à la machine", text: 'Polissage d\'une aile. Ça ne se fait pas en vitesse.' },
+  { src: montant, w: 520, h: 840, alt: 'Deux panneaux noirs voisins : celui de gauche est net, celui de droite est couvert de micro-rayures', text: 'Regardez les deux panneaux noirs : le gauche est poli, le droit pas encore.' },
+  { src: brun, w: 700, h: 875, alt: "Aile arrière brune d'un cabriolet Porsche, reflets nets", text: 'Le même soin sur un cabriolet brun, terminé.' },
 ];
 
 function WashVideo() {
@@ -25,9 +25,9 @@ function WashVideo() {
       <div className="s-video">
         <video ref={ref} src={lavage} poster={lavageImg} width={404} height={720} muted loop playsInline preload="none"
                aria-label="Lavage du capot d'une Ferrari au gant, sans son" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-        <button type="button" className="s-btn" onClick={toggle}>{playing ? 'Pause' : 'Voir la vidéo'}</button>
+        <button type="button" className="s-btn" onClick={toggle}>{playing ? 'Pause' : 'Lire'}</button>
       </div>
-      <figcaption>Lavage au gant</figcaption>
+      <figcaption>Le capot d'une Ferrari, lavé au gant.</figcaption>
     </figure>
   );
 }
@@ -35,18 +35,18 @@ function WashVideo() {
 export function WorkGallery() {
   return (
     <section className="s-work" aria-labelledby="work-title">
-      <h2 id="work-title">Mon travail</h2>
-      <div className="s-ba">
-        <figure><img src={avant} width={600} height={748} loading="lazy" alt="Jante de moto chromée, piquée et encrassée" /><figcaption><strong>Avant</strong></figcaption></figure>
-        <figure><img src={apres} width={600} height={748} loading="lazy" alt="La même jante chromée, propre et brillante" /><figcaption><strong>Après</strong></figcaption></figure>
-      </div>
+      <h2 id="work-title">Quelques voitures, et une moto</h2>
+      <figure className="s-ba">
+        <div><img src={avant} width={600} height={748} loading="lazy" alt="Avant : jante de moto chromée, piquée et encrassée" /><img src={apres} width={600} height={748} loading="lazy" alt="Après : la même jante, propre et brillante" /></div>
+        <figcaption>La même jante de moto, avant et après.</figcaption>
+      </figure>
       <ul className="s-gallery">
         {PHOTOS.map((p) => (
           <li key={p.src}><figure><img src={p.src} width={p.w} height={p.h} loading="lazy" alt={p.alt} /><figcaption>{p.text}</figcaption></figure></li>
         ))}
         <li><WashVideo /></li>
       </ul>
-      <p className="s-help">Photos prises en atelier. Le polissage et la rénovation des chromes ne sont pas compris dans les formules ci-dessus.</p>
+      <p className="s-help">Photos prises en atelier. Le polissage et les chromes ne sont pas compris dans les formules ci-dessus.</p>
     </section>
   );
 }

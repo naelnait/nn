@@ -31,6 +31,6 @@ Photos de véhicules issues de Wikimedia Commons, sous licence libre. Chaque ima
 | Volkswagen Polo | [2019 Volkswagen Polo SEL TSI - 999cc 1.0 (115PS) Petrol - Flash Red - 03-2024, Side.jpg](https://commons.wikimedia.org/wiki/File:2019_Volkswagen_Polo_SEL_TSI_-_999cc_1.0_(115PS)_Petrol_-_Flash_Red_-_03-2024,_Side.jpg) | Harvey Bold | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | Volkswagen Touran | [Volkswagen Touran facelift II (side).JPG](https://commons.wikimedia.org/wiki/File:Volkswagen_Touran_facelift_II_(side).JPG) | Miloslav Rejha | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 
-Polices : Inter, Barlow Condensed et Figtree, sous licence SIL Open Font License 1.1.
+Polices : Inter, Barlow Condensed et Libre Franklin, sous licence SIL Open Font License 1.1.
 
 Photos et vidéo de réalisations (`src/assets/work/`) : fournies par le professionnel, tous droits réservés.
