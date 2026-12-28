@@ -8,7 +8,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 SRC, OUT, CAT = sys.argv[1:4]
-FRAMES = int(sys.argv[4]) if len(sys.argv) > 4 else 24
+FRAMES = int(sys.argv[4]) if len(sys.argv) > 4 else 48
 WIDTH = int(sys.argv[5]) if len(sys.argv) > 5 else 800
 SAMPLES = int(sys.argv[6]) if len(sys.argv) > 6 else 64
 # fichier, rotation pour orienter l'avant vers +X, longueur réelle en mètres

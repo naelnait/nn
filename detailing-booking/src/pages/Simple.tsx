@@ -10,6 +10,7 @@ import { VehicleSearch } from '../components/VehicleSearch';
 import { vehicleStill } from '../lib/vehicles3d';
 import { USE_DEMO_PLACES, type AddressSuggestion } from '../lib/geocode';
 import { buildIcs, downloadIcs } from '../lib/ics';
+import { calm, moveTo } from '../lib/transition';
 import { bufferAfter, checkSlot, daySlots, rulesFrom } from '../lib/slots';
 import { addDays, dayKeyOf, dayKeyString, formatPrice, sameDay, zonedParts, type DayKey } from '../lib/time';
 import { BookingError, type BookingResult, type Interval, type LocationType, type PublicConfig, type TravelQuote } from '../lib/types';
@@ -113,9 +114,12 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
   }, [rules, config, settings, buffer, now]);
   const daySlotsList = day ? days.find((d) => sameDay(d.day, day))?.slots ?? [] : [];
 
-  const go = useCallback((n: number) => {
-    setStep(n);
-  }, []);
+  /** Change d'écran ; `also` regroupe les autres changements, pour que tout bascule en même temps. */
+  const at = useRef(step);
+  at.current = step;
+  const go = useCallback((n: number, also?: () => void) => moveTo(() => { also?.(); setStep(n); }, n < at.current), []);
+  /** Réservation acceptée : le créneau devient occupé par ce client, ce n'est pas un conflit. */
+  const booked = useRef(false);
   // Nouvel écran : retour en haut, focus sur le titre (pas au premier affichage)
   const screen = done ? 'done' : step;
   const shown = useRef<typeof screen>(0);
@@ -129,17 +133,15 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
   const showPrices = () => requestAnimationFrame(() => {
     const offer = document.querySelector<HTMLElement>('.s-offer');
     if (!offer || window.innerWidth >= 900) return;
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    offer.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    offer.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
   });
 
   // Temps réel : le créneau choisi vient d'être pris ailleurs
   useEffect(() => {
-    if (!slot || !rules || !service || done) return;
+    if (!slot || !rules || !service || done || booked.current) return;
     if (checkSlot(slot, service.duration_min, buffer, rules) === null) return;
-    setSlot(null);
-    if (step === 2) go(1);
-    if (step > 0) setNotice("Ce créneau n'est plus disponible. Choisissez-en un autre.");
+    const lost = () => { setSlot(null); if (step > 0) setNotice("Ce créneau n'est plus disponible. Choisissez-en un autre."); };
+    if (step === 2) go(1, lost); else lost();
   }, [rules, slot, service, buffer, step, done, go]);
 
   if (loadError && !config) {
@@ -193,10 +195,10 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
               id: done.id, start: done.start, end: done.end, title: `${settings.business_name} : ${done.service}`, location: done.place,
               description: `Total : ${formatPrice(done.total_cents)}${settings.phone ? `\nContact : ${settings.phone}` : ''}`,
             }))}>Ajouter à mon agenda</button>}
-            <button type="button" className="s-link" onClick={() => {
-              setDone(null); setVeh(NO_VEHICLE); setServiceId(''); setSlot(null); setDay(null); setAllDates(false);
-              setForm((f) => ({ ...f, notes: '', acceptTerms: false, waiver: false })); go(0);
-            }}>Réserver pour un autre véhicule</button>
+            <button type="button" className="s-link" onClick={() => go(0, () => {
+              booked.current = false; setDone(null); setVeh(NO_VEHICLE); setServiceId(''); setSlot(null); setDay(null); setAllDates(false);
+              setForm((f) => ({ ...f, notes: '', acceptTerms: false, waiver: false }));
+            })}>Réserver pour un autre véhicule</button>
           </div>
         </div>
       </Shell>
@@ -216,14 +218,16 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
         address: location === 'home' ? address?.label ?? '' : '', lat: location === 'home' ? address?.lat ?? null : null, lon: location === 'home' ? address?.lon ?? null : null,
         notes: form.notes, accept_terms: form.acceptTerms, waiver: form.waiver,
       });
-      setDone({
+      booked.current = true;
+      const summary: Done = {
         ...r, service: service.name, car: carName, category, start: slot, end: endOf(slot),
         place: location === 'home' ? address?.label ?? '' : settings.atelier_address || "À l'atelier", home: location === 'home',
-      });
+      };
+      moveTo(() => setDone(summary));
     } catch (err) {
       if (err instanceof BookingError && err.code === 'SLOT_TAKEN') {
-        setSlot(null); void refresh(); go(1); setNotice("Ce créneau n'est plus disponible. Choisissez-en un autre.");
-      } else if (err instanceof BookingError && err.code.startsWith('VEHICLE')) { go(0); setNotice(err.message); }
+        void refresh(); go(1, () => { setSlot(null); setNotice("Ce créneau n'est plus disponible. Choisissez-en un autre."); });
+      } else if (err instanceof BookingError && err.code.startsWith('VEHICLE')) go(0, () => setNotice(err.message));
       else setError(err instanceof BookingError ? err.message : "Échec de l'envoi. Réessayez.");
     } finally { setSending(false); }
   };
@@ -251,9 +255,9 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
       bar={
         step === 0 && !named ? null : <div className="s-bar">
           <div className="s-wrap">
-            {service && category && <p className="s-bar-sum"><strong>{formatPrice(total)}</strong><span>{service.name}{slot && step > 0 ? `, ${longDay(slot)} à ${hour(slot)}` : `, ${carName}`}</span></p>}
+            {service && category && <p className="s-bar-sum"><strong key={total}>{formatPrice(total)}</strong><span>{service.name}{slot && step > 0 ? `, ${longDay(slot)} à ${hour(slot)}` : `, ${carName}`}</span></p>}
             <button type="button" className="s-btn" disabled={!!missing || sending} aria-busy={sending}
-                    onClick={() => (step === 2 ? void submit() : go(step + 1))}>{cta}</button>
+                    onClick={() => (step === 2 ? void submit() : go(step + 1))}><span key={cta}>{cta}</span></button>
           </div>
         </div>
       }>
@@ -307,7 +311,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
             )}
             {category ? (
             <fieldset className="s-offer">
-              <legend>{carName}</legend>
+              <legend><span key={carName}>{carName}</span></legend>
               <div className="s-offer-in">
               <Vehicle3D category={category} turn />
               <div className="s-offers">
@@ -356,7 +360,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                 <label htmlFor="address">Adresse</label>
                 <AddressInput id="address" value={address} onChange={setAddress} placeholder="Numéro, rue, ville" />
                 {USE_DEMO_PLACES && !address && <p className="s-help">Version de test : tapez Versailles, Rambouillet ou Chartres (Lyon est volontairement trop loin).</p>}
-                {address && !quote && !quoteError && <p className="s-help" role="status">Vérification de l'adresse…</p>}
+                {address && !quote && !quoteError && <p className="s-help s-late" role="status">Vérification de l'adresse…</p>}
                 {quoteError && <p className="s-notice" role="alert">Adresse non vérifiée. Sélectionnez-la de nouveau dans la liste.</p>}
                 {quote?.in_zone && <p className="s-yes" role="status">Adresse desservie. {fee ? `Carburant aller-retour : ${formatPrice(fee)}.` : 'Pas de frais de déplacement.'}</p>}
                 {quote && !quote.in_zone && <p className="s-notice" role="status">Adresse hors zone. {settings.phone && <>Renseignements : <a href={tel}>{settings.phone}</a>.</>}</p>}
@@ -368,14 +372,14 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
               <fieldset className="s-when">
                 <legend>{allDates ? 'Date' : 'Prochaines disponibilités'}</legend>
                 {!allDates ? (
-                  <>
+                  <div className="s-swap" key="next">
                     <div className="s-next">{nextThree.map((s) => (
                       <Choice key={s.getTime()} name="next" on={slot?.getTime() === s.getTime()} onPick={() => pickSlot(s)}>
                         <strong>{cap(longDay(s))}</strong><span>de {hour(s)} à {hour(endOf(s))}</span></Choice>))}</div>
                     <button type="button" className="s-btn quiet" onClick={() => { setAllDates(true); setDay(null); }}>Voir d'autres dates et horaires</button>
-                  </>
+                  </div>
                 ) : (
-                  <>
+                  <div className="s-swap" key="all">
                     <MonthCalendar days={days} selected={day} tz={tz} openOn={(freeDays[3] ?? freeDays[0])?.day} onSelect={(d) => { setDay(d); setSlot(null); }} />
                     {day && (daySlotsList.length ? (
                       <div className="s-hours" key={dayKeyString(day)}>
@@ -385,7 +389,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                         {slot && <p className="s-help" role="status">Fin prévue : {hour(endOf(slot))}.</p>}
                       </div>) : <p className="s-notice">Cette date est complète. Choisissez-en une autre.</p>)}
                     <button type="button" className="s-link" onClick={() => setAllDates(false)}>Revenir aux prochaines disponibilités</button>
-                  </>
+                  </div>
                 )}
               </fieldset>
             ))}

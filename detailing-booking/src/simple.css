@@ -73,7 +73,10 @@
 
 /* Choix : lignes séparées par un filet */
 .s-choice { position: relative; display: grid; gap: 0 16px; padding: 12px 0 12px 32px; border-top: 1px solid var(--line); cursor: pointer; }
-.s-choice input { position: absolute; left: 0; top: 14px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent-fg); cursor: pointer; }
+.s-choice input { appearance: none; position: absolute; left: 0; top: 14px; width: 18px; height: 18px; margin: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); cursor: pointer; }
+.s-choice input::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent-fg); transform: scale(0); }
+.s-choice input:checked { border-color: var(--accent-fg); }
+.s-choice input:checked::after { transform: scale(1); }
 .s-choice span { color: var(--muted); font-size: .875rem; }
 .s-choice strong { font-weight: 500; }
 .s-choice.on strong, .s-choice .price { font-weight: 600; }
@@ -88,14 +91,14 @@
 .simple .s-offer, .simple .s-ask, .simple .s-when { margin-top: 24px; }
 .simple .s-offer legend, .simple .s-ask legend, .simple .s-when legend { margin-top: 0; }
 .simple a[href^='tel:'] { white-space: nowrap; }
-/* Véhicule 3D : 24 vues de 720 x 391 sur une planche de 6 x 4 (scripts/pack_vehicles.py) */
+/* Véhicule 3D : 48 vues de 640 x 348 sur une planche de 8 x 6 (scripts/pack_vehicles.py) */
 .v3d { position: relative; aspect-ratio: 1.84 / 1; margin: 0 0 8px; max-width: 440px; }
 .v3d img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .v3d.turn { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .v3d.turn:active { cursor: grabbing; }
 .v3d.turn:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
 .v3d.ready img { visibility: hidden; }
-.v3d-sheet { position: absolute; inset: 0; background-size: 600% 400%; }
+.v3d-sheet { position: absolute; inset: 0; background-size: 800% 600%; }
 @media (prefers-color-scheme: dark) { .v3d { filter: brightness(1.35); } }
 /* Description du service : seule partie du site en police à empattements */
 .simple .s-desc { font-family: 'Source Serif 4', Georgia, serif; font-size: .9375rem; font-weight: 400; line-height: 1.45; }
@@ -152,7 +155,7 @@ aside.s-card:not(.show) { display: none; }
 .s-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 20px; border: 0; border-radius: var(--r); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
 .s-btn:hover:not(:disabled, .quiet) { background: var(--accent-press); }
 .s-btn.quiet { min-height: 44px; margin-top: 4px; padding: 0; background: none; color: var(--accent-fg); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
-.s-btn:active:not(:disabled) { transform: translateY(1px); }
+.s-btn:active:not(:disabled, .quiet) { transform: scale(.985); }
 .s-btn:disabled:not([aria-busy='true']) { background: var(--surface-2); color: var(--muted); cursor: default; }
 .s-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent-fg); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .s-bar { position: fixed; inset: auto 0 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
@@ -202,3 +205,59 @@ aside.s-card:not(.show) { display: none; }
   .s-cols { grid-template-columns: minmax(0, 1fr) 320px; gap: 64px; align-items: start; }
   aside.s-card, aside.s-card:not(.show) { display: block; position: sticky; top: 64px; }
 }
+
+/* Mouvement. Trois durées : 140 ms (toucher), 260 ms (apparition), 380 ms (écran).
+   prefers-reduced-motion est géré dans styles.css et lib/transition.ts. */
+.simple { --out: cubic-bezier(.22, .8, .24, 1); --t1: 140ms; --t2: 260ms; --t3: 380ms; }
+@keyframes s-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes s-fade { from { opacity: 0; } }
+@keyframes s-tick { from { opacity: 0; transform: translateY(6px); } }
+@keyframes s-from-right { from { opacity: 0; transform: translateX(18px); } }
+@keyframes s-from-left { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes s-bar-in { from { transform: translateY(100%); } }
+
+/* Toucher : le retour suit le doigt */
+.s-btn { transition: transform var(--t1) var(--out), background-color var(--t2), color var(--t2); }
+.s-choice { transition: background-color var(--t1), border-color var(--t1), color var(--t1); -webkit-tap-highlight-color: transparent; }
+.s-choice:active { background-color: var(--surface-2); }
+.s-choice input { transition: border-color var(--t1); }
+.s-choice input::after { transition: transform var(--t2) cubic-bezier(.3, 1.5, .5, 1); }
+.s-choice strong { transition: font-weight var(--t2) var(--out); }
+.cal-day, .cal-nav { transition: background-color var(--t1), color var(--t1), opacity var(--t1); }
+.simple a, .s-link, .s-btn.quiet { text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); transition: text-decoration-color var(--t1); }
+.simple a:hover, .s-link:hover, .s-btn.quiet:hover { text-decoration-color: currentColor; }
+.simple input:not([type='radio'], [type='checkbox']), .simple textarea { transition: border-color var(--t1), box-shadow var(--t1); }
+
+/* Apparitions : ce qui arrive se pose, dans l'ordre de lecture */
+.s-home, .s-cols, .s-narrow { animation: s-fade var(--t3) backwards; }
+.s-ask, .s-tarifs, .s-when, .s-swap, .s-hours, .s-two { animation: s-rise var(--t2) var(--out) backwards; }
+.s-offer .v3d { animation: s-fade 200ms backwards; }
+.s-offers .s-choice, .s-next .s-choice { animation: s-rise var(--t2) var(--out) backwards; }
+.s-offers .s-choice:nth-child(2), .s-next .s-choice:nth-child(2) { animation-delay: 45ms; }
+.s-offers .s-choice:nth-child(3), .s-next .s-choice:nth-child(3) { animation-delay: 90ms; }
+.s-yes, .s-notice, .s-when .s-help { animation: s-rise var(--t2) var(--out) backwards; }
+.s-late { animation: s-fade var(--t2) 350ms backwards; } /* n'apparaît que si la vérification dure */
+.s-offer legend span, .s-btn > span { display: inline-block; animation: s-fade var(--t2) backwards; }
+.s-bar { animation: s-bar-in var(--t3) var(--out) backwards; }
+.s-bar-sum { animation: s-rise var(--t2) var(--out) backwards; }
+.s-bar-sum strong { animation: s-tick var(--t2) var(--out) backwards; }
+.cal-grid[data-dir='next'] { animation: s-from-right var(--t2) var(--out) backwards; }
+.cal-grid[data-dir='back'] { animation: s-from-left var(--t2) var(--out) backwards; }
+
+/* D'un écran à l'autre : le contenu glisse, l'en-tête et la barre restent en place, le véhicule rejoint le récapitulatif */
+.simple:not([hidden]) .s-top { view-transition-name: s-top; }
+.simple:not([hidden]) .s-bar { view-transition-name: s-bar; }
+.simple:not([hidden]) .v3d { view-transition-name: s-vehicle; }
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(.22, .8, .24, 1); }
+::view-transition-old(root) { animation: 110ms ease-in both vt-out; }
+::view-transition-new(root) { animation: 320ms cubic-bezier(.22, .8, .24, 1) 90ms both vt-in; }
+::view-transition-group(s-top), ::view-transition-group(s-bar) { z-index: 1; }
+/* En-tête et barre : l'ancien reste opaque dessous, le nouveau apparaît par-dessus, donc jamais de transparence */
+::view-transition-old(s-top), ::view-transition-old(s-bar) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(s-top), ::view-transition-new(s-bar) { animation: 180ms both s-fade; mix-blend-mode: normal; }
+/* Véhicule absent d'un des deux écrans : il s'efface ou arrive avec le reste */
+::view-transition-old(s-vehicle):only-child { animation: 110ms ease-in both vt-out; }
+::view-transition-new(s-vehicle):only-child { animation: 320ms cubic-bezier(.22, .8, .24, 1) 90ms both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--vt, 1) * -12px)); } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--vt, 1) * 24px)); } }
+:root[data-dir='back'] { --vt: -1; }

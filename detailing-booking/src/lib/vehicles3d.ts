@@ -6,7 +6,7 @@ const url = (name: string): string | undefined => FILES[`../assets/vehicles/${na
 
 /** Vue fixe (trois quarts avant) de la catégorie. */
 export const vehicleStill = (category: string | null) => (category && url(category)) || null;
-/** Planche de 24 vues, 6 colonnes sur 4 lignes, un pas de 15° par vue. */
+/** Planche de 48 vues, 8 colonnes sur 6 lignes, un pas de 7,5° par vue. */
 export const vehicleSheet = (category: string) => url(`${category}-360`) ?? null;
 
 export const VEHICLE_CREDITS = credits;

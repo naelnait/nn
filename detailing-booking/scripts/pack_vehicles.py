@@ -1,4 +1,4 @@
-"""Assemble les rendus de render_vehicles.py : une planche de 24 vues et une vue fixe par véhicule, en WebP transparent.
+"""Assemble les rendus de render_vehicles.py : une planche de 48 vues et une vue fixe par véhicule, en WebP transparent.
 
 Usage : python3 pack_vehicles.py <dossier des rendus> [catégorie...]
 """
@@ -9,7 +9,8 @@ from PIL import Image
 SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'assets', 'vehicles')
 CATS = sys.argv[2:] or ['citadine', 'suv', 'utilitaire', 'moto']
-COLS, ROWS, RATIO = 6, 4, 1.84  # RATIO : aussi dans simple.css (.v3d)
+COLS, ROWS, RATIO = 8, 6, 1.84  # RATIO : aussi dans simple.css (.v3d) et Vehicle3D.tsx
+W, H = 640, 348  # taille d'une vue sur la planche ; la vue fixe garde celle du rendu
 os.makedirs(OUT, exist_ok=True)
 
 for cat in CATS:
@@ -25,14 +26,14 @@ for cat in CATS:
     y = np.clip((top + height - 1 - np.arange(h)) / (height * .07), 0, 1)
     edge = np.clip(x, 0, 1)[None, :] * y[:, None]
     edge = edge * edge * (3 - 2 * edge)
-    sheet = Image.new('RGBA', (w * COLS, height * ROWS))
+    sheet = Image.new('RGBA', (W * COLS, H * ROWS))
     for i, f in enumerate(frames):
         a = f[..., 3] / 255
         soft = np.clip((a - .06) / .94, 0, 1) ** 1.35 * edge
         t = np.clip((a - .9) / .1, 0, 1)
         f = f.copy(); f[..., 3] = (soft * (1 - t) + a * t) * 255
         im = Image.fromarray(f.round().astype(np.uint8)).crop((0, top, w, top + height))
-        sheet.paste(im, (i % COLS * w, i // COLS * height))
+        sheet.paste(im.resize((W, H), Image.LANCZOS), (i % COLS * W, i // COLS * H))
         if i == 0: im.save(f'{OUT}/{cat}.webp', quality=86, method=6)
     sheet.save(f'{OUT}/{cat}-360.webp', quality=74, method=6)
     print(cat, *(os.path.getsize(f'{OUT}/{cat}{s}.webp') // 1024 for s in ('', '-360')), 'Ko')
