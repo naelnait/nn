@@ -4,6 +4,10 @@
   font-family: 'Libre Franklin'; font-style: normal; font-weight: 100 900; font-display: swap;
   src: url('./assets/fonts/libre-franklin-latin-var.woff2') format('woff2');
 }
+@font-face {
+  font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url('./assets/fonts/source-serif-4-latin-var.woff2') format('woff2');
+}
 .simple {
   --fir: hsl(153, 60%, 15%); --r: 3px;
   min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(96px + env(safe-area-inset-bottom));
@@ -89,6 +93,8 @@
 .simple .car-stage-frame { grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: visible; }
 .simple .car-stage-frame img { width: 100%; height: 100%; margin: 0; object-position: center; }
 .simple .car-stage-floor { display: none; }
+/* Description du service : seule partie du site en police à empattements */
+.simple .s-desc { font-family: 'Source Serif 4', Georgia, serif; font-size: .9375rem; font-weight: 400; line-height: 1.45; }
 .s-ask > p { margin: 0 0 8px; }
 
 /* Messages : du texte, pas d'encadré */

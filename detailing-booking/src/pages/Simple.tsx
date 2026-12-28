@@ -284,7 +284,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                   </>
                 )}
                 {soonest && <p className="s-soon">Prochaine disponibilité : <strong>{longDay(soonest)} à {hour(soonest)}</strong></p>}
-                <p>Déplacement entre {settings.zone_a_label} et {settings.zone_b_label}, au départ de Gas (28). Paiement sur place après la prestation.</p>
+                <p className="s-desc">Déplacement entre {settings.zone_a_label} et {settings.zone_b_label}, au départ de Gas (28). Paiement sur place après la prestation.</p>
               </div>
             </section>
             <div className="s-prices">
@@ -315,7 +315,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                   <Choice key={s.id} name="service" on={s.id === serviceId} onPick={() => { setNotice(''); setServiceId(s.id); }}>
                     <strong>{s.name}</strong>
                     <b className="price">{formatPrice(priceOf(s))}</b>
-                    <span>{s.description}</span>
+                    <span className="s-desc">{s.description}</span>
                   </Choice>
                 ))}
               </div>
