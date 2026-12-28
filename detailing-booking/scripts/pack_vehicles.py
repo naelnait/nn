@@ -34,5 +34,5 @@ for cat in CATS:
         im = Image.fromarray(f.round().astype(np.uint8)).crop((0, top, w, top + height))
         sheet.paste(im, (i % COLS * w, i // COLS * height))
         if i == 0: im.save(f'{OUT}/{cat}.webp', quality=86, method=6)
-    sheet.save(f'{OUT}/{cat}-360.webp', quality=74, method=6, alpha_quality=70)
+    sheet.save(f'{OUT}/{cat}-360.webp', quality=74, method=6)
     print(cat, *(os.path.getsize(f'{OUT}/{cat}{s}.webp') // 1024 for s in ('', '-360')), 'Ko')
