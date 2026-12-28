@@ -137,3 +137,12 @@ src/pages/Admin.tsx        Espace pro
 - [ ] Anti-spam du formulaire (Cloudflare Turnstile).
 - [ ] Acompte en ligne (Stripe), si souhaité. Actuellement : paiement sur place.
 - [ ] Mentions légales et politique de confidentialité (RGPD : données clients stockées).
+
+## Deux versions de l'écran client
+
+- **Détaillée** (par défaut) : 5 étapes, `src/pages/Booking.tsx`.
+- **Simple** : 3 écrans, `src/pages/Simple.tsx` et `src/simple.css`. Activée par `VITE_VARIANT=simple` au moment du build.
+
+Le moteur (créneaux, prix, zone, espace pro) est commun. Page de test autonome :
+`node scripts/build-test-link.mjs simple` ou `detaillee`, résultat dans `versions/`.
+Une fois la version choisie, supprimer l'autre écran et la variable.
