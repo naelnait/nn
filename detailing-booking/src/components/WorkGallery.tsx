@@ -32,13 +32,13 @@ function WashVideo() {
   );
 }
 
-export function WorkGallery() {
+export function WorkGallery({ children }: { children?: React.ReactNode }) {
   return (
-    <section className="s-work" aria-labelledby="work-title">
+    <section className="s-work" aria-labelledby="work-title"><div className="s-wrap">
       <h2 id="work-title">Quelques voitures, et une moto</h2>
       <div className="s-row first">
         <figure className="s-ba" style={ratio(1200 / 748)}>
-          <div><img src={avant} width={600} height={748} loading="lazy" alt="Avant : jante de moto chromée, piquée et encrassée" /><img src={apres} width={600} height={748} loading="lazy" alt="Après : la même jante, propre et brillante" /></div>
+          <div><span><img src={avant} width={600} height={748} loading="lazy" alt="Avant : jante de moto chromée, piquée et encrassée" /><i>Avant</i></span><span><img src={apres} width={600} height={748} loading="lazy" alt="Après : la même jante, propre et brillante" /><i>Après</i></span></div>
           <figcaption>La même jante de moto, avant et après.</figcaption>
         </figure>
         <Photo src={mousse} w={820} h={810} alt="Porsche 911 verte couverte de mousse, rincée au jet" text="Une 911 sous la mousse, au prélavage." />
@@ -54,6 +54,7 @@ export function WorkGallery() {
         </div>
       </div>
       <p className="s-help">Photos prises en atelier. Le polissage et les chromes ne sont pas compris dans les formules ci-dessus.</p>
-    </section>
+      {children}
+    </div></section>
   );
 }

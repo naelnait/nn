@@ -262,12 +262,11 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
 
       {step === 0 && (
         <>
-          <section className="s-hero s-wrap">
-              <figure className="s-cover"><img src={cover} width={850} height={770} alt="Porsche 911 GT3 RS blanche dans l'atelier, reflets nets sur la carrosserie" /></figure>
+          <div className="s-home">
+            <figure className="s-cover"><img src={cover} width={850} height={1400} alt="Porsche 911 GT3 RS blanche sous les néons de l'atelier, reflets nets sur la carrosserie" /></figure>
+            <h1 ref={headRef} tabIndex={-1}>Je viens nettoyer votre {kind === 'moto' ? 'moto' : 'voiture'} chez vous</h1>
+            <section className="s-hero">
               <div className="s-hero-text">
-                <h1 ref={headRef} tabIndex={-1}>Je viens nettoyer votre {kind === 'moto' ? 'moto' : 'voiture'} chez vous</h1>
-                <p>{FIRST_NAME && `Moi, c'est ${FIRST_NAME}. `}Je pars de Gas, à côté d'Épernon, et je me déplace de {settings.zone_a_label} à {settings.zone_b_label}. Vous me payez sur place, quand c'est fini et que vous avez fait le tour.</p>
-                {soonest && <p className="s-soon">Prochaine place : <strong>{longDay(soonest)} à {hour(soonest)}</strong></p>}
                 {veh.mode === 'search' ? (
                   <>
                     <label htmlFor="car">Votre véhicule</label>
@@ -285,9 +284,11 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                     <p className="s-alt"><button type="button" className="s-link" onClick={() => edit(NO_VEHICLE)}>{veh.mode === 'moto' ? "C'est une voiture ou un utilitaire" : 'Revenir à la recherche'}</button></p>
                   </>
                 )}
+                {soonest && <p className="s-soon">Prochaine place : <strong>{longDay(soonest)} à {hour(soonest)}</strong></p>}
+                <p>{FIRST_NAME && `Moi, c'est ${FIRST_NAME}. `}Je pars de Gas, à côté d'Épernon, et je me déplace de {settings.zone_a_label} à {settings.zone_b_label}. Vous me payez sur place, quand c'est fini et que vous avez fait le tour.</p>
               </div>
-          </section>
-          <div className="s-wrap">
+            </section>
+            <div className="s-prices">
             {notice && <p className="s-notice" role="status">{notice}</p>}
             {named && res.needsGenre && (
               <fieldset className="s-ask">
@@ -333,9 +334,11 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
               </section>
             )}
               {config.services.length === 0 && <p>Je ne prends pas de réservation en ligne en ce moment. Appelez-moi.</p>}
-            <WorkGallery />
-            {settings.phone && <p className="s-call">Une question sur l'état de votre {kind === 'moto' ? 'moto' : 'voiture'}, une tache qui résiste ? Le plus simple est de m'appeler{'\u00a0'}: <a href={tel}>{settings.phone}</a>.</p>}
+            </div>
           </div>
+          <WorkGallery>
+            {settings.phone && <p className="s-call">Une question sur l'état de votre {kind === 'moto' ? 'moto' : 'voiture'}, une tache qui résiste ? Le plus simple est de m'appeler{'\u00a0'}: <a href={tel}>{settings.phone}</a>.</p>}
+          </WorkGallery>
         </>
       )}
 
