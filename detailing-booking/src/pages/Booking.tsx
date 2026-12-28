@@ -197,7 +197,9 @@ export function BookingPage() {
   const go = (n: number) => {
     setDir(n > step ? 'fwd' : 'back');
     setStep(n);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
+    // Le lecteur d'écran et le clavier repartent du nouvel écran
+    document.getElementById('contenu')?.focus({ preventScroll: true });
   };
 
   const pickService = (s: Service) => {
@@ -334,9 +336,9 @@ export function BookingPage() {
   const zoneText = `${settings.zone_width_km} km autour de l'axe ${settings.zone_a_label} – ${settings.zone_b_label}`;
 
   let cta: { label: string; disabled: boolean; onClick: () => void } | null = null;
-  if (step === 1) cta = { label: 'Continuer', disabled: !vehicleReady, onClick: () => go(2) };
-  if (step === 2) cta = { label: 'Continuer', disabled: !locationReady, onClick: () => go(3) };
-  if (step === 3) cta = { label: 'Continuer', disabled: !slot, onClick: () => go(4) };
+  if (step === 1) cta = { label: vehicleReady ? 'Continuer' : !veh.brand.trim() || !veh.model.trim() ? 'Indiquez la marque et le modèle' : 'Choisissez la catégorie', disabled: !vehicleReady, onClick: () => go(2) };
+  if (step === 2) cta = { label: locationReady ? 'Continuer' : quote && !quote.in_zone ? 'Adresse hors zone' : 'Choisissez une adresse', disabled: !locationReady, onClick: () => go(3) };
+  if (step === 3) cta = { label: slot ? 'Continuer' : 'Choisissez un créneau', disabled: !slot, onClick: () => go(4) };
   if (step === 4) cta = { label: submitting ? 'Réservation…' : `Confirmer · ${formatPrice(total)}`, disabled: submitting, onClick: () => void submit() };
 
   return (
@@ -369,7 +371,7 @@ export function BookingPage() {
       )}
       toast={toast}
     >
-      <div key={step} className={`pane slide-${dir}`}>
+      <div key={step} className={`pane split slide-${dir}`}>
         {step === 0 && (
           <>
             <section className="hero-card">
@@ -385,6 +387,7 @@ export function BookingPage() {
                 <li><Spray size={16} /> Paiement sur place</li>
               </ul>
             </section>
+            <div className="split-main">
             <p className="section-label plain">{config.services.length} formule{config.services.length > 1 ? 's' : ''} · prix selon le véhicule</p>
             <div className="list">
               {config.services.length === 0 && <div className="empty">Aucune prestation disponible pour le moment.</div>}
@@ -415,6 +418,7 @@ export function BookingPage() {
               <div><span className="info-icon"><Stopwatch size={18} /></span><div><strong>Réservation</strong><span>Jusqu'à {settings.max_days_ahead} jours à l'avance, au plus tard {settings.min_notice_hours} h avant.</span></div></div>
             </div>
             {settings.phone && <a className="link-row" href={`tel:${settings.phone.replace(/\s/g, '')}`}>Une question ? {settings.phone}</a>}
+            </div>
           </>
         )}
 
@@ -423,6 +427,7 @@ export function BookingPage() {
             <CarStage src={carImg?.src ?? null}
                       label={veh.brand.trim() && veh.model.trim() ? vehicleName : 'Votre véhicule'}
                       sub={category ? `${category.label}${carImg && !carImg.exact ? ' · photo représentative' : ''}` : 'Indiquez la marque et le modèle'} />
+            <div className="split-main">
             <h1 className="title">Quel véhicule&nbsp;?</h1>
             <p className="subtitle">La marque et le modèle fixent le tarif : un utilitaire demande plus de travail qu'un SUV, un SUV plus qu'une citadine.</p>
             <div className="segmented" role="radiogroup" aria-label="Type de véhicule">
@@ -500,12 +505,14 @@ export function BookingPage() {
                 </div>
               ))}
             </div>
+            </div>
           </>
         )}
 
         {step === 2 && (
           <>
             <CarStage src={carImg?.src ?? null} label={vehicleName} sub={category?.label} size="sm" />
+            <div className="split-main">
             <h1 className="title">Où intervient-on&nbsp;?</h1>
             <p className="subtitle">Zone desservie : {zoneText}.</p>
             {settings.home_enabled && settings.atelier_enabled && (
@@ -545,12 +552,14 @@ export function BookingPage() {
             ) : (
               <div className="result-card good"><strong>Atelier</strong><span>{settings.atelier_address || 'Adresse communiquée à la confirmation.'}</span></div>
             )}
+            </div>
           </>
         )}
 
         {step === 3 && service && (
           <>
             <CarStage src={carImg?.src ?? null} label={vehicleName} sub={category?.label} size="sm" />
+            <div className="split-main">
             <h1 className="title">Quand&nbsp;?</h1>
             <p className="subtitle">{service.name} · {formatDuration(service.duration_min)}</p>
             <DayStrip days={days} selected={day} onSelect={(d) => { setDay(d); setSlot(null); }} />
@@ -584,12 +593,14 @@ export function BookingPage() {
               </>
             )}
             <p className="live"><i className="live-dot" /> Disponibilités en temps réel</p>
+            </div>
           </>
         )}
 
         {step === 4 && service && slot && (
           <>
             <CarStage src={carImg?.src ?? null} label={vehicleName} sub={category?.label} size="sm" />
+            <div className="split-main">
             <h1 className="title">Vos coordonnées</h1>
             <p className="subtitle">{formatDate(slot)} à {formatTime(slot)}</p>
             <form ref={formRef} onSubmit={submit} className="fields" noValidate={false}>
@@ -605,9 +616,10 @@ export function BookingPage() {
                 <input id="email" type="email" required maxLength={200} autoComplete="email" inputMode="email" placeholder=" "
                        value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </Field>
-              <Field id="notes" label="Précisions : état, accès, point d'eau… (facultatif)">
-                <textarea id="notes" rows={3} maxLength={2000} placeholder=" " value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+              <Field id="notes" label="Précisions (facultatif)">
+                <textarea id="notes" rows={3} maxLength={2000} placeholder=" " value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} aria-describedby="notes-hint" />
               </Field>
+              <p id="notes-hint" className="field-hint">État du véhicule, accès, point d'eau…</p>
               <div className="ticket">
                 <div className="ticket-head">
                   <span className="ticket-kicker"><Clipboard size={16} /> Récapitulatif</span>
@@ -644,6 +656,7 @@ export function BookingPage() {
               {submitError && <div className="result-card bad" role="alert"><span>{submitError}</span></div>}
               <button type="submit" hidden />
             </form>
+            </div>
           </>
         )}
       </div>
@@ -658,7 +671,7 @@ function DayStrip({ days, selected, onSelect }: { days: { day: DayKey; count: nu
     el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }, [selected]);
   return (
-    <div className="day-strip" ref={ref} role="listbox" aria-label="Jours">
+    <div className="day-strip" ref={ref} role="group" aria-label="Jours">
       {days.map(({ day, count }, i) => {
         const on = !!selected && sameDay(day, selected);
         const showMonth = i === 0 || day.day === 1;
