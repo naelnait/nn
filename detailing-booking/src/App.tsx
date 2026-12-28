@@ -3,6 +3,7 @@ import { BookingPage } from './pages/Booking';
 import { SimplePage } from './pages/Simple';
 import { AdminPage } from './pages/Admin';
 import { CreditsPage } from './pages/Credits';
+import { VehicleCreditsPage } from './pages/VehicleCredits';
 import { LegalPageView, type LegalPage } from './pages/Legal';
 import { backend } from './lib/backend';
 
@@ -41,7 +42,7 @@ export default function App() {
       )}
       {/* Reste monté pendant la lecture des pages légales : la saisie en cours n'est pas perdue */}
       {SIMPLE && <SimplePage hidden={route !== 'booking'} />}
-      {route === 'admin' ? <AdminPage /> : route === 'credits' ? <CreditsPage /> : route === 'booking' ? (SIMPLE ? null : <BookingPage />) : <LegalPageView page={route} />}
+      {route === 'admin' ? <AdminPage /> : route === 'credits' ? (SIMPLE ? <VehicleCreditsPage /> : <CreditsPage />) : route === 'booking' ? (SIMPLE ? null : <BookingPage />) : <LegalPageView page={route} />}
     </>
   );
 }

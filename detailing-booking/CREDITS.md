@@ -31,6 +31,19 @@ Photos de véhicules issues de Wikimedia Commons, sous licence libre. Chaque ima
 | Volkswagen Polo | [2019 Volkswagen Polo SEL TSI - 999cc 1.0 (115PS) Petrol - Flash Red - 03-2024, Side.jpg](https://commons.wikimedia.org/wiki/File:2019_Volkswagen_Polo_SEL_TSI_-_999cc_1.0_(115PS)_Petrol_-_Flash_Red_-_03-2024,_Side.jpg) | Harvey Bold | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | Volkswagen Touran | [Volkswagen Touran facelift II (side).JPG](https://commons.wikimedia.org/wiki/File:Volkswagen_Touran_facelift_II_(side).JPG) | Miloslav Rejha | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 
+## Véhicules 3D (version simple)
+
+Modèles publiés sur Sketchfab, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modifiés : peinture, matières, éclairage, logos retirés, puis rendus en images (`scripts/render_vehicles.py`).
+
+| Catégorie | Modèle d'origine | Auteur |
+|---|---|---|
+| Citadine | [Ace '11 - Low Poly model](https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd) | Daniel Zhabotinsky |
+| SUV | [Urban '10 - Low poly model](https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d) | Daniel Zhabotinsky |
+| Utilitaire | [2014 Fiat Ducato](https://sketchfab.com/3d-models/2014-fiat-ducato-8a651ad182414bb0a8b6c6d8d5bd7c01) | razor24 |
+| Moto | [Three Cylinder Naked Street Bike](https://sketchfab.com/3d-models/three-cylinder-naked-street-bike-0897a975845647919728095d117a6255) | Jamie Hamel-Smith |
+
+## Polices et réalisations
+
 Polices : Inter, Barlow Condensed, Libre Franklin et Source Serif 4, sous licence SIL Open Font License 1.1.
 
 Photos et vidéo de réalisations (`src/assets/work/`) : fournies par le professionnel, tous droits réservés.

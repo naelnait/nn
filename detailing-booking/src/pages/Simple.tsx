@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { backend } from '../lib/backend';
 import { AddressInput } from '../components/AddressInput';
-import { CarStage } from '../components/CarStage';
 import { MonthCalendar } from '../components/MonthCalendar';
 import { WorkGallery } from '../components/WorkGallery';
 import cover from '../assets/work/gt3.webp';
+import { Vehicle3D } from '../components/Vehicle3D';
 import { VehicleSearch } from '../components/VehicleSearch';
-import { carImage, categoryImage } from '../lib/carImages';
+import { vehicleStill } from '../lib/vehicles3d';
 import { USE_DEMO_PLACES, type AddressSuggestion } from '../lib/geocode';
 import { buildIcs, downloadIcs } from '../lib/ics';
 import { bufferAfter, checkSlot, daySlots, rulesFrom } from '../lib/slots';
@@ -23,7 +23,7 @@ interface Vehicle { mode: 'search' | 'manual' | 'moto'; text: string; brand: str
 const NO_VEHICLE: Vehicle = { mode: 'search', text: '', brand: '', model: '', chosen: '', genre: '' };
 
 interface Done extends BookingResult {
-  service: string; car: string; img: string | null; start: Date; end: Date; place: string; home: boolean;
+  service: string; car: string; category: string; start: Date; end: Date; place: string; home: boolean;
 }
 
 export function SimplePage({ hidden }: { hidden: boolean }) {
@@ -81,7 +81,6 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
   const named = veh.brand.trim() !== '' && veh.model.trim() !== '';
   const category = named ? res.category : null;
   const carName = found ? `${displayBrand(found.brand)} ${displayModel(found.model)}` : named ? `${veh.brand.trim()} ${veh.model.trim()}` : '';
-  const img = carImage(found?.brand ?? null, found?.model ?? null, category ?? (kind === 'moto' ? 'moto' : null));
   const priceOf = (s: { id: string; price_cents: number }) => gridPrice(config?.prices ?? [], s.id, category, s.price_cents);
   const service = config?.services.find((s) => s.id === serviceId) ?? null;
 
@@ -172,8 +171,9 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
           <h1 ref={headRef} tabIndex={-1}>Réservation confirmée</h1>
           <p className="s-lead">{cap(longDay(done.start))} à {hour(done.start)}, {done.home ? 'à votre adresse' : "à l'atelier"}.</p>
           <div className="s-card">
-            <CarStage src={done.img} label={done.car} size="sm" />
+            <Vehicle3D category={done.category} />
             <dl className="s-recap">
+              <div><dt>Véhicule</dt><dd>{done.car}</dd></div>
               <div><dt>Formule</dt><dd>{done.service}</dd></div>
               <div><dt>Fin prévue</dt><dd>vers {hour(done.end)}</dd></div>
               <div><dt>Adresse</dt><dd>{done.place}</dd></div>
@@ -217,7 +217,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
         notes: form.notes, accept_terms: form.acceptTerms, waiver: form.waiver,
       });
       setDone({
-        ...r, service: service.name, car: carName, img: img?.src ?? null, start: slot, end: endOf(slot),
+        ...r, service: service.name, car: carName, category, start: slot, end: endOf(slot),
         place: location === 'home' ? address?.label ?? '' : settings.atelier_address || "À l'atelier", home: location === 'home',
       });
     } catch (err) {
@@ -302,14 +302,14 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                 <legend>{res.known ? 'Version du véhicule' : 'Type de véhicule'}</legend>
                 <div className="s-choices">{config.vehicle_categories.filter((c) => (res.allowed ? res.allowed.includes(c.code) : c.code !== 'moto')).map((c) => (
                   <Choice key={c.code} name="cat" on={category === c.code} onPick={() => edit({ chosen: c.code })}>
-                    {categoryImage(c.code) && <img src={categoryImage(c.code)!} alt="" />}<strong>{c.label}</strong><span>{CATEGORY_EXAMPLES[c.code]}</span></Choice>))}</div>
+                    {vehicleStill(c.code) && <img src={vehicleStill(c.code)!} alt="" />}<strong>{c.label}</strong><span>{CATEGORY_EXAMPLES[c.code]}</span></Choice>))}</div>
               </fieldset>
             )}
             {category ? (
             <fieldset className="s-offer">
               <legend>{carName}</legend>
               <div className="s-offer-in">
-              <CarStage src={img?.src ?? null} sub={img && !img.exact ? 'Photo d\'un véhicule du même type' : undefined} />
+              <Vehicle3D category={category} turn />
               <div className="s-offers">
                 {config.services.map((s) => (
                   <Choice key={s.id} name="service" on={s.id === serviceId} onPick={() => { setNotice(''); setServiceId(s.id); }}>
@@ -390,7 +390,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
               </fieldset>
             ))}
           </div>
-          <aside className="s-card" aria-label="Votre choix"><CarStage src={img?.src ?? null} size="sm" />{recap}</aside>
+          <aside className="s-card" aria-label="Votre choix"><Vehicle3D category={category} />{recap}</aside>
         </div>
       )}
 
@@ -414,7 +414,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
             {error && <p className="s-notice" role="alert">{error}</p>}
             <button type="submit" hidden />
           </form>
-          <aside className="s-card show" aria-label="Récapitulatif"><CarStage src={img?.src ?? null} size="sm" />{recap}<p className="s-help">Prix TTC.</p></aside>
+          <aside className="s-card show" aria-label="Récapitulatif"><Vehicle3D category={category} />{recap}<p className="s-help">Prix TTC.</p></aside>
         </div>
       )}
     </Shell>
@@ -431,7 +431,7 @@ function Shell({ hidden, name, tel, phone, bar, children }: { hidden: boolean; n
     <div className="simple" hidden={hidden}>
       <header className="s-top"><div className="s-wrap"><strong>{name}</strong>{tel && <a href={tel} aria-label={`Appeler le ${phone}`}>{phone}</a>}</div></header>
       <main id={hidden ? undefined : 'contenu'} tabIndex={-1}>{children}</main>
-      <footer className="s-foot s-wrap"><a href="#mentions-legales">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="#cgv">CGV</a><a href="#credits">Crédits photos</a><a href="#admin">Espace pro</a></footer>
+      <footer className="s-foot s-wrap"><a href="#mentions-legales">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="#cgv">CGV</a><a href="#credits">Crédits images</a><a href="#admin">Espace pro</a></footer>
       {bar}
     </div>
   );

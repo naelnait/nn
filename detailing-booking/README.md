@@ -90,7 +90,14 @@ npm run deploy
 ```
 Puis brancher le nom de domaine dans le tableau de bord Cloudflare (Workers → Settings → Domains).
 
-## Photos des véhicules
+## Véhicules 3D (version simple)
+
+Un véhicule générique par catégorie de prix (citadine, SUV, utilitaire, moto), affiché dès que la catégorie est connue. Le nom saisi change le titre, pas l'image. Le client peut le faire pivoter (24 vues, au doigt, à la souris ou aux flèches).
+
+- Sources : quatre modèles Sketchfab sous licence CC BY 4.0, crédités dans `src/data/vehicles3d.json`, `CREDITS.md` et la page « Crédits images ». Les fichiers `.glb` ne sont pas versionnés ; ils se téléchargent depuis les pages sources.
+- Production : `scripts/render_vehicles.py` (rendu Blender, `pip install bpy`), puis `scripts/pack_vehicles.py` (planches WebP dans `src/assets/vehicles/`).
+
+## Photos des véhicules (version détaillée)
 
 Photos réelles de profil, détourées et en noir et blanc, affichées en haut de l'accueil, de l'étape Véhicule (selon le modèle reconnu, sinon photo de sa catégorie) et des étapes suivantes. 22 modèles ont leur photo exacte ; les autres affichent la photo de leur catégorie (citadine, SUV, utilitaire, moto).
 
