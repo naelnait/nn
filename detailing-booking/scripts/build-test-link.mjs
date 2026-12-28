@@ -21,7 +21,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <title>${TITLE}</title>
-<meta name="claude:search" content="Site de réservation en ligne pour un service de nettoyage et detailing auto et moto à domicile. ${PATH} Un espace pro gère le planning, les horaires et les tarifs. Thème vert sapin, photos de voitures en noir et blanc." />
+<meta name="claude:search" content="Site de réservation en ligne pour un service de nettoyage et detailing auto et moto à domicile. ${PATH} Un espace pro gère le planning, les horaires et les tarifs. Thème vert sapin, photos de voitures en noir et blanc${variant === 'simple' ? ' et réalisations en couleur (avant et après, vidéo)' : ''}." />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="Réservation en ligne de nettoyage detailing auto et moto." />
 <style>${css}</style>

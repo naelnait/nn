@@ -1,0 +1,52 @@
+// Vraies réalisations du professionnel. Images préparées par scripts/work_photos.py.
+import { useRef, useState } from 'react';
+import avant from '../assets/work/jante-avant.webp';
+import apres from '../assets/work/jante-apres.webp';
+import montant from '../assets/work/montant.webp';
+import polissage from '../assets/work/polissage.webp';
+import brun from '../assets/work/brun.webp';
+import mousse from '../assets/work/mousse.webp';
+import lavage from '../assets/work/lavage.mp4';
+import lavageImg from '../assets/work/lavage.webp';
+
+const PHOTOS = [
+  { src: mousse, w: 820, h: 810, alt: 'Porsche 911 verte couverte de mousse, rincée au jet', text: 'Prélavage à la mousse' },
+  { src: polissage, w: 440, h: 550, alt: "Polissage de l'aile avant d'une Porsche bleue à la machine", text: 'Polissage à la machine' },
+  { src: montant, w: 520, h: 840, alt: 'Deux panneaux noirs voisins : celui de gauche est net, celui de droite est couvert de micro-rayures', text: 'À gauche poli, à droite avec ses micro-rayures' },
+  { src: brun, w: 700, h: 875, alt: "Aile arrière brune d'un cabriolet Porsche, reflets nets", text: 'Carrosserie terminée' },
+];
+
+function WashVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const toggle = () => { const v = ref.current; if (!v) return; if (v.paused) v.play().catch(() => setPlaying(false)); else v.pause(); };
+  return (
+    <figure>
+      <div className="s-video">
+        <video ref={ref} src={lavage} poster={lavageImg} width={404} height={720} muted loop playsInline preload="none"
+               aria-label="Lavage du capot d'une Ferrari au gant, sans son" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+        <button type="button" className="s-btn" onClick={toggle}>{playing ? 'Pause' : 'Voir la vidéo'}</button>
+      </div>
+      <figcaption>Lavage au gant</figcaption>
+    </figure>
+  );
+}
+
+export function WorkGallery() {
+  return (
+    <section className="s-work" aria-labelledby="work-title">
+      <h2 id="work-title">Mon travail</h2>
+      <div className="s-ba">
+        <figure><img src={avant} width={600} height={748} loading="lazy" alt="Jante de moto chromée, piquée et encrassée" /><figcaption><strong>Avant</strong></figcaption></figure>
+        <figure><img src={apres} width={600} height={748} loading="lazy" alt="La même jante chromée, propre et brillante" /><figcaption><strong>Après</strong></figcaption></figure>
+      </div>
+      <ul className="s-gallery">
+        {PHOTOS.map((p) => (
+          <li key={p.src}><figure><img src={p.src} width={p.w} height={p.h} loading="lazy" alt={p.alt} /><figcaption>{p.text}</figcaption></figure></li>
+        ))}
+        <li><WashVideo /></li>
+      </ul>
+      <p className="s-help">Photos prises en atelier. Le polissage et la rénovation des chromes ne sont pas compris dans les formules ci-dessus.</p>
+    </section>
+  );
+}

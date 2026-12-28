@@ -4,6 +4,8 @@ import { backend } from '../lib/backend';
 import { AddressInput } from '../components/AddressInput';
 import { CarStage } from '../components/CarStage';
 import { MonthCalendar } from '../components/MonthCalendar';
+import { WorkGallery } from '../components/WorkGallery';
+import cover from '../assets/work/gt3.webp';
 import { VehicleSearch } from '../components/VehicleSearch';
 import { carImage, categoryImage } from '../lib/carImages';
 import { USE_DEMO_PLACES, type AddressSuggestion } from '../lib/geocode';
@@ -278,7 +280,8 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
                   </>
                 )}
               </div>
-              <CarStage src={img?.src ?? null} label={carName || undefined} sub={carName && img && !img.exact ? 'Photo d\'un véhicule du même type' : undefined} dark />
+              {named || kind === 'moto' ? <CarStage src={img?.src ?? null} label={carName || undefined} sub={carName && img && !img.exact ? 'Photo d\'un véhicule du même type' : undefined} dark />
+                : <figure className="s-cover"><img src={cover} width={878} height={770} alt="Porsche 911 GT3 RS blanche dans l'atelier, reflets nets sur la carrosserie" /></figure>}
             </div>
           </section>
           <div className="s-wrap">
@@ -313,6 +316,7 @@ export function SimplePage({ hidden }: { hidden: boolean }) {
               </div>
               {config.services.length === 0 && <p>Je ne prends pas de réservation en ligne en ce moment. Appelez-moi.</p>}
             </fieldset>
+            <WorkGallery />
           </div>
         </>
       )}

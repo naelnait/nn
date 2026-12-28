@@ -52,7 +52,7 @@ function Mentions({ s }: { s: PublicSettings }) {
           Base de données des rendez-vous : Supabase, Inc. (serveurs situés dans l'Union européenne) — supabase.com.</p>
       </Section>
       <Section title="Propriété intellectuelle et photos">
-        <p>Les photos de véhicules proviennent de Wikimedia Commons, sous licence libre ; leurs auteurs et licences sont listés
+        <p>Les photos de réalisations appartiennent au professionnel. Les photos de modèles proviennent de Wikimedia Commons, sous licence libre ; leurs auteurs et licences sont listés
           dans les <a href="#credits">crédits photos</a>. Les marques et modèles cités appartiennent à leurs titulaires et ne sont
           mentionnés que pour identifier le véhicule à nettoyer.</p>
       </Section>

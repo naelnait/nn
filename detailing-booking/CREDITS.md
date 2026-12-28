@@ -32,3 +32,5 @@ Photos de véhicules issues de Wikimedia Commons, sous licence libre. Chaque ima
 | Volkswagen Touran | [Volkswagen Touran facelift II (side).JPG](https://commons.wikimedia.org/wiki/File:Volkswagen_Touran_facelift_II_(side).JPG) | Miloslav Rejha | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 
 Polices : Inter, Barlow Condensed et Figtree, sous licence SIL Open Font License 1.1.
+
+Photos et vidéo de réalisations (`src/assets/work/`) : fournies par le professionnel, tous droits réservés.

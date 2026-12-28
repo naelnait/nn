@@ -165,3 +165,23 @@ aside.s-card:not(.show) { display: none; }
   .s-cols { grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: start; }
   aside.s-card, aside.s-card:not(.show) { display: block; position: sticky; top: 84px; }
 }
+
+/* Réalisations : photo d'ouverture, avant/après, galerie */
+.s-cover { margin: 0; }
+.s-cover img { display: block; width: 100%; height: auto; aspect-ratio: 1.5 / 1; object-fit: cover; object-position: 50% 30%; border-radius: var(--r); }
+.s-work { margin-top: 48px; }
+.s-work figure { margin: 0; }
+.s-work img, .s-work video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); background: var(--surface-2); }
+.s-work figcaption { padding-top: 8px; font-size: 1rem; }
+.s-ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.s-gallery { list-style: none; margin: 32px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 8px; }
+.s-gallery li:first-child { grid-column: 1 / -1; }
+.s-gallery li:first-child img { aspect-ratio: 1.2 / 1; }
+.s-video { position: relative; }
+.s-video .s-btn { position: absolute; left: 8px; right: 8px; bottom: 8px; min-height: 48px; padding: 8px; }
+@media (min-width: 720px) {
+  .s-ba { gap: 16px; max-width: 720px; }
+  .s-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .s-gallery li:first-child { grid-column: auto; }
+  .s-gallery li:first-child img { aspect-ratio: 4 / 5; object-position: 45% 50%; }
+}
